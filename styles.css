@@ -1378,12 +1378,14 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-frames { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; }
 .cr-frame { margin: 0; display: grid; justify-items: center; gap: 4px; flex: none; }
 .cr-frame figcaption { font-size: 13px; max-width: 240px; text-align: center; }
+.cr-frames.wrap { flex-wrap: wrap; overflow-x: visible; gap: 18px 24px; }
+.cr-frames.wrap .cr-frame figcaption { max-width: 320px; font-size: 14px; text-wrap: balance; white-space: pre-line; }
 .cr-num { font-family: var(--mono); font-weight: 700; fill: #1f2328; }
 .cr-sec .stamp { margin: 4px 0 6px 6px; font-size: 26px; padding: 2px 12px 4px; }
 .cr-stamp-line { margin: 0; color: var(--muted); }
 .cr-sandbox { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
 .cr-side { display: grid; gap: 10px; } .cr-ops { display: flex; flex-wrap: wrap; gap: 8px; }
-.cr-note { margin: 0; font-size: 14px; }
+.cr-note { margin: 0; font-size: 14px; white-space: pre-line; }
 .cr-hanoi { margin-top: 22px; padding-top: 16px; border-top: 1px dashed #d8cfbd; display: grid; gap: 10px; justify-items: start; }
 .cr-sub { margin: 0; font-weight: 700; }
 .cr-hanoi-svg { max-width: 100%; height: auto; cursor: pointer; }

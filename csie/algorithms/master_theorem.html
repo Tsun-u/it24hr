@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurrences &amp; Master Theorem　遞迴式與主定理｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="遞迴式與主定理（Recurrences &amp; Master Theorem）：從 1 到 1000 猜一個數字，每次都猜中間，最多 10 次一定猜到。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/master_theorem.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/master_theorem.html">
+<meta property="og:title" content="Recurrences &amp; Master Theorem　遞迴式與主定理｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="遞迴式與主定理（Recurrences &amp; Master Theorem）：從 1 到 1000 猜一個數字，每次都猜中間，最多 10 次一定猜到。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Recurrences & Master Theorem 遞迴式與主定理","description":"遞迴式與主定理（Recurrences & Master Theorem）：從 1 到 1000 猜一個數字，每次都猜中間，最多 10 次一定猜到。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/master_theorem.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item on" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Recurrences &amp; Master Theorem　遞迴式與主定理</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">從 1 到 1000 猜一個數字，每次都猜中間，最多 10 次一定猜到。1024 隊打單淘汰賽，每一輪也是淘汰一半，10 輪打完，卻要辦 1023 場比賽。同樣是每次少一半，為什麼一個只做 10 件事，一個要做 1023 件？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>分治法那一頁，我們把問題切一半、解完小的再合起來：快速冪每次只做其中一半，合併排序兩半都要排。那時候要知道它跑多久，是把每一層畫出來，一層一層數。 <a class="cr-link cr-see" href="divide_conquer.html" target="_blank" rel="noopener">→ 分治法</a></p><p>可是每碰到一種新的切法（做 3 個小的、合起來要花 n²……），就得重畫一棵樹、重加一次。考試的時候一題一題畫，時間不夠用。</p><blockquote class="cr-quote">每一層加起來的量只有三種走向。先把三種的答案算好，之後看一眼式子就知道是哪一種。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>一個會呼叫自己的函式要跑多久，可以寫成一條式子，叫遞迴式（recurrence）。分治最常見的長相是 T(n) = a T(n/b) + f(n)：a 是要往下做的小問題有幾個，n/b 是每個小問題剩多大，f(n) 是這一層自己切開、合起來花的工。合併排序切成 2 半、兩半都要排、合起來要看過 n 個，所以是 T(n) = 2T(n/2) + n。</p><p>把它畫成一棵樹，叫遞迴樹（recursion tree），然後一層一層加：最上面是原本的問題，花 f(n)；下一層有 a 個小問題，每個花 f(n/b)；再下一層有 a² 個……一直切到剩 1 個、直接知道答案為止。要切 log_b n 次（以 b 為底的 log），最底層有 a 的 log_b n 次方個，也可以寫成 n^(log_b a)。a = 2、b = 2 的時候，它剛好是 n。</p><p>每一層加起來的量只有三種走向，主定理（Master Theorem）就是把這三種的答案先算好。越往下越重：最底層說了算，T(n) = Θ(n^(log_b a))。每一層一樣重：一層的量乘上層數，T(n) = Θ(n^(log_b a) · log n)。越往下越輕：最上層說了算，T(n) = Θ(f(n))。要知道是哪一種，就拿 f(n) 跟 n^(log_b a) 比誰長得快。</p><p>Θ 讀作 theta，意思是上界和下界都對得上：不只是「最多長這麼快」，而是「就是長這麼快」。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p><p>考試用的正式寫法：f(n) = O(n^(log_b a − ε)) 是第一種；f(n) = Θ(n^(log_b a)) 是第二種；f(n) = Ω(n^(log_b a + ε))，而且有一個 c &lt; 1 讓 a · f(n/b) ≤ c · f(n)，是第三種。ε 是一個大於 0 的常數，意思是兩邊要差到一個 n 的次方；只差一個 log 不算。第三種多的那個條件叫正則條件（regularity condition），確認每往下一層，工作量真的有變少。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>辦比賽：1024 隊打單淘汰要幾輪、幾場？把對戰表一層一層加起來就知道。遞迴式做的是同一件事，只是把對戰表換成程式。</li><li>分治的程式寫完，不用跑就知道會不會太慢：合併排序、二分搜尋、快速冪，都是看它切成幾份、每份多大、合起來花多少工。 <a class="cr-link cr-see" href="divide_conquer.html" target="_blank" rel="noopener">→ 分治法</a></li><li>判斷新方法值不值得：兩個 n 位數相乘，各切一半直接做，要乘 4 次小的；Karatsuba 想辦法省成 3 次，n² 就變成 n^1.58。矩陣乘法的 Strassen 把 8 次省成 7 次，也是同一招。少做一個小問題，差的是次方。</li><li>研究所考試和面試：演算法的題目常常直接給一條遞迴式，問它的時間複雜度。</li></ul></section>
+<section class="cr-sec"><h4>怎麼算</h4><div class="cr-howto"><p class="cr-sub">T(n) = T(n/2) + 1：二分搜尋</p><pre class="cr-pre">def search(a, lo, hi, x):
+    if lo &gt; hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == x:
+        return mid
+    if a[mid] &lt; x:
+        return search(a, mid + 1, hi, x)
+    return search(a, lo, mid - 1, x)</pre><p>程式裡有兩個呼叫，但每次只會走其中一個，所以 a = 1；範圍剩一半，b = 2；這一層只比一次，f(n) = 1。n^(log₂ 1) = n⁰ = 1，跟 f(n) 一樣大，每層一樣重：Θ(log n)。</p></div><div class="cr-howto"><p class="cr-sub">T(n) = 2T(n/2) + 1：切兩半找最大</p><pre class="cr-pre">def biggest(a, lo, hi):
+    if lo == hi:
+        return a[lo]
+    mid = (lo + hi) // 2
+    return max(biggest(a, lo, mid), biggest(a, mid + 1, hi))</pre><p>兩半都要做，a = 2、b = 2；合起來只比一次，f(n) = 1。n^(log₂ 2) = n，長得比 1 快，最底層說了算：Θ(n)。單淘汰賽就是這個形狀。</p></div><div class="cr-howto"><p class="cr-sub">T(n) = 2T(n/2) + n：合併排序</p><pre class="cr-pre">def merge_sort(a):
+    if len(a) &lt;= 1:
+        return a
+    mid = len(a) // 2
+    left = merge_sort(a[:mid])
+    right = merge_sort(a[mid:])
+    return merge(left, right)      # 合：看過 n 個</pre><p>a = 2、b = 2，合起來要看過 n 個，f(n) = n。n^(log₂ 2) = n，跟 f(n) 一樣大，每層都是 n，共 log n 層：Θ(n log n)。</p></div><div class="cr-howto"><p class="cr-sub">T(n) = T(n/2) + n：看過全部，再往其中一半做</p><pre class="cr-pre">def halving_total(a):
+    if len(a) &lt;= 1:
+        return sum(a)
+    return sum(a) + halving_total(a[:len(a) // 2])   # 加總看過 n 個</pre><p>a = 1、b = 2、f(n) = n。n^(log₂ 1) = 1，長得比 n 慢，最上層說了算：Θ(n)。實際加起來是 n + n/2 + n/4 + …，不會超過 2n。</p></div><div class="cr-howto"><p class="cr-sub">T(n) = 3T(n/2) + n：Karatsuba 大數乘法</p><pre class="cr-pre">def multiply(x, y, n):              # x、y 都是 n 位數，n 是 2 的次方
+    if n == 1:
+        return x * y
+    half = n // 2
+    a, b = split(x, half)           # x = a · 10^half + b
+    c, d = split(y, half)
+    ac = multiply(a, c, half)
+    bd = multiply(b, d, half)
+    cross = multiply(a + b, c + d, half) - ac - bd   # 用第三次乘法換到 ad + bc
+    return ac * 10 ** n + cross * 10 ** half + bd</pre><p>只呼叫自己 3 次，a = 3、b = 2；加減和補零要看過 n 位，f(n) = n。n^(log₂ 3) 大約是 n^1.58，長得比 n 快，最底層說了算：Θ(n^1.58)。這段是示意：a + b 可能多進一位，真的實作要多處理。</p></div><div class="cr-howto"><p class="cr-sub">T(n) = T(n − 1) + 1：套不進去的</p><pre class="cr-pre">def count_down(n):
+    if n == 0:
+        return
+    count_down(n - 1)</pre><p>每次只少 1，不是除以 b，主定理管不到。這時候自己畫遞迴樹：n 層、每層 1 件事，Θ(n)。河內塔的 T(n) = 2T(n − 1) + 1 也一樣，每層翻倍，加起來是 2ⁿ − 1。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每個遞迴式都能套主定理</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只管 T(n) = a T(n/b) + f(n) 這個長相。每次只少 1 的 T(n − 1) + 1、切得不一樣大的 T(n/3) + T(2n/3) + n 都套不進去，要自己畫遞迴樹一層一層加。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>a 是切成幾份</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>a 是真的要往下做的小問題有幾個。二分搜尋把資料切成 2 半，但只往其中一半找，所以 a = 1、b = 2；合併排序兩半都要排，才是 a = 2。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>最底層只是剩 1 個、直接回答，可以不用算</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>最底層的個數常常最多。16 隊的淘汰賽切到底有 16 個「剩一隊」，上面四層的比賽加起來才 15 場；a 再大一點，整個答案就是最底層決定的。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每層一樣重的時候，答案就是一層的量</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還要乘上層數。合併排序每層都是 n，共 log n 層，所以是 Θ(n log n)，不是 Θ(n)。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>f(n) 只要比 n^(log_b a) 大，就是最上層說了算</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要大到差一個 n 的次方才算。T(n) = 2T(n/2) + n log n 的 f(n) 只比 n 多一個 log，三種情況都對不上；畫遞迴樹加起來是 Θ(n log² n)。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>小問題切得越多份，程式就越快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要看份數和大小怎麼搭。乘法切一半、做 4 個小的是 Θ(n²)，跟不切一樣；少做一個變成 3 個，才降到 Θ(n^1.58)。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+// T(n) = T(n/2) + 1：每次只往其中一半走
+int halve(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + halve(n / 2);
+}
+
+// T(n) = 2T(n/2) + 1：兩半都要做
+int both(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + both(n / 2) + both(n / 2);
+}
+
+// T(n) = 2T(n/2) + n：兩半都要做，這一層還要看過 n 個
+int both_scan(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return n + both_scan(n / 2) + both_scan(n / 2);
+}
+
+int main(void) {
+    printf(&quot;%d %d %d\n&quot;, halve(16), both(16), both_scan(16));
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// T(n) = T(n/2) + 1：每次只往其中一半走
+int halve(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + halve(n / 2);
+}
+
+// T(n) = 2T(n/2) + 1：兩半都要做
+int both(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + both(n / 2) + both(n / 2);
+}
+
+// T(n) = 2T(n/2) + n：兩半都要做，這一層還要看過 n 個
+int both_scan(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return n + both_scan(n / 2) + both_scan(n / 2);
+}
+
+int main() {
+    std::cout &lt;&lt; halve(16) &lt;&lt; &quot; &quot; &lt;&lt; both(16) &lt;&lt; &quot; &quot; &lt;&lt; both_scan(16) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // T(n) = T(n/2) + 1：每次只往其中一半走
+    static int halve(int n) {
+        if (n == 1) {
+            return 1;
+        }
+        return 1 + halve(n / 2);
+    }
+
+    // T(n) = 2T(n/2) + 1：兩半都要做
+    static int both(int n) {
+        if (n == 1) {
+            return 1;
+        }
+        return 1 + both(n / 2) + both(n / 2);
+    }
+
+    // T(n) = 2T(n/2) + n：兩半都要做，這一層還要看過 n 個
+    static int bothScan(int n) {
+        if (n == 1) {
+            return 1;
+        }
+        return n + bothScan(n / 2) + bothScan(n / 2);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(halve(16) + &quot; &quot; + both(16) + &quot; &quot; + bothScan(16));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def halve(n):                # T(n) = T(n/2) + 1：每次只往其中一半走
+    if n == 1:
+        return 1
+    return 1 + halve(n // 2)
+
+
+def both(n):                 # T(n) = 2T(n/2) + 1：兩半都要做
+    if n == 1:
+        return 1
+    return 1 + both(n // 2) + both(n // 2)
+
+
+def both_scan(n):            # T(n) = 2T(n/2) + n：兩半都要做，這一層還要看過 n 個
+    if n == 1:
+        return 1
+    return n + both_scan(n // 2) + both_scan(n // 2)
+
+
+print(halve(16), both(16), both_scan(16))</pre><p class="cr-out mono">輸出：5 31 80</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 下面的函式每次呼叫自己 3 次，回傳一共呼叫了幾次。count(8) 印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int count(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    return 1 + count(n / 2) + count(n / 2) + count(n / 2);
+}</pre><ol class="cr-try-opts"><li>13</li><li>15</li><li>27</li><li>40</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. steps 是這一層自己花的工。要讓這個函式的遞迴式是 T(n) = 2T(n/2) + n，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int work(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    int steps = ____;
+    return steps + work(n / 2) + work(n / 2);
+}</pre><ol class="cr-try-opts"><li>1</li><li>2</li><li>n</li><li>n * n</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. 下面的函式先用迴圈看過 n 個，再呼叫自己做其中一半。它的時間複雜度是哪一個？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int solve(int n) {
+    if (n == 1) {
+        return 1;
+    }
+    int steps = 0;
+    for (int i = 0; i &lt; n; i++) {
+        steps += 1;
+    }
+    return steps + solve(n / 2);
+}</pre><ol class="cr-try-opts"><li>Θ(log n)</li><li>Θ(n)</li><li>Θ(n log n)</li><li>Θ(n²)</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">猜數字每次只往其中一半走，每一層做 1 件事，10 層就是 10 件；淘汰賽兩個半區都要打，越往下場次越多，光第一輪就 512 場。下次看到一個會呼叫自己的函式，先問三件事：切成幾份、每份剩多大、切和合花多少工，三個數字就估得出它要跑多久。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

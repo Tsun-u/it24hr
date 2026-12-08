@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting Sort　計數排序｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="計數排序（Counting Sort）：倉庫今天進了 2000 個包裹，每個都貼著 1 到 100 號的貨架編號，要照編號從小排到大。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/counting_sort.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/counting_sort.html">
+<meta property="og:title" content="Counting Sort　計數排序｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="計數排序（Counting Sort）：倉庫今天進了 2000 個包裹，每個都貼著 1 到 100 號的貨架編號，要照編號從小排到大。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Counting Sort 計數排序","description":"計數排序（Counting Sort）：倉庫今天進了 2000 個包裹，每個都貼著 1 到 100 號的貨架編號，要照編號從小排到大。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/counting_sort.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item on" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Counting Sort　計數排序</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">倉庫今天進了 2000 個包裹，每個都貼著 1 到 100 號的貨架編號，要照編號從小排到大。上一頁算過，只靠兩個兩個比，運氣最差時至少要比一萬九千多次。可是老手一次都沒有拿兩個包裹來比，每個只看一眼編號，就全部排好了。他是怎麼做到的？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>我們學過的排序，不管是選擇排序還是合併排序，都是拿兩個出來比，再決定誰排前面。上一頁算過這條路的底：n 個東西至少要比 log₂(n!) 次，2000 個就是 19053 次，再聰明的比法也省不掉。 <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a><a class="cr-link cr-see" href="sorting_lower_bound.html" target="_blank" rel="noopener">→ 比較排序的下界</a></p><p>可是包裹上的編號不只能拿來比大小。它是 1 到 100 的整數，剛好可以當陣列的位置。 <a class="cr-link cr-see" href="../programming/arrays.html" target="_blank" rel="noopener">→ 陣列與串列</a></p><blockquote class="cr-quote">編號自己就說了它該去哪一格，不用問別的包裹。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>計數排序（counting sort）分兩趟。第一趟數：開一個陣列 count，count[v] 記編號 v 的包裹有幾個；從頭看過每個包裹，看到編號 x 就把 count[x] 加 1。第二趟放回去：從最小的編號走到最大的，編號 v 有幾個，就依序寫幾個 v。圖解裡的 3、1、3、2：數完是 1 號 1 個、2 號 1 個、3 號 2 個，照格子收回來就是 1、2、3、3。</p><p>整個過程沒有任何一次「這個比那個小嗎」。排在哪裡是編號自己決定的：它直接拿來當 count 的位置。所以上一頁那個「只靠比較」的下界管不到它。</p><p>代價是那一排格子。包裹有 n 個、編號有 k 種：數一趟 n 步、把格子走一遍 k 步、放回去 n 步，時間是 O(n + k)，另外要多開 k 格的空間。k 跟 n 差不多大、或比 n 小的時候很划算；k 遠遠比 n 大就不划算了。</p><p>包裹不會只有一個編號，裡面還有東西。這時候不能只「寫幾個 v」，要把原本的包裹搬過去。做法是把 count 累計起來：count[v] 變成「編號不超過 v 的有幾個」，它剛好就是編號 v 的最後一個包裹該放的位置的下一格。接著從最後一個包裹往前，一個一個搬到它的位置。實作那一段寫的就是這個版本。</p><p>從後面往前搬，同一個編號的包裹會維持原本的先後順序，這叫穩定（stable）。之後要拿計數排序當零件、一位數一位數排的時候，少了穩定就會排錯。 <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a><a class="cr-link cr-see" href="radix_sort.html" target="_blank" rel="noopener">→ 基數排序</a></p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>選舉開票：唱一張票，就在那位候選人的名字下面畫一筆「正」字。沒有人拿兩張票來比，全部唱完，每個人幾票就出來了。</li><li>郵局分信、整理撲克牌：照郵遞區號丟進對應的格子，照花色分成四疊。看一眼就知道該去哪裡，分完再一格一格收起來。</li><li>成績分布：全年級的分數是 0 到 100，開 101 個格子數每個分數有幾個人，要排名、畫長條圖、找最多人考的分數，都從這張表來。</li><li>照片的亮度直方圖：每個像素的亮度是 0 到 255，數一遍就知道暗的多還是亮的多。修圖軟體的自動對比就是先數這張表。</li><li>APCS 實作題：數字的範圍不大（例如 1 到 1000）、個數卻很多的時候，用計數的方法排序、找出現最多次的數，比呼叫內建的排序還快。</li></ul></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>計數排序打破了 n log n 的下界</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>下界只管只靠比較的排序。計數排序一次都沒有比，它用的是「編號是範圍不大的整數」這個多出來的條件，走的是另一條路。 <a class="cr-link cr-see" href="sorting_lower_bound.html" target="_blank" rel="noopener">→ 比較排序的下界</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>什麼資料都可以用計數排序</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要能直接當陣列的位置才行：範圍不大的整數，或是能換成這種整數的東西（月份、英文字母）。小數、姓名、範圍到十億的數字都不適合。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>編號是 0 到 k，count 開 k 格就夠了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>0 到 k 一共 k + 1 種，要開 k + 1 格。少一格，count[k] 就在陣列外面：C、C++ 會改到別的記憶體而且不報錯，Java 和 Python 會直接報錯。編號從 1 開始的時候也開 k + 1 格、第 0 格不用，程式最好寫。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>計數排序是 O(n)，所以一定比合併排序快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>是 O(n + k)。排 10 個數字、範圍卻是 0 到十億的話，光是開格子、把格子走一遍就要十億步，還要十億格的記憶體；合併排序只要比二十幾次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有負數就不能用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>先找出最小值，每個數都減掉它，範圍就變成從 0 開始；排完再加回來。−5 到 5 的溫度，減掉 −5 以後是 0 到 10，開 11 格。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>數完以後，照 count 一格一格寫出數字就一定夠用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只排單純的數字才夠。包裹還帶著收件人、成績還帶著姓名的時候，寫出來的只是編號，原本的資料沒有跟過來；要用累計位置、把原本的東西搬過去的版本。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+// 編號是 1 到 k；同一個編號的包裹維持原本的先後
+void counting_sort(const int labels[], const char names[], int n, int k, int out_labels[], char out_names[]) {
+    int count[101] = {0};                    // k 最大到 100
+    for (int i = 0; i &lt; n; i++) {
+        count[labels[i]] += 1;
+    }
+    // 累計：count[v] 變成「編號不超過 v 的有幾個」
+    for (int v = 1; v &lt;= k; v++) {
+        count[v] += count[v - 1];
+    }
+    // 從最後一個往前放，同編號的才不會前後顛倒
+    for (int i = n - 1; i &gt;= 0; i--) {
+        count[labels[i]] -= 1;
+        int pos = count[labels[i]];
+        out_labels[pos] = labels[i];
+        out_names[pos] = names[i];
+    }
+}
+
+int main(void) {
+    int labels[] = {3, 1, 2, 3, 1};
+    char names[] = {'a', 'b', 'c', 'd', 'e'};
+    int out_labels[5];
+    char out_names[5];
+    counting_sort(labels, names, 5, 3, out_labels, out_names);
+    for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;%s%d%c&quot;, i ? &quot; &quot; : &quot;&quot;, out_labels[i], out_names[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+// 編號是 1 到 k；同一個編號的包裹維持原本的先後
+std::vector&lt;std::pair&lt;int, std::string&gt;&gt; counting_sort(const std::vector&lt;std::pair&lt;int, std::string&gt;&gt;&amp; parcels, int k) {
+    std::vector&lt;int&gt; count(k + 1, 0);
+    for (const auto&amp; parcel : parcels) {
+        count[parcel.first] += 1;
+    }
+    // 累計：count[v] 變成「編號不超過 v 的有幾個」
+    for (int v = 1; v &lt;= k; v++) {
+        count[v] += count[v - 1];
+    }
+    // 從最後一個往前放，同編號的才不會前後顛倒
+    std::vector&lt;std::pair&lt;int, std::string&gt;&gt; out(parcels.size());
+    for (int i = (int)parcels.size() - 1; i &gt;= 0; i--) {
+        count[parcels[i].first] -= 1;
+        out[count[parcels[i].first]] = parcels[i];
+    }
+    return out;
+}
+
+int main() {
+    std::vector&lt;std::pair&lt;int, std::string&gt;&gt; parcels = {{3, &quot;a&quot;}, {1, &quot;b&quot;}, {2, &quot;c&quot;}, {3, &quot;d&quot;}, {1, &quot;e&quot;}};
+    std::vector&lt;std::pair&lt;int, std::string&gt;&gt; out = counting_sort(parcels, 3);
+    for (size_t i = 0; i &lt; out.size(); i++) {
+        std::cout &lt;&lt; (i ? &quot; &quot; : &quot;&quot;) &lt;&lt; out[i].first &lt;&lt; out[i].second;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // 編號是 1 到 k；同一個編號的包裹維持原本的先後。回傳排好以後，每個位置放的是原本的第幾個
+    static int[] countingSort(int[] labels, int k) {
+        int[] count = new int[k + 1];
+        for (int label : labels) {
+            count[label] += 1;
+        }
+        // 累計：count[v] 變成「編號不超過 v 的有幾個」
+        for (int v = 1; v &lt;= k; v++) {
+            count[v] += count[v - 1];
+        }
+        // 從最後一個往前放，同編號的才不會前後顛倒
+        int[] order = new int[labels.length];
+        for (int i = labels.length - 1; i &gt;= 0; i--) {
+            count[labels[i]] -= 1;
+            order[count[labels[i]]] = i;
+        }
+        return order;
+    }
+
+    public static void main(String[] args) {
+        int[] labels = {3, 1, 2, 3, 1};
+        String[] names = {&quot;a&quot;, &quot;b&quot;, &quot;c&quot;, &quot;d&quot;, &quot;e&quot;};
+        int[] order = countingSort(labels, 3);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i &lt; order.length; i++) {
+            line.append(i &gt; 0 ? &quot; &quot; : &quot;&quot;).append(labels[order[i]]).append(names[order[i]]);
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def counting_sort(parcels, k):           # 編號是 1 到 k；同一個編號的包裹維持原本的先後
+    count = [0] * (k + 1)
+    for label, name in parcels:
+        count[label] += 1
+    for v in range(1, k + 1):            # 累計：count[v] 變成「編號不超過 v 的有幾個」
+        count[v] += count[v - 1]
+    out = [None] * len(parcels)
+    for parcel in reversed(parcels):     # 從最後一個往前放，同編號的才不會前後顛倒
+        count[parcel[0]] -= 1
+        out[count[parcel[0]]] = parcel
+    return out
+
+
+parcels = [(3, &quot;a&quot;), (1, &quot;b&quot;), (2, &quot;c&quot;), (3, &quot;d&quot;), (1, &quot;e&quot;)]
+out = counting_sort(parcels, 3)
+print(&quot; &quot;.join(str(label) + name for label, name in out))</pre><p class="cr-out mono">輸出：1b 1e 2c 3a 3d</p></div></section>
+<section class="cr-sec"><h4>跑幾步</h4><table class="cr-big-o"><tr><td>數：每個包裹看一眼</td><td class="mono">n 次</td></tr><tr><td>走過每一格</td><td class="mono">k 次</td></tr><tr><td>放回去：每個包裹寫一次</td><td class="mono">n 次</td></tr><tr><td>合起來</td><td class="mono">O(n + k)，另外多用 k 格空間</td></tr></table><p>2000 個包裹、100 個格子：2000 + 100 + 2000 = 4100 步，比較排序的底是 19053 次比較。格子變成十億個的話，光走一遍就是十億步，這時候換回比較排序才划算。Big-O 的意思和怎麼算，在資料結構的附錄。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 六個包裹的編號是 2、0、2、1、2、0。下面這段程式印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int shelf[] = {2, 0, 2, 1, 2, 0};
+int count[3] = {0};
+for (int i = 0; i &lt; 6; i++) {
+    count[shelf[i]] += 1;
+}
+printf(&quot;%d\n&quot;, count[2]);</pre><ol class="cr-try-opts"><li>2</li><li>3</li><li>6</li><li>4</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. n 個包裹的編號是 0 到 k 的整數。____ 要填什麼，count 的格子才剛好夠用？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int *count = calloc(____, sizeof(int));
+for (int i = 0; i &lt; n; i++) {
+    count[shelf[i]] += 1;
+}</pre><ol class="cr-try-opts"><li>n</li><li>k</li><li>k + 1</li><li>n + 1</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. 2000 個包裹（n = 2000）、編號 1 到 100（k = 100）。下面這段程式用 ops 數做了幾步，印出多少？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int ops = 0;
+for (int i = 0; i &lt; n; i++) {
+    count[shelf[i]] += 1;
+    ops += 1;
+}
+for (int v = 1; v &lt;= k; v++) {
+    ops += 1;
+    for (int j = 0; j &lt; count[v]; j++) {
+        out[pos] = v;
+        pos += 1;
+        ops += 1;
+    }
+}
+printf(&quot;%d\n&quot;, ops);</pre><ol class="cr-try-opts"><li>200000</li><li>4000</li><li>4100</li><li>2100</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">老手先在地上畫 100 個格子，看一眼編號就把包裹放進那一格，最後從 1 號格收到 100 號格，2000 個包裹只看了 2000 眼。他沒有打破上一頁的下界，只是沒有走「比大小」那條路：編號的範圍事先知道、而且不大，就可以拿編號直接當位置。下次要排的東西是分數、年齡、月份這種範圍固定的數字，就可以想想能不能用數的。</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>桶排序（bucket sort）：範圍太大、或資料是小數的時候，改成一格收一段範圍，例如 0 到 9 分一格、10 到 19 分一格。每一格裡面再用別的方法排好，最後照格子接起來。資料分得越平均，每一格越小，就越快。</p><p>語言內建的排序都是比較排序（C 的 qsort、C++ 的 std::sort、Java 的 Arrays.sort、Python 的 sorted），因為它們不知道你的資料範圍。知道範圍不大的人是你，所以這一招要自己寫。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

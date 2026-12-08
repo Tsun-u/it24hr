@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deadlock　死結｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="死結（Deadlock）：你在等同事交報表才能寫週報，同事在等你的週報才能做報表，兩個人都說「等你好了我就好」。這件事要怎麼結束？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/deadlock.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/deadlock.html">
+<meta property="og:title" content="Deadlock　死結｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="死結（Deadlock）：你在等同事交報表才能寫週報，同事在等你的週報才能做報表，兩個人都說「等你好了我就好」。這件事要怎麼結束？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Deadlock 死結","description":"死結（Deadlock）：你在等同事交報表才能寫週報，同事在等你的週報才能做報表，兩個人都說「等你好了我就好」。這件事要怎麼結束？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/deadlock.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item on" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Deadlock　死結</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">死結是一組行程互相等待對方手上的資源，誰都不先放手，結果全部卡住、永遠等下去。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你在等同事交報表才能寫週報，同事在等你的週報才能做報表，兩個人都說「等你好了我就好」。這件事要怎麼結束？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>十字路口塞死：四個方向的車都開進路口一半，每一台都在等前面那台先動，結果誰都動不了。</li><li>窄巷會車：兩台車在只容一台通過的巷子裡對開，誰都不肯倒車。</li><li>資料庫：交易 A 鎖住帳戶甲、想要帳戶乙，交易 B 鎖住乙、想要甲。資料庫會偵測到這個圈，挑一筆交易取消重來。</li><li>多執行緒程式：兩條執行緒用相反的順序拿兩把鎖，大部分時候沒事，偶爾就整個程式停住不動。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>死結（deadlock）：一組行程裡，每一個都拿著某些資源、又在等別人手上的資源，結果全部卡住。沒有人出錯，只是永遠等下去。</p><p>要四個條件同時成立才會發生：互斥（一份資源一次只能給一個人用）、持有並等待（手上拿著，還要更多）、不可搶奪（別人不能硬把資源搶走）、循環等待（等待的關係繞成一圈）。</p><p>處理的方法有四種。預防：破壞其中一個條件，最常見的是規定拿資源的順序（大家都先拿編號小的），等待就繞不成圈。避免：每次分配前先算算看，分了之後還能不能讓所有人都做完，銀行家演算法就是這樣，不安全就先不給。偵測與復原：允許發生，定期檢查等待關係有沒有繞成圈，有就挑一個行程取消、放出它的資源。忽略：發生機率很低、處理成本很高時，很多作業系統乾脆假裝不會發生，這叫鴕鳥演算法。</p><p>經典模型是哲學家用餐問題：五位哲學家圍著圓桌，每兩人中間放一支筷子，吃飯要同時拿起左右兩支。如果大家同時先拿左手邊那支，每個人手上一支、等著右手邊那支，就死結了。就算沒有死結，規則沒寫好時也可能有人一直搶不到筷子、餓著肚子，那是上一頁講的飢餓。 <a class="cr-link cr-see" href="priority_scheduling.html" target="_blank" rel="noopener">→ 優先權排程與飢餓</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>死結和飢餓是同一件事</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>死結是大家互相等、全部不動；飢餓是系統還在跑，只是某一個一直輪不到。哲學家用餐兩種都可能發生：同時先拿左手邊會死結，規則沒寫好也可能有人一直搶不到筷子。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>四個條件只要有一個成立就會死結</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要四個同時成立才會。反過來說，只要破壞其中任何一個，就不會死結。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>死結發生時，程式會當掉或跳出錯誤訊息</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>通常什麼都不會發生：沒有錯誤，CPU 也很閒，只是那幾個行程永遠在等。這正是它難查的原因。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>等久一點，死結就會自己解開</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>死結裡的每個人都在等別人先放手，沒有外力就會一直等下去。要靠逾時、偵測後取消其中一個，或從設計上預防。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>固定拿鎖的順序，就保證完全不用等</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>固定順序只保證等待不會繞成一圈（不會死結），排隊等鎖還是會有，只是一定等得到。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define N 5
+
+/* 五位哲學家 P1～P5（從 0 數）：Pi 左手邊是筷子 i、右手邊是筷子 i+1 */
+int left_stick(int p) { return p; }
+int right_stick(int p) { return (p + 1) % N; }
+int low_stick(int p) { return left_stick(p) &lt; right_stick(p) ? left_stick(p) : right_stick(p); }
+int high_stick(int p) { return left_stick(p) &gt; right_stick(p) ? left_stick(p) : right_stick(p); }
+
+/* 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖）。
+   C 沒有內建的對照表，用陣列記，-1 代表沒有；規則用函式指標傳進來 */
+void wait_for(int (*first)(int), int (*second)(int), int waits[N]) {
+    int owner[N], holding[N];
+    for (int i = 0; i &lt; N; i++) owner[i] = holding[i] = waits[i] = -1;
+    for (int p = 0; p &lt; N; p++) {
+        int stick = first(p);
+        if (owner[stick] == -1) { owner[stick] = p; holding[p] = stick; }
+    }
+    for (int p = 0; p &lt; N; p++) {
+        int want = holding[p] != -1 ? second(p) : first(p);
+        if (owner[want] != -1 &amp;&amp; owner[want] != p) waits[p] = owner[want];
+        else owner[want] = p;
+    }
+}
+
+/* 每個人最多等一個人：從每個人沿著等待關係走，走回起點就是一個環。找到就把環寫進 cycle，回傳長度 */
+int find_cycle(const int waits[N], int cycle[N + 1]) {
+    for (int start = 0; start &lt; N; start++) {
+        int len = 0, p = start, seen[N] = {0};
+        while (p != -1 &amp;&amp; !seen[p]) { seen[p] = 1; cycle[len++] = p; p = waits[p]; }
+        if (p == start &amp;&amp; len &gt; 0) { cycle[len] = start; return len + 1; }
+    }
+    return 0;
+}
+
+void report(const char *label, int (*first)(int), int (*second)(int)) {
+    int waits[N], cycle[N + 1];
+    wait_for(first, second, waits);
+    int len = find_cycle(waits, cycle);
+    printf(&quot;%s: &quot;, label);
+    if (len == 0) { printf(&quot;no deadlock&quot;); return; }
+    printf(&quot;deadlock&quot;);
+    for (int i = 0; i &lt; len; i++) printf(&quot;%s P%d&quot;, i ? &quot; -&gt;&quot; : &quot;&quot;, cycle[i] + 1);
+}
+
+int main(void) {
+    report(&quot;naive&quot;, left_stick, right_stick);
+    printf(&quot; / &quot;);
+    report(&quot;ordered&quot;, low_stick, high_stick);
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define N 5
+
+/* 五位哲學家 P1～P5（從 0 數）：Pi 左手邊是筷子 i、右手邊是筷子 i+1。
+   ordered 是 0 先拿左手邊，是 1 先拿編號小的 */
+int first_stick(int p, int ordered) {
+    int l = p, r = (p + 1) % N;
+    return ordered &amp;&amp; r &lt; l ? r : l;
+}
+
+int second_stick(int p, int ordered) {
+    int l = p, r = (p + 1) % N;
+    return ordered &amp;&amp; r &lt; l ? l : r;
+}
+
+/* 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖），-1 代表沒有 */
+void wait_for(int ordered, int waits[N]) {
+    int owner[N], holding[N];
+    for (int i = 0; i &lt; N; i++) owner[i] = holding[i] = waits[i] = -1;
+    for (int p = 0; p &lt; N; p++) {
+        int stick = first_stick(p, ordered);
+        if (owner[stick] == -1) { owner[stick] = p; holding[p] = stick; }
+    }
+    for (int p = 0; p &lt; N; p++) {
+        int want = holding[p] != -1 ? second_stick(p, ordered) : first_stick(p, ordered);
+        if (owner[want] != -1 &amp;&amp; owner[want] != p) waits[p] = owner[want];
+        else owner[want] = p;
+    }
+}
+
+/* 從每個人沿著等待關係走，走回起點就是一個環 */
+int find_cycle(const int waits[N], int cycle[N + 1]) {
+    for (int start = 0; start &lt; N; start++) {
+        int len = 0, p = start, seen[N] = {0};
+        while (p != -1 &amp;&amp; !seen[p]) { seen[p] = 1; cycle[len++] = p; p = waits[p]; }
+        if (p == start &amp;&amp; len &gt; 0) { cycle[len] = start; return len + 1; }
+    }
+    return 0;
+}
+
+void report(const char *label, int ordered) {
+    int waits[N], cycle[N + 1];
+    wait_for(ordered, waits);
+    int len = find_cycle(waits, cycle);
+    printf(&quot;%s: &quot;, label);
+    if (len == 0) { printf(&quot;no deadlock&quot;); return; }
+    printf(&quot;deadlock&quot;);
+    for (int i = 0; i &lt; len; i++) printf(&quot;%s P%d&quot;, i ? &quot; -&gt;&quot; : &quot;&quot;, cycle[i] + 1);
+}
+
+int main(void) {
+    report(&quot;naive&quot;, 0);
+    printf(&quot; / &quot;);
+    report(&quot;ordered&quot;, 1);
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+const int N = 5;
+using Rule = std::function&lt;int(int)&gt;;
+
+// 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖）
+std::map&lt;int, int&gt; wait_for(const Rule &amp;first, const Rule &amp;second) {
+    std::map&lt;int, int&gt; owner, holding, waits;   // 筷子 → 誰拿著；誰 → 拿著哪支；誰 → 在等誰
+    for (int p = 0; p &lt; N; p++) {
+        int stick = first(p);
+        if (!owner.count(stick)) {
+            owner[stick] = p;
+            holding[p] = stick;
+        }
+    }
+    for (int p = 0; p &lt; N; p++) {
+        int want = holding.count(p) ? second(p) : first(p);
+        if (owner.count(want) &amp;&amp; owner[want] != p) waits[p] = owner[want];
+        else owner[want] = p;
+    }
+    return waits;
+}
+
+// 每個人最多等一個人：從每個人沿著等待關係走，走回起點就是一個環
+std::vector&lt;int&gt; find_cycle(const std::map&lt;int, int&gt; &amp;waits) {
+    for (int start = 0; start &lt; N; start++) {
+        std::vector&lt;int&gt; path;
+        int p = start;
+        while (waits.count(p) &amp;&amp; std::find(path.begin(), path.end(), p) == path.end()) {
+            path.push_back(p);
+            p = waits.at(p);
+        }
+        if (p == start &amp;&amp; !path.empty()) {
+            path.push_back(start);
+            return path;
+        }
+    }
+    return {};
+}
+
+std::string report(const Rule &amp;first, const Rule &amp;second) {
+    std::vector&lt;int&gt; cycle = find_cycle(wait_for(first, second));
+    if (cycle.empty()) return &quot;no deadlock&quot;;
+    std::string out = &quot;deadlock&quot;;
+    for (size_t i = 0; i &lt; cycle.size(); i++) out += (i ? &quot; -&gt; P&quot; : &quot; P&quot;) + std::to_string(cycle[i] + 1);
+    return out;
+}
+
+int main() {
+    Rule left = [](int p) { return p; }, right = [](int p) { return (p + 1) % N; };
+    Rule low = [&amp;](int p) { return std::min(left(p), right(p)); }, high = [&amp;](int p) { return std::max(left(p), right(p)); };
+    std::cout &lt;&lt; &quot;naive: &quot; &lt;&lt; report(left, right) &lt;&lt; &quot; / ordered: &quot; &lt;&lt; report(low, high) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+const int N = 5;
+
+// Pi 左手邊是筷子 i、右手邊是筷子 i+1；ordered 是 true 時先拿編號小的
+int first_stick(int p, bool ordered) {
+    int l = p, r = (p + 1) % N;
+    return ordered &amp;&amp; r &lt; l ? r : l;
+}
+
+int second_stick(int p, bool ordered) {
+    int l = p, r = (p + 1) % N;
+    return ordered &amp;&amp; r &lt; l ? l : r;
+}
+
+// 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖），-1 代表沒有
+void wait_for(bool ordered, int waits[N]) {
+    int owner[N], holding[N];
+    for (int i = 0; i &lt; N; i++) owner[i] = holding[i] = waits[i] = -1;
+    for (int p = 0; p &lt; N; p++) {
+        int stick = first_stick(p, ordered);
+        if (owner[stick] == -1) { owner[stick] = p; holding[p] = stick; }
+    }
+    for (int p = 0; p &lt; N; p++) {
+        int want = holding[p] != -1 ? second_stick(p, ordered) : first_stick(p, ordered);
+        if (owner[want] != -1 &amp;&amp; owner[want] != p) waits[p] = owner[want];
+        else owner[want] = p;
+    }
+}
+
+// 從每個人沿著等待關係走，走回起點就是一個環；回傳環的長度，沒有就回傳 0
+int find_cycle(const int waits[N], int cycle[N + 1]) {
+    for (int start = 0; start &lt; N; start++) {
+        int len = 0, p = start;
+        bool seen[N] = {};
+        while (p != -1 &amp;&amp; !seen[p]) { seen[p] = true; cycle[len++] = p; p = waits[p]; }
+        if (p == start &amp;&amp; len &gt; 0) { cycle[len] = start; return len + 1; }
+    }
+    return 0;
+}
+
+std::string report(bool ordered) {
+    int waits[N], cycle[N + 1];
+    wait_for(ordered, waits);
+    int len = find_cycle(waits, cycle);
+    if (len == 0) return &quot;no deadlock&quot;;
+    std::string out = &quot;deadlock&quot;;
+    for (int i = 0; i &lt; len; i++) out += (i ? &quot; -&gt; P&quot; : &quot; P&quot;) + std::to_string(cycle[i] + 1);
+    return out;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;naive: &quot; &lt;&lt; report(false) &lt;&lt; &quot; / ordered: &quot; &lt;&lt; report(true) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntUnaryOperator;
+
+public class Main {
+    static final int N = 5;
+
+    // 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖）
+    static Map&lt;Integer, Integer&gt; waitFor(IntUnaryOperator first, IntUnaryOperator second) {
+        Map&lt;Integer, Integer&gt; owner = new HashMap&lt;&gt;(), holding = new HashMap&lt;&gt;(), waits = new HashMap&lt;&gt;();
+        for (int p = 0; p &lt; N; p++) {
+            int stick = first.applyAsInt(p);
+            if (!owner.containsKey(stick)) {
+                owner.put(stick, p);
+                holding.put(p, stick);
+            }
+        }
+        for (int p = 0; p &lt; N; p++) {
+            int want = holding.containsKey(p) ? second.applyAsInt(p) : first.applyAsInt(p);
+            if (owner.containsKey(want) &amp;&amp; owner.get(want) != p) waits.put(p, owner.get(want));
+            else owner.put(want, p);
+        }
+        return waits;
+    }
+
+    // 每個人最多等一個人：從每個人沿著等待關係走，走回起點就是一個環
+    static List&lt;Integer&gt; findCycle(Map&lt;Integer, Integer&gt; waits) {
+        for (int start = 0; start &lt; N; start++) {
+            List&lt;Integer&gt; path = new ArrayList&lt;&gt;();
+            int p = start;
+            while (waits.containsKey(p) &amp;&amp; !path.contains(p)) {
+                path.add(p);
+                p = waits.get(p);
+            }
+            if (p == start &amp;&amp; !path.isEmpty()) {
+                path.add(start);
+                return path;
+            }
+        }
+        return List.of();
+    }
+
+    static String report(IntUnaryOperator first, IntUnaryOperator second) {
+        List&lt;Integer&gt; cycle = findCycle(waitFor(first, second));
+        if (cycle.isEmpty()) return &quot;no deadlock&quot;;
+        StringBuilder out = new StringBuilder(&quot;deadlock&quot;);
+        for (int i = 0; i &lt; cycle.size(); i++) out.append(i &gt; 0 ? &quot; -&gt; P&quot; : &quot; P&quot;).append(cycle.get(i) + 1);
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+        IntUnaryOperator left = p -&gt; p, right = p -&gt; (p + 1) % N;
+        IntUnaryOperator low = p -&gt; Math.min(left.applyAsInt(p), right.applyAsInt(p));
+        IntUnaryOperator high = p -&gt; Math.max(left.applyAsInt(p), right.applyAsInt(p));
+        System.out.println(&quot;naive: &quot; + report(left, right) + &quot; / ordered: &quot; + report(low, high));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int N = 5;
+
+    // Pi 左手邊是筷子 i、右手邊是筷子 i+1；ordered 是 true 時先拿編號小的
+    static int firstStick(int p, boolean ordered) {
+        int l = p, r = (p + 1) % N;
+        return ordered &amp;&amp; r &lt; l ? r : l;
+    }
+
+    static int secondStick(int p, boolean ordered) {
+        int l = p, r = (p + 1) % N;
+        return ordered &amp;&amp; r &lt; l ? l : r;
+    }
+
+    // 大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖），-1 代表沒有
+    static int[] waitFor(boolean ordered) {
+        int[] owner = new int[N], holding = new int[N], waits = new int[N];
+        java.util.Arrays.fill(owner, -1);
+        java.util.Arrays.fill(holding, -1);
+        java.util.Arrays.fill(waits, -1);
+        for (int p = 0; p &lt; N; p++) {
+            int stick = firstStick(p, ordered);
+            if (owner[stick] == -1) { owner[stick] = p; holding[p] = stick; }
+        }
+        for (int p = 0; p &lt; N; p++) {
+            int want = holding[p] != -1 ? secondStick(p, ordered) : firstStick(p, ordered);
+            if (owner[want] != -1 &amp;&amp; owner[want] != p) waits[p] = owner[want];
+            else owner[want] = p;
+        }
+        return waits;
+    }
+
+    // 從每個人沿著等待關係走，走回起點就是一個環
+    static String report(boolean ordered) {
+        int[] waits = waitFor(ordered);
+        for (int start = 0; start &lt; N; start++) {
+            StringBuilder path = new StringBuilder(&quot;deadlock&quot;);
+            boolean[] seen = new boolean[N];
+            int p = start, len = 0;
+            while (p != -1 &amp;&amp; !seen[p]) {
+                seen[p] = true;
+                path.append(len++ &gt; 0 ? &quot; -&gt; P&quot; : &quot; P&quot;).append(p + 1);
+                p = waits[p];
+            }
+            if (p == start &amp;&amp; len &gt; 0) return path.append(&quot; -&gt; P&quot;).append(start + 1).toString();
+        }
+        return &quot;no deadlock&quot;;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;naive: &quot; + report(false) + &quot; / ordered: &quot; + report(true));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">N = 5  # 五位哲學家 P1～P5（從 0 數）：Pi 左手邊是筷子 i、右手邊是筷子 i+1
+
+
+def wait_for(first, second):
+    &quot;&quot;&quot;大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖）&quot;&quot;&quot;
+    owner = {}  # 筷子 → 誰拿著
+    holding = {}  # 誰 → 拿著哪支
+    for p in range(N):
+        stick = first(p)
+        if stick not in owner:
+            owner[stick] = p
+            holding[p] = stick
+    waits = {}  # 誰 → 在等誰
+    for p in range(N):
+        want = second(p) if p in holding else first(p)
+        if want in owner and owner[want] != p:
+            waits[p] = owner[want]
+        else:
+            owner[want] = p
+    return waits
+
+
+def find_cycle(waits):
+    &quot;&quot;&quot;每個人最多等一個人：從每個人沿著等待關係走，走回起點就是一個環&quot;&quot;&quot;
+    for start in range(N):
+        path, p = [], start
+        while p in waits and p not in path:
+            path.append(p)
+            p = waits[p]
+        if p == start and path:
+            return path + [start]
+    return None
+
+
+def report(first, second):
+    cycle = find_cycle(wait_for(first, second))
+    if cycle is None:
+        return &quot;no deadlock&quot;
+    return &quot;deadlock &quot; + &quot; -&gt; &quot;.join(f&quot;P{p + 1}&quot; for p in cycle)
+
+
+def left(p):
+    return p
+
+
+def right(p):
+    return (p + 1) % N
+
+
+print(&quot;naive:&quot;, report(left, right),
+      &quot;/ ordered:&quot;, report(lambda p: min(left(p), right(p)), lambda p: max(left(p), right(p))))</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">N = 5  # 五位哲學家 P1～P5（從 0 數）：Pi 左手邊是筷子 i、右手邊是筷子 i+1
+
+
+def first_stick(p, ordered):
+    l, r = p, (p + 1) % N
+    return r if ordered and r &lt; l else l
+
+
+def second_stick(p, ordered):
+    l, r = p, (p + 1) % N
+    return l if ordered and r &lt; l else r
+
+
+def wait_for(ordered):
+    &quot;&quot;&quot;大家同時伸手：先各拿第一支，再試第二支，拿不到就記下在等誰（等待圖），-1 代表沒有&quot;&quot;&quot;
+    owner = [-1] * N
+    holding = [-1] * N
+    waits = [-1] * N
+    for p in range(N):
+        stick = first_stick(p, ordered)
+        if owner[stick] == -1:
+            owner[stick] = p
+            holding[p] = stick
+    for p in range(N):
+        want = second_stick(p, ordered) if holding[p] != -1 else first_stick(p, ordered)
+        if owner[want] != -1 and owner[want] != p:
+            waits[p] = owner[want]
+        else:
+            owner[want] = p
+    return waits
+
+
+def report(ordered):
+    &quot;&quot;&quot;從每個人沿著等待關係走，走回起點就是一個環&quot;&quot;&quot;
+    waits = wait_for(ordered)
+    for start in range(N):
+        seen = [False] * N
+        path, p = [], start
+        while p != -1 and not seen[p]:
+            seen[p] = True
+            path.append(p)
+            p = waits[p]
+        if p == start and path:
+            return &quot;deadlock &quot; + &quot; -&gt; &quot;.join(f&quot;P{q + 1}&quot; for q in path + [start])
+    return &quot;no deadlock&quot;
+
+
+print(&quot;naive:&quot;, report(False), &quot;/ ordered:&quot;, report(True))</pre><p class="cr-out mono">輸出：naive: deadlock P1 -&gt; P2 -&gt; P3 -&gt; P4 -&gt; P5 -&gt; P1 / ordered: no deadlock</p></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>偵測死結（在等待圖上找環）</td><td class="mono">O(n + e)</td></tr><tr><td>銀行家演算法檢查一次安全狀態</td><td class="mono">O(m × n²)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">兩個人都說「等你好了我就好」，就是死結：每個人手上都拿著對方要的東西，誰都不先放手。要結束它，總得有人打破其中一個條件，例如先把手上那份交出去，或事先約好誰先做。下次程式莫名其妙卡住、CPU 卻閒閒沒事，你就知道：可能有人繞成一圈，在互相等。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

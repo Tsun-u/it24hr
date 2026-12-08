@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amortized Analysis　攤銷分析｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="攤銷分析（Amortized Analysis）：你的書櫃放滿了就換一個大一倍的，再把舊書全部搬過去。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/amortized.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/amortized.html">
+<meta property="og:title" content="Amortized Analysis　攤銷分析｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="攤銷分析（Amortized Analysis）：你的書櫃放滿了就換一個大一倍的，再把舊書全部搬過去。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Amortized Analysis 攤銷分析","description":"攤銷分析（Amortized Analysis）：你的書櫃放滿了就換一個大一倍的，再把舊書全部搬過去。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/amortized.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item on" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Amortized Analysis　攤銷分析</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">你的書櫃放滿了就換一個大一倍的，再把舊書全部搬過去。從 1 格的小書櫃開始，買到第 1025 本書的那一天，一口氣要搬 1024 本。有時候買一本書要搬一千本，這種買法是不是越來越划不來？程式裡的陣列滿了也是這樣換大的，為什麼大家還說「在尾巴加一筆很快」？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>陣列那一頁說過，陣列的大小一開始就固定了，滿了只能另外要一塊更大的，把資料全部搬過去。 <a class="cr-link cr-see" href="../ds/array.html" target="_blank" rel="noopener">→ 陣列</a></p><p>時間複雜度那一頁說過，估快慢通常看最差的那一次。加一筆資料最差要搬 n 筆，是 O(n)；那加 n 筆就是 O(n²) 嗎？可是大部分的時候根本不用搬，這樣估好像哪裡怪怪的。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p><blockquote class="cr-quote">不要只看最貴的那一次。把一整串的帳加起來，再平均。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>陣列的大小一開始就固定了。想做出「可以一直往後加」的陣列，做法是滿了就另外要一塊更大的，把原本的資料全部複製過去，這種陣列叫動態陣列（dynamic array）。平常加一筆只要 1 步；剛好滿的那一次，要先搬 n 筆，是 O(n)。 <a class="cr-link cr-see" href="../ds/array.html" target="_blank" rel="noopener">→ 陣列</a></p><p>只看最慢的那一次，會以為「加一筆」是 O(n)，加 n 筆就是 O(n²)，這樣估太悲觀了：很慢的那幾次，中間隔著一大串很快的。攤銷分析（amortized analysis）改成算一連串操作的總成本，再除以操作的次數，得到的叫攤銷成本（amortized cost）。</p><p>第一種算法是直接加總，叫聚合法（aggregate method）。書櫃每次換大一倍，搬書只發生在書櫃剛好是 1、2、4、8…格滿的時候，搬的本數就是 1 + 2 + 4 + 8 + …，全部加起來不到書的總數的 2 倍。再加上每本書自己放上去的那 1 步，買 n 本的總成本不到 3n，攤到每一本是 O(1)。</p><p>第二種算法像記帳，叫記帳法（accounting method）。每買一本書就先收 3 元：1 元付這本書上架，另外 2 元存在這本書身上。等書櫃滿了要搬，就拿存款付：一本書的 2 元，1 元付自己搬一次，1 元替前半那些存款已經用掉的書付。只要存款永遠不會變成負的，就表示「每次收 3 元」夠付全部的花費，攤銷成本是 3。</p><p>第三種叫位能法（potential method），是把存款寫成一條跟著狀態走的式子，例如 Φ = 2 × 書的本數 − 書櫃的格數：書櫃剛換完的時候它接近 0，快滿的時候它接近書的本數，剛好夠付下一次搬家。研究所考試要寫證明的時候，多半用這一種。</p><p>攤銷分析裡沒有機率。它是保證：不管操作的順序怎麼排，一整串加起來一定不超過這個數。這跟上一頁的期望時間不一樣，期望時間是運氣的平均，運氣差的時候還是可能超過。 <a class="cr-link cr-see" href="randomized.html" target="_blank" rel="noopener">→ 隨機化與期望時間</a></p><p>「大一倍」是關鍵。每次只多一格的話，每買一本都要搬全部的書，搬的本數是 1 + 2 + 3 + … + (n − 1)，大約 n²/2，攤到每一本是 O(n)。每次多 10 格、多 100 格也一樣，只是慢得晚一點。要照比例放大才行，乘 2、乘 1.5 都可以。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>月票和年費：買的那一天花一大筆，可是攤到每一天、每一次搭車，比每次單買便宜。看划不划算，看的是整段時間的總帳。</li><li>手機裡可以一直往下加的清單：聊天訊息、相簿、記帳的明細。底下多半是一個滿了就換大的陣列，偶爾那一次比較慢，平常感覺不到。</li><li>程式語言內建的可變長度陣列：Python 的 list.append、C++ 的 vector.push_back、Java 的 ArrayList.add，文件上寫的「O(1)」都是攤銷的 O(1)。 <a class="cr-link cr-see" href="../ds/array.html" target="_blank" rel="noopener">→ 陣列</a></li><li>分析比較複雜的資料結構：並查集的路徑壓縮、伸展樹、斐波那契堆，單看一次操作都可能很慢，要用攤銷分析才說得出它們整體有多快。 <a class="cr-link cr-see" href="../ds/disjoint_set.html" target="_blank" rel="noopener">→ 互斥集合</a></li><li>研究所考試：動態陣列、二進位計數器、用兩個堆疊做佇列，是攤銷分析最常考的三個例子。</li></ul></section>
+<section class="cr-sec"><h4>怎麼算</h4><div class="cr-howto"><p class="cr-sub">大一倍的書櫃，買到第 1025 本</p><pre class="cr-pre">買第 2 本：搬 1 本
+買第 3 本：搬 2 本
+買第 5 本：搬 4 本
+買第 9 本：搬 8 本
+…
+買第 1025 本：搬 1024 本
+
+1 + 2 + 4 + … + 1024 = 2047</pre><p>每一項都是前一項的兩倍，全部加起來是最後一項的兩倍少 1：2 × 1024 − 1 = 2047。1025 本書一共搬 2047 本，平均每本不到 2 本。</p></div><div class="cr-howto"><p class="cr-sub">只多一格的書櫃，買到第 1025 本</p><pre class="cr-pre">買第 2 本：搬 1 本
+買第 3 本：搬 2 本
+買第 4 本：搬 3 本
+…
+買第 1025 本：搬 1024 本
+
+1 + 2 + 3 + … + 1024 = 524800</pre><p>每買一本都要搬。加起來是 1024 × 1025 ÷ 2 = 524800 本，平均每本要搬 512 本。最慢的那一次一樣是搬 1024 本，差別在它發生得多頻繁。</p></div><div class="cr-howto"><p class="cr-sub">記帳法：每買一本收 3 元，看存款夠不夠</p><pre class="cr-pre">第幾本  花費（上架＋搬）  存款
+  1        1               2
+  2        1 + 1           3
+  3        1 + 2           3
+  4        1               5
+  5        1 + 4           3
+  6        1               5
+  7        1               7
+  8        1               9
+  9        1 + 8           3</pre><p>每一列都是「存款 + 3 − 花費」。搬完書以後存款回到 3，接下來每買一本多存 2 元，存到下一次搬家剛好夠付。存款從來沒有變成負的，所以每次收 3 元就夠：攤銷成本是 3，也就是 O(1)。</p></div><div class="cr-howto"><p class="cr-sub">二進位計數器：加 1 要改幾個位元</p><pre class="cr-pre">flips = 0
+for x in range(16):
+    # x 加 1 的時候，改變的位元
+    changed = x ^ (x + 1)
+    flips += bin(changed).count(&quot;1&quot;)
+
+print(flips)               # 31</pre><p>0111 加 1 變成 1000，一次改了 4 個位元，看起來很貴。可是最右邊那一位每次都改、右邊數來第二位每 2 次改一次、第三位每 4 次改一次……從 0 數到 16，一共改 16 + 8 + 4 + 2 + 1 = 31 個位元，平均每次不到 2 個。</p></div><div class="cr-howto"><p class="cr-sub">用兩個堆疊做佇列</p><pre class="cr-pre">inbox, outbox = [], []
+
+def enqueue(x):
+    inbox.append(x)
+
+def dequeue():
+    if not outbox:
+        # 全部倒過去，順序剛好反過來
+        while inbox:
+            outbox.append(inbox.pop())
+    return outbox.pop()</pre><p>outbox 空的那一次，dequeue 要把 inbox 整疊倒過去，是 O(n)。可是每個元素一輩子最多進 inbox 一次、倒過去一次、從 outbox 出來一次，一共 3 步。n 個元素總共不超過 3n 步，每個操作攤銷 O(1)。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>攤銷 O(1)，表示每一次操作都很快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>個別的那一次還是可能 O(n)。攤銷保證的是一整串加起來的總和。動畫、遊戲這種每一格畫面都不能卡的程式，就要小心剛好滿的那一次，常見的做法是一開始就把空間開夠。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>攤銷成本就是平均情況、期望時間</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那兩個都跟機率有關：資料是隨機的，或是演算法丟了骰子。攤銷分析沒有機率，就算是最刁鑽的一串操作，總和也不會超過。 <a class="cr-link cr-see" href="randomized.html" target="_blank" rel="noopener">→ 隨機化與期望時間</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每次多開 10 格、100 格，也是攤銷 O(1)</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只要是固定多開幾格，買 n 本要搬的本數還是跟 n² 成正比，攤銷 O(n)。要每次照比例放大，搬書的次數才會越來越稀。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>大一倍太浪費，書櫃有一半是空的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>最浪費的時候是剛換完，空了將近一半；用掉的空間還是 O(n)。用一倍以內的空間，換到每次操作從 O(n) 變成攤銷 O(1)。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>書變少的時候，剩一半就把書櫃縮小一半</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>這樣在邊界上會出事：剛好滿的時候買一本就放大，再丟一本又縮小，每一次都要搬全部的書。常見的做法是等到只剩四分之一才縮一半，放大和縮小之間留一段緩衝。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>攤銷分析是一種讓程式變快的技巧</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>程式一行都沒改，它只是算帳的方法。它的用處是讓我們有根據地說：這個偶爾很慢的操作，整體用起來是快的。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+typedef struct {
+    int *data;
+    int size;                            // 放了幾筆
+    int capacity;                        // 有幾格
+    int moved;                           // 一共搬了幾筆
+} DynamicArray;
+
+void push(DynamicArray *arr, int x) {
+    if (arr-&gt;size == arr-&gt;capacity) {
+        // 滿了：換一塊大一倍的，全部搬過去
+        int *bigger = malloc(sizeof(int) * arr-&gt;capacity * 2);
+        for (int i = 0; i &lt; arr-&gt;size; i++) {
+            bigger[i] = arr-&gt;data[i];
+        }
+        arr-&gt;moved += arr-&gt;size;
+        free(arr-&gt;data);
+        arr-&gt;data = bigger;
+        arr-&gt;capacity *= 2;
+    }
+    arr-&gt;data[arr-&gt;size] = x;
+    arr-&gt;size += 1;
+}
+
+int main(void) {
+    DynamicArray books = {malloc(sizeof(int)), 0, 1, 0};   // 一開始只有 1 格
+    for (int x = 1; x &lt;= 9; x++) {
+        push(&amp;books, x);
+    }
+    printf(&quot;%d %d %d\n&quot;, books.size, books.capacity, books.moved);
+    free(books.data);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+class DynamicArray {
+public:
+    int size = 0;                        // 放了幾筆
+    int capacity = 1;                    // 有幾格，一開始只有 1 格
+    int moved = 0;                       // 一共搬了幾筆
+
+    void push(int x) {
+        if (size == capacity) {
+            // 滿了：換一塊大一倍的，全部搬過去
+            int* bigger = new int[capacity * 2];
+            for (int i = 0; i &lt; size; i++) {
+                bigger[i] = data[i];
+            }
+            moved += size;
+            delete[] data;
+            data = bigger;
+            capacity *= 2;
+        }
+        data[size] = x;
+        size += 1;
+    }
+
+    ~DynamicArray() { delete[] data; }
+
+private:
+    int* data = new int[1];
+};
+
+int main() {
+    DynamicArray books;
+    for (int x = 1; x &lt;= 9; x++) {
+        books.push(x);
+    }
+    std::cout &lt;&lt; books.size &lt;&lt; &quot; &quot; &lt;&lt; books.capacity &lt;&lt; &quot; &quot; &lt;&lt; books.moved &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    static class DynamicArray {
+        int[] data = new int[1];         // 一開始只有 1 格
+        int size = 0;                    // 放了幾筆
+        int moved = 0;                   // 一共搬了幾筆
+
+        void push(int x) {
+            if (size == data.length) {
+                // 滿了：換一塊大一倍的，全部搬過去
+                int[] bigger = new int[data.length * 2];
+                for (int i = 0; i &lt; size; i++) {
+                    bigger[i] = data[i];
+                }
+                moved += size;
+                data = bigger;
+            }
+            data[size] = x;
+            size += 1;
+        }
+    }
+
+    public static void main(String[] args) {
+        DynamicArray books = new DynamicArray();
+        for (int x = 1; x &lt;= 9; x++) {
+            books.push(x);
+        }
+        System.out.println(books.size + &quot; &quot; + books.data.length + &quot; &quot; + books.moved);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">class DynamicArray:
+    def __init__(self):
+        self.data = [None]               # 一開始只有 1 格
+        self.size = 0                    # 放了幾筆
+        self.moved = 0                   # 一共搬了幾筆
+
+    def push(self, x):
+        if self.size == len(self.data):
+            # 滿了：換一塊大一倍的，全部搬過去
+            bigger = [None] * (len(self.data) * 2)
+            for i in range(self.size):
+                bigger[i] = self.data[i]
+            self.moved += self.size
+            self.data = bigger
+        self.data[self.size] = x
+        self.size += 1
+
+
+books = DynamicArray()
+for x in range(1, 10):
+    books.push(x)
+print(books.size, len(books.data), books.moved)</pre><p class="cr-out mono">輸出：9 16 15</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 書櫃從 1 格開始，滿了就換大一倍，moved 記一共搬了幾本。買 17 本書以後，下面這段程式印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int cap = 1;
+int size = 0;
+int moved = 0;
+for (int k = 0; k &lt; 17; k++) {
+    if (size == cap) {
+        moved += size;
+        cap *= 2;
+    }
+    size += 1;
+}
+printf(&quot;%d\n&quot;, moved);</pre><ol class="cr-try-opts"><li>16</li><li>17</li><li>31</li><li>136</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. 要讓「買一本書」攤銷下來是 O(1)，書櫃滿的時候新的格數 ____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int cap = 1;
+int size = 0;
+int moved = 0;
+for (int k = 0; k &lt; 9; k++) {
+    if (size == cap) {
+        moved += size;
+        cap = ____;
+    }
+    size += 1;
+}
+printf(&quot;%d\n&quot;, moved);</pre><ol class="cr-try-opts"><li>size</li><li>cap + 1</li><li>cap + 10</li><li>cap * 2</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. 這個書櫃從 10 格開始，滿了就多 10 格。買 100 本書，下面這段程式印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int cap = 10;
+int size = 0;
+int moved = 0;
+for (int k = 0; k &lt; 100; k++) {
+    if (size == cap) {
+        moved += size;
+        cap += 10;
+    }
+    size += 1;
+}
+printf(&quot;%d\n&quot;, moved);</pre><ol class="cr-try-opts"><li>90</li><li>100</li><li>450</li><li>4950</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">搬 1024 本的那一天很累，可是它前面連續 511 本都不用搬。從第 1 本到第 1025 本，全部加起來只搬了 2047 本，攤到每一本書上不到 2 本。攤銷分析算的就是這個：不看最貴的那一次，看一連串操作的總帳再平均。要是每次只換大一格的書櫃，同樣 1025 本要搬 52 萬多本，所以「大一倍」是關鍵。下次看到一個操作偶爾很慢，先別急著說它慢，把一整串的帳加起來看看。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lower Bound of Comparison Sorting　比較排序的下界｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="比較排序的下界（Lower Bound of Comparison Sorting）：桌上有 8 個外觀一樣的包裹，要照重量從輕排到重，手邊只有一台天平，一次只能比兩個哪個輕。運氣最差的時候，最少要比幾次才保證排得對？有沒有哪一種聰明的比法，10 次就夠？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/sorting_lower_bound.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/sorting_lower_bound.html">
+<meta property="og:title" content="Lower Bound of Comparison Sorting　比較排序的下界｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="比較排序的下界（Lower Bound of Comparison Sorting）：桌上有 8 個外觀一樣的包裹，要照重量從輕排到重，手邊只有一台天平，一次只能比兩個哪個輕。運氣最差的時候，最少要比幾次才保證排得對？有沒有哪一種聰明的比法，10 次就夠？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Lower Bound of Comparison Sorting 比較排序的下界","description":"比較排序的下界（Lower Bound of Comparison Sorting）：桌上有 8 個外觀一樣的包裹，要照重量從輕排到重，手邊只有一台天平，一次只能比兩個哪個輕。運氣最差的時候，最少要比幾次才保證排得對？有沒有哪一種聰明的比法，10 次就夠？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/sorting_lower_bound.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item on" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Lower Bound of Comparison Sorting　比較排序的下界</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">桌上有 8 個外觀一樣的包裹，要照重量從輕排到重，手邊只有一台天平，一次只能比兩個哪個輕。運氣最差的時候，最少要比幾次才保證排得對？有沒有哪一種聰明的比法，10 次就夠？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>我們學過的排序，泡沫、選擇、插入排序是 O(n²)，合併排序和堆積排序進步到 O(n log n)。很自然會想：還有沒有更快的？ <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a></p><p>可是「找不到更快的」和「沒有更快的」是兩回事。一種一種試下去，永遠不知道是方法還沒被想到，還是根本不存在。</p><blockquote class="cr-quote">換一個問法：不管用什麼方法，只要它是靠比大小，至少要比幾次？</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>只靠「拿兩個出來比大小」決定順序的排序，叫比較排序（comparison sort）。泡沫、選擇、插入、合併、快速、堆積排序都是：它們不看資料本身長什麼樣子，只問「這個比那個小嗎」。</p><p>把一種排法會問的問題全部畫出來，是一棵樹，叫決策樹（decision tree）：每個分岔是一次比較，往左是「前面那個小」、往右是「後面那個小」，走到底的每片葉子是一個答案，也就是一種順序。排的時候就是從最上面沿著答案一路走到某一片葉子，走了幾步就是比了幾次。</p><p>n 個東西有 n! 種可能的順序（n! 讀作 n 階乘，是 1 × 2 × … × n），每一種都可能是正確答案，所以這棵樹至少要有 n! 片葉子。可是每次比較只有兩種結果，走 h 步的樹最多只有 2 的 h 次方片葉子。葉子要夠多，2 的 h 次方就不能比 n! 小，也就是 h 至少是 log₂(n!)。</p><p>log₂(n!) 大約是 n log₂ n。寫成 Ω(n log n)，Ω 讀作 omega，是下界（lower bound）的記號：不是「最多這麼慢」，而是「至少要這麼多」。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p><p>這個下界講的是整個問題，不是某一種排法：不管用現在有的、還是以後才發明的方法，只要它只靠比較，運氣最差的時候就是要比這麼多次。合併排序和堆積排序最差是 O(n log n)，上界和下界碰在一起，所以說它們已經是最好的了（asymptotically optimal）。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>猜數字和「二十個問題」：每個問題只能答是或不是，20 題最多分得出 2²⁰ 種答案，大約一百萬。所以從一百萬個數字裡猜一個，20 題剛好夠，19 題一定不夠。</li><li>天平找假幣的謎題：天平有左邊重、右邊重、一樣重三種結果，秤 2 次最多分得出 9 種情況。先數有幾種可能、再數一次能分出幾種，就知道題目說的次數做不做得到。</li><li>知道什麼時候可以停手：合併排序、堆積排序在最差的情況都是 n log n，已經碰到底了，只靠比較的排序不用再找更快的。排一百萬筆，底是大約 1850 萬次比較，合併排序最多比大約 1900 萬次。 <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a></li><li>想更快就要換一條路：資料是 0 到 100 的分數、固定長度的編號這種時候，可以不比大小、直接照數字放進格子，這條底就管不到它。 <a class="cr-link cr-see" href="counting_sort.html" target="_blank" rel="noopener">→ 計數排序</a></li><li>研究所考試：證明比較排序是 Ω(n log n)，是演算法的經典考題；「這個問題至少要做幾次」的題目，多半也用同一招。</li></ul></section>
+<section class="cr-sec"><h4>怎麼算</h4><div class="cr-howto"><p class="cr-sub">3 個包裹：至少 3 次</p><pre class="cr-pre">A 比 B 輕？
+├─ 是：B 比 C 輕？
+│     ├─ 是：A B C
+│     └─ 否：A 比 C 輕？
+│           ├─ 是：A C B
+│           └─ 否：C A B
+└─ 否：A 比 C 輕？
+      ├─ 是：B A C
+      └─ 否：B 比 C 輕？
+            ├─ 是：B C A
+            └─ 否：C B A</pre><p>3 個有 3! = 6 種順序。比 2 次最多只有 4 種結果，裝不下 6 種，所以至少 3 次。上面這棵樹有 6 片葉子，最深的走 3 步，剛好做到。運氣好的時候 2 次就排完，下界講的是運氣最差的那幾條路。</p></div><div class="cr-howto"><p class="cr-sub">n 個包裹：2 的幾次方才裝得下 n!</p><pre class="cr-pre">import math
+
+for n in [3, 4, 8, 10]:
+    kinds = math.factorial(n)
+    times = math.ceil(math.log2(kinds))
+    print(n, kinds, times)
+
+# 3 6 3
+# 4 24 5
+# 8 40320 16
+# 10 3628800 22</pre><p>先算有幾種可能的順序，再看 2 要乘幾次才不比它小。8 個是 40320 種：2¹⁵ = 32768 不夠，2¹⁶ = 65536 才夠，所以至少 16 次；10 次只分得出 1024 種，差得遠。</p></div><div class="cr-howto"><p class="cr-sub">log₂(n!) 為什麼是 n log n</p><pre class="cr-pre">n! = n × (n−1) × … × 2 × 1
+
+前面一半的數字，每個都不比 n/2 小：
+n! ≥ (n/2) × … × (n/2)   （n/2 個）
+
+log₂(n!) ≥ (n/2) × log₂(n/2)</pre><p>只留前面一半、每個都當成 n/2，還是有 (n/2) log₂(n/2)，這就是 Ω(n log n)。反過來 n! 不會超過 n 個 n 相乘，所以 log₂(n!) ≤ n log₂ n。兩邊夾起來，log₂(n!) = Θ(n log n)。</p></div><div class="cr-howto"><p class="cr-sub">合併排序排 8 個：最多 17 次</p><pre class="cr-pre">切成 4 組 2 個，每組比 1 次：4 × 1 = 4
+合成 2 組 4 個，每組最多 3 次：2 × 3 = 6
+合成 1 組 8 個，最多 7 次：1 × 7 = 7
+
+4 + 6 + 7 = 17</pre><p>合併兩疊共 m 個，最多比 m − 1 次。加起來 17 次，只比下界的 16 多 1 次。真的只用 16 次的比法也有人找到了，叫合併插入排序（merge insertion sort，又叫 Ford–Johnson 演算法）。</p></div><div class="cr-howto"><p class="cr-sub">插入排序碰到排好的資料：只比 n − 1 次</p><pre class="cr-pre">def insertion_sort(a):
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        # 排好的資料：下面這行比 1 次就停
+        while j &gt;= 0 and a[j] &gt; x:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = x</pre><p>8 個排好的只比 7 次，比 16 少，沒有矛盾。它的決策樹一樣有 40320 片葉子，只是排好的那一片特別淺，別的葉子就得更深：倒著排的那一片要比 28 次。下界說的是最深的那一片至少多深。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>n log n 只是還沒有人想到更快的比法</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>這是證明出來的，不是目前的紀錄。n 個東西有 n! 種順序、每次比較只有兩種結果，這兩件事不會變，所以以後發明的比較排序也一樣跨不過去。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>下界是說每一次排序都要比這麼多次</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它講的是運氣最差的那一次。插入排序碰到本來就排好的資料，只比 n − 1 次；但一定找得到另一種輸入，讓它至少比 log₂(n!) 次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>所以任何排序都不可能比 n log n 快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只管只靠比較的排序。已經知道資料是 0 到 100 的整數這類情況，可以不比大小、直接照數字數有幾個，做得到 O(n)。 <a class="cr-link cr-see" href="counting_sort.html" target="_blank" rel="noopener">→ 計數排序</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>下界 Ω 和 Big-O 是同一件事，只是換個符號</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>O 是上界，說「最多這麼慢」；Ω 是下界，說「至少要這麼多」。一個演算法的上界和問題的下界碰在一起，才能說這個演算法是最好的。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>照 log₂(n!) 算出來的次數，一定找得到剛好那麼少的比法</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只保證不可能更少，沒有保證做得到。8 個算出來是 16 次、真的做得到；12 個算出來是 29 次，但已經有人證明最少要 30 次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>比較次數碰到下界，這個排序就是最快的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>下界只數了比較。搬資料、要不要多一塊記憶體都還沒算進去，所以同樣是 n log n 的合併、快速、堆積排序，實際跑起來還是有快有慢。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+int comparisons = 0;                     // 一共比了幾次
+
+// 把 a[lo..hi] 排好；tmp 是合併時暫放的地方
+void merge_sort(int a[], int tmp[], int lo, int hi) {
+    if (lo &gt;= hi) {
+        return;
+    }
+    int mid = (lo + hi) / 2;
+    merge_sort(a, tmp, lo, mid);
+    merge_sort(a, tmp, mid + 1, hi);
+    int i = lo, j = mid + 1, k = lo;
+    while (i &lt;= mid &amp;&amp; j &lt;= hi) {
+        comparisons += 1;                // 兩疊最前面的各拿一個出來比
+        if (a[i] &lt;= a[j]) {
+            tmp[k++] = a[i++];
+        } else {
+            tmp[k++] = a[j++];
+        }
+    }
+    while (i &lt;= mid) {
+        tmp[k++] = a[i++];
+    }
+    while (j &lt;= hi) {
+        tmp[k++] = a[j++];
+    }
+    for (k = lo; k &lt;= hi; k++) {
+        a[k] = tmp[k];
+    }
+}
+
+int main(void) {
+    int a[] = {1, 5, 3, 7, 2, 6, 4, 8};
+    int tmp[8];
+    merge_sort(a, tmp, 0, 7);
+    for (int i = 0; i &lt; 8; i++) {
+        printf(&quot;%d &quot;, a[i]);
+    }
+    printf(&quot;(%d)\n&quot;, comparisons);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int comparisons = 0;                     // 一共比了幾次
+
+// 把 a[lo..hi] 排好；tmp 是合併時暫放的地方
+void merge_sort(std::vector&lt;int&gt;&amp; a, std::vector&lt;int&gt;&amp; tmp, int lo, int hi) {
+    if (lo &gt;= hi) {
+        return;
+    }
+    int mid = (lo + hi) / 2;
+    merge_sort(a, tmp, lo, mid);
+    merge_sort(a, tmp, mid + 1, hi);
+    int i = lo, j = mid + 1, k = lo;
+    while (i &lt;= mid &amp;&amp; j &lt;= hi) {
+        comparisons += 1;                // 兩疊最前面的各拿一個出來比
+        if (a[i] &lt;= a[j]) {
+            tmp[k++] = a[i++];
+        } else {
+            tmp[k++] = a[j++];
+        }
+    }
+    while (i &lt;= mid) {
+        tmp[k++] = a[i++];
+    }
+    while (j &lt;= hi) {
+        tmp[k++] = a[j++];
+    }
+    for (k = lo; k &lt;= hi; k++) {
+        a[k] = tmp[k];
+    }
+}
+
+int main() {
+    std::vector&lt;int&gt; a = {1, 5, 3, 7, 2, 6, 4, 8};
+    std::vector&lt;int&gt; tmp(a.size());
+    merge_sort(a, tmp, 0, (int)a.size() - 1);
+    for (int x : a) {
+        std::cout &lt;&lt; x &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; &quot;(&quot; &lt;&lt; comparisons &lt;&lt; &quot;)\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    static int comparisons = 0;          // 一共比了幾次
+
+    // 把 a[lo..hi] 排好；tmp 是合併時暫放的地方
+    static void mergeSort(int[] a, int[] tmp, int lo, int hi) {
+        if (lo &gt;= hi) {
+            return;
+        }
+        int mid = (lo + hi) / 2;
+        mergeSort(a, tmp, lo, mid);
+        mergeSort(a, tmp, mid + 1, hi);
+        int i = lo, j = mid + 1, k = lo;
+        while (i &lt;= mid &amp;&amp; j &lt;= hi) {
+            comparisons += 1;            // 兩疊最前面的各拿一個出來比
+            if (a[i] &lt;= a[j]) {
+                tmp[k++] = a[i++];
+            } else {
+                tmp[k++] = a[j++];
+            }
+        }
+        while (i &lt;= mid) {
+            tmp[k++] = a[i++];
+        }
+        while (j &lt;= hi) {
+            tmp[k++] = a[j++];
+        }
+        for (k = lo; k &lt;= hi; k++) {
+            a[k] = tmp[k];
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] a = {1, 5, 3, 7, 2, 6, 4, 8};
+        mergeSort(a, new int[a.length], 0, a.length - 1);
+        StringBuilder line = new StringBuilder();
+        for (int x : a) {
+            line.append(x).append(&quot; &quot;);
+        }
+        System.out.println(line + &quot;(&quot; + comparisons + &quot;)&quot;);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def merge_sort(a, count):                # 回傳排好的新串列；count[0] 記一共比了幾次
+    if len(a) &lt;= 1:
+        return a
+    mid = len(a) // 2
+    left = merge_sort(a[:mid], count)
+    right = merge_sort(a[mid:], count)
+    out, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        count[0] += 1                    # 兩疊最前面的各拿一個出來比
+        if left[i] &lt;= right[j]:
+            out.append(left[i])
+            i += 1
+        else:
+            out.append(right[j])
+            j += 1
+    return out + left[i:] + right[j:]
+
+
+count = [0]
+print(*merge_sort([1, 5, 3, 7, 2, 6, 4, 8], count), f&quot;({count[0]})&quot;)</pre><p class="cr-out mono">輸出：1 2 3 4 5 6 7 8 (17)</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 下面這段程式算的是：5 個東西只靠比較來排，最差的情況至少要比幾次。它印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int kinds = 1;
+for (int i = 2; i &lt;= 5; i++) {
+    kinds *= i;
+}
+int times = 0;
+int leaves = 1;
+while (leaves &lt; kinds) {
+    leaves *= 2;
+    times += 1;
+}
+printf(&quot;%d\n&quot;, times);</pre><ol class="cr-try-opts"><li>5</li><li>6</li><li>7</li><li>120</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. 決策樹每多比一次，結果最多變成幾種？要算出比 h 次最多分得出幾種順序，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int leaves = 1;
+for (int step = 0; step &lt; h; step++) {
+    leaves = ____;
+}
+printf(&quot;%d\n&quot;, leaves);</pre><ol class="cr-try-opts"><li>leaves + 1</li><li>leaves + 2</li><li>leaves * 2</li><li>leaves * h</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. a 是已經排好的 1 到 8。下面的插入排序用 comparisons 數比了幾次，印出多少？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int comparisons = 0;
+for (int i = 1; i &lt; 8; i++) {
+    int x = a[i];
+    int j = i - 1;
+    while (j &gt;= 0) {
+        comparisons += 1;
+        if (a[j] &lt;= x) {
+            break;
+        }
+        a[j + 1] = a[j];
+        j -= 1;
+    }
+    a[j + 1] = x;
+}
+printf(&quot;%d\n&quot;, comparisons);</pre><ol class="cr-try-opts"><li>7</li><li>8</li><li>16</li><li>28</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">8 個包裹有 40320 種可能的順序，天平每比一次只有兩種結果，最多把剩下的可能砍掉一半；比 15 次最多分得出 32768 種，不夠，所以再聰明也至少要 16 次。下次聽到有人說他的排序更快，先問一句：它是只靠「兩個比一比」嗎？是的話，n log n 就是底。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

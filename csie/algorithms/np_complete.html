@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP-Completeness　NP 完全｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="NP 完全（NP-Completeness）：朋友傳來一題數獨，說他解了一個小時。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/np_complete.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/np_complete.html">
+<meta property="og:title" content="NP-Completeness　NP 完全｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="NP 完全（NP-Completeness）：朋友傳來一題數獨，說他解了一個小時。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"NP-Completeness NP 完全","description":"NP 完全（NP-Completeness）：朋友傳來一題數獨，說他解了一個小時。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/np_complete.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item on" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">NP-Completeness　NP 完全</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">朋友傳來一題數獨，說他解了一個小時。你拿他的答案來檢查：每一行、每一列、每個九宮格的 1 到 9 有沒有重複，兩分鐘就看完了。檢查這麼快，為什麼解題要那麼久？會不會其實有一種很快的解法，只是還沒有人想到？這個問題有人懸賞一百萬美元，到現在還沒有人領走。</p></section>
+<section class="cr-sec"><h4>複習</h4><p>時間複雜度那一頁教過怎麼估一個方法的快慢：資料變成兩倍，O(n) 的方法花兩倍時間，O(n²) 花四倍。這些都算快，因為資料再大，時間也只是照固定的倍數長大。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p><p>回溯法那一頁教過最老實的做法：把所有可能一個一個試。它一定找得到答案，可是每多一樣東西，可能的組合就多一倍。 <a class="cr-link cr-see" href="backtracking.html" target="_blank" rel="noopener">→ 回溯</a></p><p>這一路學下來的排序、最短路徑、最大流，都有人找到聰明的方法，不用全部試。很自然會以為：只要夠聰明，每一題都找得到。</p><blockquote class="cr-quote">找出答案，和檢查別人給的答案，是兩件事。有一大群題目，檢查很快，找卻沒有人知道快的方法。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>先把題目問成「是或不是」：這題數獨有沒有解？這些人能不能分成一樣重的兩隊？這種題目叫判定問題（decision problem）。下面講的分類，都是在分判定問題。</p><p>解得快的題目放在一起，叫 P。「快」的意思是多項式時間（polynomial time）：資料有 n 筆，步數不超過 n 的某個固定次方，像 n、n²、n³。排序、最短路徑、最大流都在 P 裡。 <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a><a class="cr-link cr-see" href="../ds/shortest_path.html" target="_blank" rel="noopener">→ 最短路徑</a><a class="cr-link cr-see" href="max_flow.html" target="_blank" rel="noopener">→ 網路流</a></p><p>檢查得快的題目放在一起，叫 NP：答案是「是」的時候，只要有人把證據拿出來（填好的數獨、分好的兩隊），就能在多項式時間裡確認它是對的。P 裡的題目都在 NP 裡，因為自己解得出來，當然也檢查得了。</p><p>圖解是拔河分隊。檢查一種分法，只要把兩隊的體重各加一次；人多一個，就多看一個數字。從頭找就不一樣了：每個人不是左隊就是右隊，人多一個，分法就多一倍。</p><p>歸約（reduction）是把一題改寫成另一題：如果甲題的每一份資料都能很快改寫成乙題的資料，而且兩邊的答案一樣，那會解乙題的人就會解甲題。所以乙題至少跟甲題一樣難。</p><p>NP 裡有一群最難的題目：NP 裡的每一題都能改寫成它。這一群叫 NP 完全（NP-complete）。1971 年 Stephen Cook 證明了第一個（一串邏輯條件能不能同時成立，叫 SAT），隔年 Richard Karp 一口氣列出 21 個。現在知道的有幾千個，推廣到任意大小的數獨、拔河分隊、背包、排課表都在裡面。它們其中一題找到多項式時間的解法，NP 裡所有的題目就都有了。</p><p>至少跟 NP 完全一樣難、但不一定在 NP 裡的題目，叫 NP 困難（NP-hard）。「找出最短的拜訪路線」是 NP 困難；把它問成「有沒有一條不超過 100 公里的路線」，就是 NP 完全。平常說排課表、裝背包、拜訪路線是 NP 完全，指的都是這種問成「是或不是」的版本。</p><p>P 和 NP 是不是同一群，叫 P 對 NP 問題，是電腦科學最有名的未解問題。2000 年克雷數學研究所把它列進七個千禧年大獎難題，每題懸賞一百萬美元。大多數人相信兩邊不一樣，可是到現在沒有人能證明。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>認出題目：排課表、排班、把貨物裝進最少的箱子、送貨路線，這些工作上常見的需求都是 NP 完全或 NP 困難。先認出來，就不會花好幾個星期去找一個可能不存在的完美解法。</li><li>資料小的時候全部試：十幾二十樣東西，回溯加上剪枝，電腦算得完。 <a class="cr-link cr-see" href="backtracking.html" target="_blank" rel="noopener">→ 回溯</a></li><li>資料大的時候改找夠好的答案：用貪心法、或是從一個答案開始一點一點改好。答案不保證最好，可是幾秒鐘就有，地圖導航和物流排車都是這樣做的。 <a class="cr-link cr-see" href="greedy.html" target="_blank" rel="noopener">→ 貪婪法</a></li><li>看看有沒有特殊條件：體重、價錢是不大的整數的時候，背包問題那一頁的動態規劃就能解。 <a class="cr-link cr-see" href="knapsack.html" target="_blank" rel="noopener">→ 背包問題</a></li><li>保護密碼：網路加密靠的也是「知道答案的人檢查很快，不知道的人要試到天荒地老」。它用的題目目前不知道是不是 NP 完全，但想法是同一個。</li></ul></section>
+<section class="cr-sec"><h4>怎麼算</h4><div class="cr-howto"><p class="cr-sub">人多一個，分法多一倍</p><pre class="cr-pre">4 個人：2 × 2 × 2 = 8 種
+6 個人：32 種
+10 個人：512 種
+20 個人：524288 種
+n 個人：2ⁿ⁻¹ 種</pre><p>第一個人固定在左隊（兩隊對調算同一種），其他每個人各有兩種選擇。這是指數成長，寫成 O(2ⁿ)。</p></div><div class="cr-howto"><p class="cr-sub">檢查只要把每個數字看一次</p><pre class="cr-pre">10 個人：看 10 個數字
+20 個人：看 20 個數字
+n 個人：看 n 個數字</pre><p>把左隊加起來、右隊加起來，比一下一不一樣。這是 O(n)，人再多也很快。</p></div><div class="cr-howto"><p class="cr-sub">每秒試一百萬種，要試多久</p><pre class="cr-pre">20 個人：524288 種，不到 1 秒
+40 個人：2³⁹ 種，大約 6.4 天
+60 個人：2⁵⁹ 種，大約 18000 年</pre><p>這是最差的情況：試到最後一種才找到，或是根本分不平。人數只變成 3 倍，時間從不到 1 秒變成一萬八千年。</p></div><div class="cr-howto"><p class="cr-sub">電腦快一千倍，能多處理幾個人</p><pre class="cr-pre">2¹⁰ = 1024
+快 1000 倍，大約多 10 個人
+快 100 萬倍，大約多 20 個人</pre><p>每多一個人就要多一倍的時間，所以快一千倍只夠多 10 個人。指數成長的題目，換更快的電腦幫不上什麼忙。</p></div><div class="cr-howto"><p class="cr-sub">把拔河分隊改寫成「湊數字」</p><pre class="cr-pre">拔河分隊：81、94、44、57
+  能分成一樣重的兩隊嗎？
+  總重 276，一隊要 138
+湊數字：81、94、44、57
+  挑幾個剛好加起來是 138 嗎？</pre><p>挑出來的那幾個人就是其中一隊。兩題的答案一定一樣，改寫只要把總重加起來除以 2。所以會解「湊數字」的人就會解拔河分隊，這就是歸約。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>NP 是「不是多項式」（non-polynomial）的縮寫</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>NP 是 nondeterministic polynomial，意思是答案可以在多項式時間裡檢查。P 的題目也都在 NP 裡，所以 NP 不等於「很難」。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>NP 完全的題目解不出來</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>解得出來，全部試一遍就有答案，只是目前沒有人知道多項式時間的方法。資料小的時候，全部試完全沒問題：10 個人的拔河分隊只有 512 種分法。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>已經證明 NP 完全的題目沒有快的解法</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>沒有人證明過。能證明的話，P 對 NP 問題就解決了。現在只知道很多人找了五十幾年都沒找到。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>很難的題目都是 NP 完全</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>有些題目比 NP 完全更難，連答案都沒辦法很快檢查。也有些題目看起來很難，其實在 P 裡：判斷一個很大的數是不是質數，2002 年才有人找到多項式時間的方法。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>換一台更快的電腦就解決了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>指數成長的題目，電腦快一千倍只夠多處理 10 個人。資料大的時候要換方法，不是換電腦。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>題目是 NP 完全，所以每一份資料都很難</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>說的是最差的情況。很多實際的資料有規律、很好解；數字是不大的整數的時候，還可以用動態規劃。 <a class="cr-link cr-see" href="knapsack.html" target="_blank" rel="noopener">→ 背包問題</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>說數獨是 NP 完全，指的是報紙上那種 9 × 9 的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>指的是推廣以後的數獨：盤面可以是 16 × 16、25 × 25，一直變大。大小固定在 9 × 9 的題目只有有限多種，談不上資料變大以後怎麼樣；它難，是對人來說難。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+int weights[] = {81, 94, 44, 57, 48, 66, 45, 87, 74, 84};
+
+// 檢查一種分法：left[i] 是 1 代表第 i 個人在左隊。兩隊一樣重回傳 1
+int balanced(int n, const int left[]) {
+    int left_sum = 0, right_sum = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (left[i] == 1) {
+            left_sum += weights[i];
+        } else {
+            right_sum += weights[i];
+        }
+    }
+    return left_sum == right_sum;
+}
+
+// 前 n 個人從第 1 種分法開始試，回傳第幾種分得平（都分不平回傳 0）
+int search(int n) {
+    int ways = 1 &lt;&lt; (n - 1);                 // 第一個人固定在左隊，其他人各有兩種選擇
+    for (int k = 0; k &lt; ways; k++) {
+        int left[10] = {1};
+        for (int i = 1; i &lt; n; i++) {
+            left[i] = (k &gt;&gt; (i - 1)) &amp; 1;    // k 的每個位元決定一個人去哪一隊
+        }
+        if (balanced(n, left)) {
+            return k + 1;
+        }
+    }
+    return 0;
+}
+
+int main(void) {
+    printf(&quot;%d %d %d %d\n&quot;, search(4), search(6), search(8), search(10));
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+const std::vector&lt;int&gt; weights = {81, 94, 44, 57, 48, 66, 45, 87, 74, 84};
+
+// 檢查一種分法：left[i] 是 1 代表第 i 個人在左隊。兩隊一樣重回傳 true
+bool balanced(int n, const std::vector&lt;int&gt;&amp; left) {
+    int left_sum = 0, right_sum = 0;
+    for (int i = 0; i &lt; n; i++) {
+        if (left[i] == 1) {
+            left_sum += weights[i];
+        } else {
+            right_sum += weights[i];
+        }
+    }
+    return left_sum == right_sum;
+}
+
+// 前 n 個人從第 1 種分法開始試，回傳第幾種分得平（都分不平回傳 0）
+int search(int n) {
+    int ways = 1 &lt;&lt; (n - 1);                 // 第一個人固定在左隊，其他人各有兩種選擇
+    for (int k = 0; k &lt; ways; k++) {
+        std::vector&lt;int&gt; left(n, 1);
+        for (int i = 1; i &lt; n; i++) {
+            left[i] = (k &gt;&gt; (i - 1)) &amp; 1;    // k 的每個位元決定一個人去哪一隊
+        }
+        if (balanced(n, left)) {
+            return k + 1;
+        }
+    }
+    return 0;
+}
+
+int main() {
+    std::cout &lt;&lt; search(4) &lt;&lt; &quot; &quot; &lt;&lt; search(6) &lt;&lt; &quot; &quot; &lt;&lt; search(8) &lt;&lt; &quot; &quot; &lt;&lt; search(10) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    static int[] weights = {81, 94, 44, 57, 48, 66, 45, 87, 74, 84};
+
+    // 檢查一種分法：left[i] 是 1 代表第 i 個人在左隊。兩隊一樣重回傳 true
+    static boolean balanced(int n, int[] left) {
+        int leftSum = 0, rightSum = 0;
+        for (int i = 0; i &lt; n; i++) {
+            if (left[i] == 1) {
+                leftSum += weights[i];
+            } else {
+                rightSum += weights[i];
+            }
+        }
+        return leftSum == rightSum;
+    }
+
+    // 前 n 個人從第 1 種分法開始試，回傳第幾種分得平（都分不平回傳 0）
+    static int search(int n) {
+        int ways = 1 &lt;&lt; (n - 1);             // 第一個人固定在左隊，其他人各有兩種選擇
+        for (int k = 0; k &lt; ways; k++) {
+            int[] left = new int[n];
+            left[0] = 1;
+            for (int i = 1; i &lt; n; i++) {
+                left[i] = (k &gt;&gt; (i - 1)) &amp; 1;    // k 的每個位元決定一個人去哪一隊
+            }
+            if (balanced(n, left)) {
+                return k + 1;
+            }
+        }
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(search(4) + &quot; &quot; + search(6) + &quot; &quot; + search(8) + &quot; &quot; + search(10));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">weights = [81, 94, 44, 57, 48, 66, 45, 87, 74, 84]
+
+
+def balanced(n, left):
+    # 檢查一種分法：left[i] 是 1 代表第 i 個人在左隊。兩隊一樣重回傳 True
+    left_sum = 0
+    right_sum = 0
+    for i in range(n):
+        if left[i] == 1:
+            left_sum += weights[i]
+        else:
+            right_sum += weights[i]
+    return left_sum == right_sum
+
+
+def search(n):
+    # 前 n 個人從第 1 種分法開始試，回傳第幾種分得平（都分不平回傳 0）
+    ways = 1 &lt;&lt; (n - 1)                      # 第一個人固定在左隊，其他人各有兩種選擇
+    for k in range(ways):
+        left = [1] * n
+        for i in range(1, n):
+            left[i] = (k &gt;&gt; (i - 1)) &amp; 1     # k 的每個位元決定一個人去哪一隊
+        if balanced(n, left):
+            return k + 1
+    return 0
+
+
+print(search(4), search(6), search(8), search(10))</pre><p class="cr-out mono">輸出：5 25 105 391</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 四個人的體重是 81、94、44、57，left 標出誰在左隊（1 是左隊）。下面這段程式檢查這個分法，它印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int weights[] = {81, 94, 44, 57};
+int left[] = {1, 0, 0, 1};
+int left_sum = 0;
+int right_sum = 0;
+for (int i = 0; i &lt; 4; i++) {
+    if (left[i] == 1) {
+        left_sum += weights[i];
+    } else {
+        right_sum += weights[i];
+    }
+}
+printf(&quot;%d %d\n&quot;, left_sum, right_sum);</pre><ol class="cr-try-opts"><li>138 138</li><li>125 151</li><li>175 101</li><li>276 0</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. 第一個人固定在左隊，從第 2 個人到第 10 個人各有左隊、右隊兩種選擇。要算出一共有幾種分法，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int ways = 1;
+for (int person = 2; person &lt;= 10; person++) {
+    ways = ____;
+}
+printf(&quot;%d\n&quot;, ways);</pre><ol class="cr-try-opts"><li>ways + 1</li><li>ways + 2</li><li>ways * 2</li><li>ways * ways</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. 11 個人怎麼分都分不平的時候，要把每一種分法都試過才敢說「分不平」。下面的迴圈數了要試幾種，它印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int n = 11;
+int tried = 0;
+for (int k = 0; k &lt; (1 &lt;&lt; (n - 1)); k++) {
+    tried += 1;
+}
+printf(&quot;%d\n&quot;, tried);</pre><ol class="cr-try-opts"><li>11</li><li>121</li><li>1024</li><li>2048</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">答案檢查得快的題目叫 NP，解得快的叫 P。兩邊是不是同一群，就是那一百萬美元的問題，目前沒有人知道。但有一件事是確定的：數獨、排課表、裝背包、找最短的拜訪路線，這一大群題目可以互相改寫，只要其中一題找到快的解法，整群都跟著解決，它們叫 NP 完全。幾十年來全世界最聰明的人都沒找到，所以遇到這一群的題目，不用怪自己想不出又快又完美的解法：資料小就老實地全部試、資料大就改找夠好的答案、或是看看手上的題目有沒有比較好解的特殊條件。下次卡在一題很久的時候，可以先問一句：這題是真的難，還是我還沒想到？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paging　分頁｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="分頁（Paging）：遊覽車要三個連在一起的車位才停得下。停車場還有五個空位，可是零零散散，沒有三個連在一起。難道只能請其他車主一台一台來挪車嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/paging.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/paging.html">
+<meta property="og:title" content="Paging　分頁｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="分頁（Paging）：遊覽車要三個連在一起的車位才停得下。停車場還有五個空位，可是零零散散，沒有三個連在一起。難道只能請其他車主一台一台來挪車嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Paging 分頁","description":"分頁（Paging）：遊覽車要三個連在一起的車位才停得下。停車場還有五個空位，可是零零散散，沒有三個連在一起。難道只能請其他車主一台一台來挪車嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/paging.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item on" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Paging　分頁</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">分頁（paging）是一種管理記憶體的方法：把程式和實體記憶體切成一樣大的格子，再用一張分頁表記下程式的每一格放在記憶體的哪一格。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">遊覽車要三個連在一起的車位才停得下。停車場還有五個空位，可是零零散散，沒有三個連在一起。難道只能請其他車主一台一台來挪車嗎？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>你在 C 槽看過一個很大的隱藏檔 pagefile.sys 嗎？那是 Windows 的分頁檔：記憶體不夠用時，暫時用不到的頁先搬到硬碟上，要用時再搬回來。Linux、macOS 也有一樣的東西，叫 swap。</li><li>同時開很多 App：每個 App 都以為自己有一整段從 0 開始的記憶體，其實它的頁散在記憶體各處，靠自己的分頁表對回去。</li><li>同一個程式開兩個視窗：程式碼那幾頁只要在記憶體放一份，兩個行程的分頁表指到同一批頁框，只有資料頁各放各的。</li><li>保護：每個行程只查得到自己的分頁表，碰不到別人的頁框。程式寫錯、去讀不屬於它的位址，硬體會攔下來，Windows 顯示「存取違規」，Linux 印出 Segmentation fault。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>先回到停車場：停車場是實體記憶體，遊覽車是要載入的程式。早期的做法是給每個程式一整段連續的空間（連續配置），程式進進出出之後，空位被切得零零碎碎，加起來夠、卻沒有一段夠長，這叫外部碎裂（external fragmentation）。把程式搬一搬、把空位擠到一起叫聚集（compaction），就像請車主一台台挪車，搬的時候大家都得停下來等。</p><p>分頁（paging）換了一個想法：遊覽車拆不開，程式拆得開。實體記憶體切成一樣大的格子，叫頁框（frame）；程式也切成同樣大小的頁（page）。每一頁可以放進任何一個空的頁框，不用連在一起。作業系統替每個行程準備一張分頁表（page table），記下第幾頁放在第幾個頁框。</p><p>程式裡用的位址叫邏輯位址（logical address），每次存取都要換成記憶體上真正的實體位址（physical address）：先拆成頁號和頁內偏移量，頁號 = 位址 ÷ 頁大小的商，偏移量 = 餘數；查分頁表拿到頁框號，實體位址 = 頁框號 × 頁大小 + 偏移量。頁大小都取 2 的次方，拆位址只要把二進位切成兩段：頁大小 4 KB（2 的 12 次方）時，最後 12 個位元就是偏移量，前面的是頁號。這件事由 CPU 裡的記憶體管理單元（MMU）每次存取時做。</p><p>分頁也有代價。程式的最後一頁通常裝不滿，那一小段浪費叫內部碎裂（internal fragmentation）。分頁表本身也放在記憶體裡，每次存取都要多查一次表，所以 CPU 有一個叫 TLB（轉譯後備緩衝區）的小快取，記住最近查過的頁。分頁表上那一格是空的、代表那一頁還不在記憶體裡，就是分頁錯誤（page fault），作業系統要先把它載入；記憶體滿了要請誰出去，是下一頁的事。 <a class="cr-link cr-see" href="page_replacement.html" target="_blank" rel="noopener">→ 分頁替換</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>用了分頁就完全沒有碎裂</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>外部碎裂沒了，任何一個空頁框都用得上；但最後一頁通常裝不滿，那一小段浪費是內部碎裂。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>頁和頁框是同一個東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>頁是程式那邊切出來的格子，頁框是實體記憶體切出來的格子，兩邊一樣大；分頁表記的就是「第幾頁放在第幾個頁框」。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>程式裡的位址就是記憶體上真正的位置</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>程式用的是邏輯位址，每次存取都由 MMU 查分頁表換成實體位址。兩個程式都用位址 100，對到的是記憶體上不同的地方。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>頁內偏移量也要查表換算</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有頁號要換成頁框號，偏移量照抄：在頁裡的第幾個位置，到了頁框還是第幾個位置。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>頁越大越好，分頁表比較小</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>頁大，分頁表小、查表次數少，但最後一頁浪費得多；頁小正好相反。常見的頁大小是 4 KB，也有 2 MB 的大頁給特別吃記憶體的程式用。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define PAGE_SIZE 8
+#define PAGE_COUNT 3
+#define FRAME_COUNT 8
+
+/* 分頁表：第幾頁放在第幾個頁框。C 沒有內建的對照表，用陣列 */
+int page_table[PAGE_COUNT];
+
+/* 頁框 0、3、5 是別的程式；每一頁放進編號最小的空頁框 */
+void load_pages(void) {
+    int used[FRAME_COUNT] = {1, 0, 0, 1, 0, 1, 0, 0};
+    for (int page = 0; page &lt; PAGE_COUNT; page++) {
+        int frame = 0;
+        while (used[frame]) frame++;
+        used[frame] = 1;
+        page_table[page] = frame;
+    }
+}
+
+/* 邏輯位址換成實體位址：除法拿頁號、餘數是偏移量；超出程式的範圍回傳 -1 */
+int translate(int address) {
+    int page = address / PAGE_SIZE, offset = address % PAGE_SIZE;
+    if (page &gt;= PAGE_COUNT) return -1;
+    return page_table[page] * PAGE_SIZE + offset;
+}
+
+int main(void) {
+    int addresses[] = {6, 11, 20, 27};
+    load_pages();
+    for (int i = 0; i &lt; 4; i++) {
+        int physical = translate(addresses[i]);
+        if (i &gt; 0) printf(&quot; / &quot;);
+        if (physical &lt; 0) printf(&quot;%d -&gt; out of range&quot;, addresses[i]);
+        else printf(&quot;%d -&gt; %d&quot;, addresses[i], physical);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define OFFSET_BITS 3                        /* 頁大小 8 = 2 的 3 次方 */
+#define OFFSET_MASK ((1 &lt;&lt; OFFSET_BITS) - 1)  /* 二進位 111：取最後 3 個位元 */
+#define PAGE_COUNT 3
+#define FRAME_COUNT 8
+
+int page_table[PAGE_COUNT];
+
+/* 頁框 0、3、5 是別的程式；每一頁放進編號最小的空頁框 */
+void load_pages(void) {
+    int used[FRAME_COUNT] = {1, 0, 0, 1, 0, 1, 0, 0};
+    for (int page = 0; page &lt; PAGE_COUNT; page++) {
+        int frame = 0;
+        while (used[frame]) frame++;
+        used[frame] = 1;
+        page_table[page] = frame;
+    }
+}
+
+/* 硬體的做法：位址的二進位切成兩段，前面是頁號、最後 3 個位元是偏移量 */
+int translate(int address) {
+    int page = address &gt;&gt; OFFSET_BITS, offset = address &amp; OFFSET_MASK;
+    if (page &gt;= PAGE_COUNT) return -1;
+    return (page_table[page] &lt;&lt; OFFSET_BITS) | offset;
+}
+
+int main(void) {
+    int addresses[] = {6, 11, 20, 27};
+    load_pages();
+    for (int i = 0; i &lt; 4; i++) {
+        int physical = translate(addresses[i]);
+        if (i &gt; 0) printf(&quot; / &quot;);
+        if (physical &lt; 0) printf(&quot;%d -&gt; out of range&quot;, addresses[i]);
+        else printf(&quot;%d -&gt; %d&quot;, addresses[i], physical);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;optional&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+const int PAGE_SIZE = 8, PAGE_COUNT = 3, FRAME_COUNT = 8;
+
+// 分頁表：第幾頁 → 第幾個頁框。頁框 0、3、5 是別的程式，每一頁放進編號最小的空頁框
+std::map&lt;int, int&gt; load_pages() {
+    std::set&lt;int&gt; used = {0, 3, 5};
+    std::map&lt;int, int&gt; page_table;
+    for (int page = 0; page &lt; PAGE_COUNT; page++) {
+        int frame = 0;
+        while (used.count(frame)) frame++;
+        used.insert(frame);
+        page_table[page] = frame;
+    }
+    return page_table;
+}
+
+// 邏輯位址換成實體位址：除法拿頁號、餘數是偏移量；分頁表裡沒有這一頁就是超出範圍
+std::optional&lt;int&gt; translate(const std::map&lt;int, int&gt; &amp;page_table, int address) {
+    int page = address / PAGE_SIZE, offset = address % PAGE_SIZE;
+    auto it = page_table.find(page);
+    if (it == page_table.end()) return std::nullopt;
+    return it-&gt;second * PAGE_SIZE + offset;
+}
+
+int main() {
+    std::map&lt;int, int&gt; page_table = load_pages();
+    std::vector&lt;int&gt; addresses = {6, 11, 20, 27};
+    std::string out;
+    for (size_t i = 0; i &lt; addresses.size(); i++) {
+        std::optional&lt;int&gt; physical = translate(page_table, addresses[i]);
+        if (i &gt; 0) out += &quot; / &quot;;
+        out += std::to_string(addresses[i]) + &quot; -&gt; &quot; + (physical ? std::to_string(*physical) : &quot;out of range&quot;);
+    }
+    std::cout &lt;&lt; out &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+const int OFFSET_BITS = 3;                      // 頁大小 8 = 2 的 3 次方
+const int OFFSET_MASK = (1 &lt;&lt; OFFSET_BITS) - 1; // 二進位 111：取最後 3 個位元
+const int PAGE_COUNT = 3, FRAME_COUNT = 8;
+
+int page_table[PAGE_COUNT];
+
+// 頁框 0、3、5 是別的程式；每一頁放進編號最小的空頁框
+void load_pages() {
+    bool used[FRAME_COUNT] = {true, false, false, true, false, true, false, false};
+    for (int page = 0; page &lt; PAGE_COUNT; page++) {
+        int frame = 0;
+        while (used[frame]) frame++;
+        used[frame] = true;
+        page_table[page] = frame;
+    }
+}
+
+// 硬體的做法：位址的二進位切成兩段，前面是頁號、最後 3 個位元是偏移量；超出範圍回傳 -1
+int translate(int address) {
+    int page = address &gt;&gt; OFFSET_BITS, offset = address &amp; OFFSET_MASK;
+    if (page &gt;= PAGE_COUNT) return -1;
+    return (page_table[page] &lt;&lt; OFFSET_BITS) | offset;
+}
+
+int main() {
+    int addresses[] = {6, 11, 20, 27};
+    load_pages();
+    for (int i = 0; i &lt; 4; i++) {
+        int physical = translate(addresses[i]);
+        if (i &gt; 0) std::cout &lt;&lt; &quot; / &quot;;
+        std::cout &lt;&lt; addresses[i] &lt;&lt; &quot; -&gt; &quot;;
+        if (physical &lt; 0) std::cout &lt;&lt; &quot;out of range&quot;;
+        else std::cout &lt;&lt; physical;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class Main {
+    static final int PAGE_SIZE = 8, PAGE_COUNT = 3;
+
+    // 分頁表：第幾頁 → 第幾個頁框。頁框 0、3、5 是別的程式，每一頁放進編號最小的空頁框
+    static Map&lt;Integer, Integer&gt; loadPages() {
+        Set&lt;Integer&gt; used = new HashSet&lt;&gt;(List.of(0, 3, 5));
+        Map&lt;Integer, Integer&gt; pageTable = new HashMap&lt;&gt;();
+        for (int page = 0; page &lt; PAGE_COUNT; page++) {
+            int frame = 0;
+            while (used.contains(frame)) frame++;
+            used.add(frame);
+            pageTable.put(page, frame);
+        }
+        return pageTable;
+    }
+
+    // 邏輯位址換成實體位址：除法拿頁號、餘數是偏移量；分頁表裡沒有這一頁就是超出範圍
+    static String translate(Map&lt;Integer, Integer&gt; pageTable, int address) {
+        int page = address / PAGE_SIZE, offset = address % PAGE_SIZE;
+        if (!pageTable.containsKey(page)) return &quot;out of range&quot;;
+        return String.valueOf(pageTable.get(page) * PAGE_SIZE + offset);
+    }
+
+    public static void main(String[] args) {
+        Map&lt;Integer, Integer&gt; pageTable = loadPages();
+        List&lt;String&gt; results = new ArrayList&lt;&gt;();
+        for (int address : new int[] {6, 11, 20, 27}) results.add(address + &quot; -&gt; &quot; + translate(pageTable, address));
+        System.out.println(String.join(&quot; / &quot;, results));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int OFFSET_BITS = 3;                      // 頁大小 8 = 2 的 3 次方
+    static final int OFFSET_MASK = (1 &lt;&lt; OFFSET_BITS) - 1; // 二進位 111：取最後 3 個位元
+    static final int PAGE_COUNT = 3, FRAME_COUNT = 8;
+    static int[] pageTable = new int[PAGE_COUNT];
+
+    // 頁框 0、3、5 是別的程式；每一頁放進編號最小的空頁框
+    static void loadPages() {
+        boolean[] used = {true, false, false, true, false, true, false, false};
+        for (int page = 0; page &lt; PAGE_COUNT; page++) {
+            int frame = 0;
+            while (used[frame]) frame++;
+            used[frame] = true;
+            pageTable[page] = frame;
+        }
+    }
+
+    // 硬體的做法：位址的二進位切成兩段，前面是頁號、最後 3 個位元是偏移量；超出範圍回傳 -1
+    static int translate(int address) {
+        int page = address &gt;&gt; OFFSET_BITS, offset = address &amp; OFFSET_MASK;
+        if (page &gt;= PAGE_COUNT) return -1;
+        return (pageTable[page] &lt;&lt; OFFSET_BITS) | offset;
+    }
+
+    public static void main(String[] args) {
+        loadPages();
+        StringBuilder out = new StringBuilder();
+        int[] addresses = {6, 11, 20, 27};
+        for (int i = 0; i &lt; addresses.length; i++) {
+            int physical = translate(addresses[i]);
+            if (i &gt; 0) out.append(&quot; / &quot;);
+            out.append(addresses[i]).append(&quot; -&gt; &quot;).append(physical &lt; 0 ? &quot;out of range&quot; : String.valueOf(physical));
+        }
+        System.out.println(out);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">PAGE_SIZE = 8
+PAGE_COUNT = 3
+
+
+def load_pages():
+    &quot;&quot;&quot;分頁表：第幾頁 → 第幾個頁框。頁框 0、3、5 是別的程式，每一頁放進編號最小的空頁框&quot;&quot;&quot;
+    used = {0, 3, 5}
+    page_table = {}
+    for page in range(PAGE_COUNT):
+        frame = 0
+        while frame in used:
+            frame += 1
+        used.add(frame)
+        page_table[page] = frame
+    return page_table
+
+
+def translate(page_table, address):
+    &quot;&quot;&quot;邏輯位址換成實體位址：divmod 一次拿到頁號和偏移量；分頁表裡沒有這一頁就是超出範圍&quot;&quot;&quot;
+    page, offset = divmod(address, PAGE_SIZE)
+    if page not in page_table:
+        return None
+    return page_table[page] * PAGE_SIZE + offset
+
+
+page_table = load_pages()
+results = []
+for address in [6, 11, 20, 27]:
+    physical = translate(page_table, address)
+    results.append(f&quot;{address} -&gt; {'out of range' if physical is None else physical}&quot;)
+print(&quot; / &quot;.join(results))</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">OFFSET_BITS = 3  # 頁大小 8 = 2 的 3 次方
+OFFSET_MASK = (1 &lt;&lt; OFFSET_BITS) - 1  # 二進位 111：取最後 3 個位元
+PAGE_COUNT = 3
+FRAME_COUNT = 8
+
+
+def load_pages():
+    &quot;&quot;&quot;頁框 0、3、5 是別的程式；每一頁放進編號最小的空頁框&quot;&quot;&quot;
+    used = [True, False, False, True, False, True, False, False]
+    page_table = [-1] * PAGE_COUNT
+    for page in range(PAGE_COUNT):
+        frame = 0
+        while used[frame]:
+            frame += 1
+        used[frame] = True
+        page_table[page] = frame
+    return page_table
+
+
+def translate(page_table, address):
+    &quot;&quot;&quot;硬體的做法：位址的二進位切成兩段，前面是頁號、最後 3 個位元是偏移量；超出範圍回傳 -1&quot;&quot;&quot;
+    page, offset = address &gt;&gt; OFFSET_BITS, address &amp; OFFSET_MASK
+    if page &gt;= PAGE_COUNT:
+        return -1
+    return (page_table[page] &lt;&lt; OFFSET_BITS) | offset
+
+
+page_table = load_pages()
+out = []
+for address in [6, 11, 20, 27]:
+    physical = translate(page_table, address)
+    out.append(f&quot;{address} -&gt; {'out of range' if physical &lt; 0 else physical}&quot;)
+print(&quot; / &quot;.join(out))</pre><p class="cr-out mono">輸出：6 -&gt; 14 / 11 -&gt; 19 / 20 -&gt; 36 / 27 -&gt; out of range</p></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>換算一個位址（查分頁表）</td><td class="mono">O(1)</td></tr><tr><td>載入 n 頁（從空頁框清單各拿一格）</td><td class="mono">O(n)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">遊覽車拆不開，所以五個零散的空位停不下；程式拆得開，切成一樣大的頁，哪一格空就放哪一格，分頁表記著每一頁去了哪裡，不用請誰挪車。下次打開工作管理員、看到每個程式各用掉幾百 MB，你就知道：那些記憶體多半不是連在一起的一大塊，而是一頁一頁散在各處，靠分頁表拼回程式眼中那一整段位址。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

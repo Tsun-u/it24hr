@@ -41,19 +41,23 @@ test('常見誤解：每條都分成誤解和正解，誤解不帶引號', () =>
 });
 
 // 一般的講義頁十段；觀念頁（附錄 Big-O）沒有實作和自己的複雜度表，換成「怎麼算」
-const LESSON = ['analogy', 'frames', 'uses', 'concept', 'traps', 'code', 'complexity', 'summary', 'sandbox'];
+const LESSON = ['analogy', 'frames', 'uses', 'concept', 'traps', 'code', 'summary', 'sandbox'];
 const REFERENCE = ['analogy', 'frames', 'uses', 'concept', 'howto', 'traps', 'summary', 'sandbox'];
 // 程式設計課：沙盒換成程式追蹤器（trace），多了試試看（tryit）；跑幾步（cost）只有可以估的頁才有
 const PROGRAM = ['analogy', 'figure', 'uses', 'concept', 'trace', 'traps', 'code', 'tryit', 'summary'];
 const programPages = () => allPages().filter(([, , p]) => p.layout === 'program');
+// 演算法進階篇的觀念頁：段落順序跟程式設計課一樣，圖解和動手的地方換成沙盒；實作（code）和試試看（tryit）有才放
+const CONCEPT = ['analogy', 'review', 'frames', 'concept', 'uses', 'howto', 'sandbox', 'traps', 'summary'];
 
 test('每頁的段落都在；資料結構的頁四種語言各有內建和自己刻兩份、有沙盒會畫圖', () => {
   for (const [course, id, p] of allPages()) {
-    const fields = { reference: REFERENCE, program: PROGRAM }[p.layout] || LESSON;
+    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT }[p.layout] || LESSON;
     for (const k of fields) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
     if (p.layout === 'program') continue;
+    if (course === 'ds' && !p.layout) assert.ok(p.complexity, `${course}/${id} 少了 complexity`);   // 資料結構每頁都有可以估的操作；其他課有才放
+    if (!p.layout && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
     assert.strictEqual(typeof p.draw, 'function', `${course}/${id} 少了 draw`);
-    if (!p.code) continue;
+    if (!p.code || p.layout === 'concept') continue;
     for (const [lang] of CR.LANGS[course]) assert.ok(p.code[lang].builtin && p.code[lang].handmade, `${course}/${id} ${lang}`);
     assert.ok(p.code.output);
   }
@@ -87,7 +91,7 @@ test('程式設計課的圖解是一張概念示意圖：figure(kit) 畫成 SVG�
 });
 
 test('試試看：四個選項、答案在選項裡；題目上的程式片段每一行都在驗算用的完整程式裡', () => {
-  for (const [course, id, p] of programPages()) p.tryit.forEach((q, k) => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit)) p.tryit.forEach((q, k) => {
     const where = `${course}/${id} 試試看第 ${k + 1} 題`;
     assert.ok(q.kind && q.prompt && q.why, where);
     assert.strictEqual(q.options.length, 4, where);

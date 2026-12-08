@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radix Sort　基數排序｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="基數排序（Radix Sort）：這次 2000 個包裹要照 8 位數的追蹤碼排，號碼有一億種，照上一頁的做法得畫一億個格子，倉庫根本放不下。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/radix_sort.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/radix_sort.html">
+<meta property="og:title" content="Radix Sort　基數排序｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="基數排序（Radix Sort）：這次 2000 個包裹要照 8 位數的追蹤碼排，號碼有一億種，照上一頁的做法得畫一億個格子，倉庫根本放不下。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Radix Sort 基數排序","description":"基數排序（Radix Sort）：這次 2000 個包裹要照 8 位數的追蹤碼排，號碼有一億種，照上一頁的做法得畫一億個格子，倉庫根本放不下。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/radix_sort.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item on" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Radix Sort　基數排序</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">這次 2000 個包裹要照 8 位數的追蹤碼排，號碼有一億種，照上一頁的做法得畫一億個格子，倉庫根本放不下。老手還是只畫了 10 個格子，把全部的包裹分了 8 趟就排好了。更奇怪的是，他第一趟看的是最後一位數。從最不重要的那一位開始分，為什麼最後反而排得對？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>上一頁的計數排序，是號碼有幾種就開幾個格子：1 到 100 號開 100 格，很划算。可是 8 位數的追蹤碼從 00000000 到 99999999，要開一億格，就為了放 2000 個包裹；光是把空格子走一遍，就比排序本身還久。 <a class="cr-link cr-see" href="counting_sort.html" target="_blank" rel="noopener">→ 計數排序</a></p><blockquote class="cr-quote">號碼太長，就不要一次看完：一次只看一位數，10 個格子就夠，多分幾趟。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>基數排序（radix sort）把號碼拆成一位一位，每一趟只照其中一位排，用的就是上一頁的計數排序：一位數只有 0 到 9，開 10 格就好。有幾位數就排幾趟。radix 是「基數」，也就是幾進位的那個數字，十進位的基數是 10。 <a class="cr-link cr-see" href="counting_sort.html" target="_blank" rel="noopener">→ 計數排序</a></p><p>從最後一位開始，叫 LSD（least significant digit，最低位優先）。圖解裡的 21、13、31、10：第一趟照個位分，收回來是 10、21、31、13；第二趟照十位分，收回來是 10、13、21、31，排好了。</p><p>為什麼這樣會對？看最後一趟：它照最高位分，最高位不一樣的，誰前誰後這一趟就決定了。最高位一樣的會掉進同一格，例如 10 和 13；它們在格子裡的先後，是上一趟留下來的，而上一趟已經照個位把 10 排在 13 前面。位數更多也一樣：每一趟都只負責自己那一位，那一位相同的，就交給前面幾趟已經排好的順序。</p><p>所以每一趟都必須穩定（stable）：同一格裡的東西，要維持放進來之前的先後。上一頁實作裡「先累計、再從最後一個往前放」的寫法，就是為了這件事。 <a class="cr-link cr-see" href="../ds/sorting.html" target="_blank" rel="noopener">→ 排序</a></p><p>取出某一位數的寫法：先除掉後面不要的位數，再取除以 10 的餘數。個位是 x % 10，十位是 x / 10 % 10，百位是 x / 100 % 10（Python 的整數除法寫 //）。程式裡用一個變數 place 記現在看哪一位，每一趟乘以 10。</p><p>n 個號碼、每個 d 位數、每一位有 k 種（十進位是 10）：一趟是 n + k 步，d 趟就是 O(d × (n + k))。位數固定的時候，n 變成兩倍，時間也只變成兩倍。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>整理一副撲克牌：先照點數分成 13 疊、從 A 到 K 疊起來，再照花色分成 4 疊。第二次分的時候，每一疊裡面的點數還是照順序的，收起來就是照花色、點數排好的一副牌。</li><li>試算表照日期排：先照「日」排一次、再照「月」排、最後照「年」排，結果就是年、月、日的順序。前提是排序功能會保留原本的先後，常見的試算表都會。</li><li>打孔卡的年代，分類機一次只能照卡片上的一欄，把卡片分進不同的槽。操作員就是從最後一欄開始，一欄分完、收起來，再分前一欄。</li><li>程式裡排大量的整數、學號、YYYYMMDD 的日期、固定長度的字串：位數固定、個數很多的時候，一位一位排比兩個兩個比還快。</li><li>研究所考試：基數排序為什麼要從最低位開始、每一趟為什麼一定要用穩定的排序，是常見的問答題。</li></ul></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>從最高位開始、一位一位往後排，結果也一樣</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>用同樣的做法會排錯。21 和 13 先照十位排是 13、21，再照個位排變成 21、13：後面那一趟說話比較大聲，把前面的結果蓋掉了。所以最重要的那一位要留到最後。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每一趟隨便用哪一種排序都可以</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一定要用穩定的排序。照十位排的時候，10 和 13 在同一格；要是這一趟把它們前後對調，上一趟照個位排好的結果就白費了。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>基數排序是 O(n)，所以一定比合併排序快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>是 O(d × (n + k))，位數 d 也要乘進去。2000 個 8 位數要分 8 趟，大約 32000 步，合併排序大約只比 20000 次。包裹多到一百萬個的時候，基數排序還是 8 趟、大約 1600 萬步，合併排序要比將近 1900 萬次，之後才越拉越開。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>號碼的位數不一樣長，就不能用基數排序</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>位數少的，前面當成有 0 就好：7 看成 007。取十位、百位的時候算出來自然是 0，會被分到第 0 格、排在前面。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>取十位數就是 x % 100</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>x % 100 是最後兩位。472 % 100 是 72；要的是 7，寫成 472 / 10 % 10：先除以 10 把個位丟掉，再取餘數。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>負數也可以直接丟進去排</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>負數取餘數的結果，每種語言不一樣（C、C++、Java 的 −7 % 10 是 −7，Python 是 3），拿來當格子的編號會出錯。常見的做法是負數和正數分開排，或是全部先加上一個數，變成 0 以上再排。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+// 號碼都是 0 以上的整數，最多 100 個
+void radix_sort(int codes[], int n) {
+    int biggest = codes[0];
+    for (int i = 1; i &lt; n; i++) {
+        if (codes[i] &gt; biggest) {
+            biggest = codes[i];
+        }
+    }
+    int out[100];
+    // 最大的號碼還有這一位，就再分一趟
+    for (int place = 1; biggest / place &gt; 0; place *= 10) {
+        int count[10] = {0};
+        for (int i = 0; i &lt; n; i++) {
+            count[codes[i] / place % 10] += 1;
+        }
+        for (int d = 1; d &lt; 10; d++) {
+            count[d] += count[d - 1];
+        }
+        // 從後面往前放，這一位相同的維持原本的先後
+        for (int i = n - 1; i &gt;= 0; i--) {
+            int d = codes[i] / place % 10;
+            count[d] -= 1;
+            out[count[d]] = codes[i];
+        }
+        for (int i = 0; i &lt; n; i++) {
+            codes[i] = out[i];
+        }
+    }
+}
+
+int main(void) {
+    int codes[] = {614, 38, 207, 951, 46, 380, 7, 529};
+    radix_sort(codes, 8);
+    for (int i = 0; i &lt; 8; i++) {
+        printf(&quot;%s%d&quot;, i ? &quot; &quot; : &quot;&quot;, codes[i]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// 號碼都是 0 以上的整數
+void radix_sort(std::vector&lt;int&gt;&amp; codes) {
+    int biggest = *std::max_element(codes.begin(), codes.end());
+    std::vector&lt;int&gt; out(codes.size());
+    // 最大的號碼還有這一位，就再分一趟
+    for (int place = 1; biggest / place &gt; 0; place *= 10) {
+        std::vector&lt;int&gt; count(10, 0);
+        for (int x : codes) {
+            count[x / place % 10] += 1;
+        }
+        for (int d = 1; d &lt; 10; d++) {
+            count[d] += count[d - 1];
+        }
+        // 從後面往前放，這一位相同的維持原本的先後
+        for (int i = (int)codes.size() - 1; i &gt;= 0; i--) {
+            int d = codes[i] / place % 10;
+            count[d] -= 1;
+            out[count[d]] = codes[i];
+        }
+        codes = out;
+    }
+}
+
+int main() {
+    std::vector&lt;int&gt; codes = {614, 38, 207, 951, 46, 380, 7, 529};
+    radix_sort(codes);
+    for (size_t i = 0; i &lt; codes.size(); i++) {
+        std::cout &lt;&lt; (i ? &quot; &quot; : &quot;&quot;) &lt;&lt; codes[i];
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // 號碼都是 0 以上的整數
+    static void radixSort(int[] codes) {
+        int biggest = codes[0];
+        for (int x : codes) {
+            biggest = Math.max(biggest, x);
+        }
+        int[] out = new int[codes.length];
+        // 最大的號碼還有這一位，就再分一趟
+        for (int place = 1; biggest / place &gt; 0; place *= 10) {
+            int[] count = new int[10];
+            for (int x : codes) {
+                count[x / place % 10] += 1;
+            }
+            for (int d = 1; d &lt; 10; d++) {
+                count[d] += count[d - 1];
+            }
+            // 從後面往前放，這一位相同的維持原本的先後
+            for (int i = codes.length - 1; i &gt;= 0; i--) {
+                int d = codes[i] / place % 10;
+                count[d] -= 1;
+                out[count[d]] = codes[i];
+            }
+            System.arraycopy(out, 0, codes, 0, codes.length);
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] codes = {614, 38, 207, 951, 46, 380, 7, 529};
+        radixSort(codes);
+        StringBuilder line = new StringBuilder();
+        for (int i = 0; i &lt; codes.length; i++) {
+            line.append(i &gt; 0 ? &quot; &quot; : &quot;&quot;).append(codes[i]);
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def radix_sort(codes):                   # 號碼都是 0 以上的整數
+    biggest = max(codes)
+    place = 1
+    while biggest // place &gt; 0:          # 最大的號碼還有這一位，就再分一趟
+        count = [0] * 10
+        for x in codes:
+            count[x // place % 10] += 1
+        for d in range(1, 10):
+            count[d] += count[d - 1]
+        out = [0] * len(codes)
+        for x in reversed(codes):        # 從後面往前放，這一位相同的維持原本的先後
+            d = x // place % 10
+            count[d] -= 1
+            out[count[d]] = x
+        codes = out
+        place *= 10
+    return codes
+
+
+codes = [614, 38, 207, 951, 46, 380, 7, 529]
+print(*radix_sort(codes))</pre><p class="cr-out mono">輸出：7 38 46 207 380 529 614 951</p></div></section>
+<section class="cr-sec"><h4>跑幾步</h4><table class="cr-big-o"><tr><td>一趟：數一遍、把格子走一遍、放回去</td><td class="mono">2n + k 步，O(n + k)</td></tr><tr><td>一共分幾趟</td><td class="mono">d 趟，號碼有幾位就幾趟</td></tr><tr><td>合起來</td><td class="mono">O(d × (n + k))</td></tr><tr><td>多用的空間</td><td class="mono">放結果的 n 格，加上 k 個格子</td></tr></table><p>2000 個 8 位數：一趟 2 × 2000 + 10 = 4010 步，8 趟是 32080 步。一次看兩位數、開 100 個格子的話，只要 4 趟，4 × (4000 + 100) = 16400 步。Big-O 的意思和怎麼算，在資料結構的附錄。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 四個號碼是 52、17、41、32。下面這段程式照個位數排了一趟，印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int a[] = {52, 17, 41, 32};
+int count[10] = {0};
+for (int i = 0; i &lt; 4; i++) {
+    count[a[i] % 10] += 1;
+}
+for (int d = 1; d &lt; 10; d++) {
+    count[d] += count[d - 1];
+}
+int out[4];
+for (int i = 3; i &gt;= 0; i--) {
+    int d = a[i] % 10;
+    count[d] -= 1;
+    out[count[d]] = a[i];
+}
+printf(&quot;%d %d\n&quot;, out[1], out[2]);</pre><ol class="cr-try-opts"><li>32 52</li><li>52 32</li><li>32 41</li><li>17 41</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. x 是 4725。要讓程式印出百位數的 7，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int place = ____;
+int digit = x / place % 10;
+printf(&quot;%d\n&quot;, digit);</pre><ol class="cr-try-opts"><li>3</li><li>10</li><li>100</li><li>1000</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. 1000 個 6 位數的號碼（n = 1000、digits = 6）。下面這段程式只留下基數排序的迴圈，用 ops 數做了幾步，印出多少？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int ops = 0;
+for (int p = 0; p &lt; digits; p++) {
+    for (int i = 0; i &lt; n; i++) {
+        ops += 1;
+    }
+    for (int d = 0; d &lt; 10; d++) {
+        ops += 1;
+    }
+    for (int i = n - 1; i &gt;= 0; i--) {
+        ops += 1;
+    }
+}
+printf(&quot;%d\n&quot;, ops);</pre><ol class="cr-try-opts"><li>2010</li><li>12060</li><li>60000</li><li>6000</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">每一趟只看一位數，0 到 9 剛好 10 個格子，分完照格子的順序收回來。從最後一位開始，是因為越晚分的那一位說話越大聲，最重要的第一位要留到最後；而每一趟都照原本的先後放進格子，前面幾趟排好的順序就留在同一格裡，不會被打亂。下次碰到很長的號碼、或是要照好幾個欄位排的資料（先比年、再比月、再比日），就可以從最不重要的那一欄開始，一欄一欄穩穩地排。</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>從最高位開始的版本叫 MSD（most significant digit，最高位優先）：先照第一位分成 10 格，每一格裡面再各自照下一位分，一層一層往下。它不用把整批資料合起來重排，排長短不一的字串時常用：照第一個字母分、再照第二個字母分，跟查字典的順序一樣。</p><p>一次不一定只看一位十進位的數字。電腦裡的整數是二進位，實務上常常一次看 8 個位元，也就是 256 個格子；32 位元的整數只要分 4 趟。格子開多一點、趟數就少一點，兩邊怎麼取捨，看的就是 d × (n + k) 這條式子。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

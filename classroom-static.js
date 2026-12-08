@@ -53,17 +53,17 @@ function lessonBody(course, id, page) {
       sec('核心觀念', ...page.concept.map(t => prose('p', t))),
       sec('怎麼算', ...page.howto.map(({ title, code, note }) => tag('div', 'cr-howto', text('p', 'cr-sub', title) + pre(code) + text('p', '', note)))),
       sec('常見誤解', traps),
-      sec('總表', tag('table', 'cr-big-o cr-overview', Classroom.complexityTable(course).map(g =>
+      ...(Classroom.complexityTable(course).length ? [sec('總表', tag('table', 'cr-big-o cr-overview', Classroom.complexityTable(course).map(g =>
         tag('tr', '', `<th colspan="2"><a class="cr-link" href="${Classroom.href(course, course, g.id)}">${esc(`${g.name}　${g.zh}`)}</a></th>`)
-        + g.rows.map(([op, o]) => tag('tr', '', text('td', '', op) + text('td', 'mono', o))).join('')).join(''))),
+        + g.rows.map(([op, o]) => tag('tr', '', text('td', '', op) + text('td', 'mono', o))).join('')).join('')))] : []),   // 那門課有複雜度表才放
       sec('總結', hook(page.summary)),
     ];
   }
-  if (page.layout === 'program') {
+  if (page.layout === 'program' || page.layout === 'concept') {
     // 四種語言的程式一份接一份，加上輸入、輸出（實作和課外補充的範例共用）
     const program = (c) => tag('div', 'cr-code', langs.map(([v, label]) => text('p', 'cr-sub', label) + pre(c[v])).join('') + stdin(c.stdin) + output(c.output));
     // 試試看只放題目和選項：答案和解析留給互動版，搜尋結果的摘要才不會直接印出答案
-    const tryit = page.tryit.map((q, k) => tag('div', 'cr-try',
+    const tryit = (page.tryit || []).map((q, k) => tag('div', 'cr-try',
       tag('p', 'cr-try-q', text('span', 'cr-try-kind', q.kind) + text('span', '', `${k + 1}. ${q.prompt}`))
       + text('p', 'cr-sub', langName(langs[0][0])) + pre(q.code[langs[0][0]]) + stdin(q.stdin)
       + tag('ol', 'cr-try-opts', q.options.map(o => text('li', '', o)).join(''))));
@@ -72,10 +72,12 @@ function lessonBody(course, id, page) {
       ...(page.review ? [sec('複習', ...page.review.map(t => (t.quote ? text('blockquote', 'cr-quote', t.quote) : prose('p', t))))] : []),
       sec('核心觀念', ...page.concept.map(t => prose('p', t))),
       sec('什麼時候會用到', ul(page.uses)),
+      // 觀念頁（concept）多一段「怎麼算」，實作和試試看有才放
+      ...(page.howto ? [sec('怎麼算', ...page.howto.map(({ title, code, note }) => tag('div', 'cr-howto', text('p', 'cr-sub', title) + pre(code) + text('p', '', note))))] : []),
       sec('常見誤解', traps),
-      sec('實作', program(page.code)),
+      ...(page.code ? [sec('實作', program(page.code))] : []),
       ...(page.cost ? [sec('跑幾步', table(page.cost.rows), prose('p', page.cost.note))] : []),
-      sec('試試看', ...tryit),
+      ...(tryit.length ? [sec('試試看', ...tryit)] : []),
       sec('總結', hook(page.summary)),
       ...(page.extra ? [sec('課外補充', ...page.extra.map(t => prose('p', t) + (t.code ? program(t.code) : '')))] : []),
     ];
@@ -83,16 +85,19 @@ function lessonBody(course, id, page) {
   const stamp = page.stamp && NAMES[page.stamp];
   const code = langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
     + text('p', 'cr-sub', `${label}：自己刻（考試要手寫）`) + pre(page.code[v].handmade)).join('');
-  return [
-    sec('生活比喻', hook(page.analogy)),
-    sec('什麼時候會用到', ul(page.uses)),
-    sec('核心觀念', ...page.concept.map(t => prose('p', t))),
-    ...(page.game ? [sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game))] : []),
-    sec('常見誤解', traps),
-    sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
-    sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
-    sec('總結', hook(page.summary)),
-  ];
+  // 段落順序跟互動版同一份（Classroom.lessonOrder）；圖解和沙盒要 JS 才畫得出來，靜態頁沒有
+  const build = {
+    definition: () => page.definition && sec('一句話定義', hook(page.definition)),
+    analogy: () => sec('生活比喻', hook(page.analogy)),
+    uses: () => sec('什麼時候會用到', ul(page.uses)),
+    concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
+    game: () => page.game && sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game)),
+    traps: () => sec('常見誤解', traps),
+    code: () => sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
+    complexity: () => page.complexity && sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
+    summary: () => sec('總結', hook(page.summary)),
+  };
+  return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
 
 // 講義頁左欄的目錄：寫好的是連結，準備中的不是

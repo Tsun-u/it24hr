@@ -47,8 +47,10 @@
   }
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
+  // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
+  const WRAP_FRAMES = ['os', 'algorithms'];
   function framesNode(id, page) {
-    const row = h('div', 'cr-frames');
+    const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
       const fig = h('figure', 'cr-frame'); fig.append(page.draw(kit, f.state), h('figcaption', 'mono', f.label)); row.append(fig);
     }
@@ -114,7 +116,7 @@
       section('怎麼算', ...page.howto.map(howtoNode)),
       section('自己按按看', sandboxNode(page)),
       section('常見誤解', trapsNode(page.traps)),
-      section('總表', overviewNode()),
+      ...(root.Classroom.complexityTable(course).length ? [section('總表', overviewNode())] : []),   // 那門課有複雜度表才放
       section('總結', h('p', 'cr-hook', page.summary)),
     ];
   }
@@ -272,12 +274,16 @@
     card.append(head, pre, ...stdinBlock(q.stdin), opts, why);
     return card;
   }
+  // 程式頁和觀念頁共用的三段：複習（有才放）、試試看、課外補充（有才放；一段可以帶一份範例程式 { text, code }，跟實作一樣四種語言連動）
+  const reviewSection = (page) => (page.review ? [section('複習', ...page.review.map(t => (t.quote ? h('blockquote', 'cr-quote', t.quote) : prose('p', t))))] : []);
+  const tryitSection = (page, ui) => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和解析。'), ui.tabs(), ...page.tryit.map((q, k) => tryNode(q, k + 1, ui)));
+  const extraSection = (page, ui) => (page.extra ? [section('課外補充', ...page.extra.flatMap(t => (t.code ? [prose('p', t), ui.tabs(), programCodeNode(t.code, ui)] : [prose('p', t)])))] : []);
   // 段落順序：生活應用（Hook）→（複習：用學過的東西硬做到懷疑人生；第一課沒有）→ 概念示意圖 → 核心觀念 → 有什麼用 → 追蹤器 → 常見誤解 → 程式 →（跑幾步）→ 試試看 → 總結（回答 Hook）→（課外補充：考試範圍外、有就放）
   function programSections(page) {
     const ui = langSwitch();
     return [
       section('生活應用', h('p', 'cr-hook', page.analogy)),
-      ...(page.review ? [section('複習', ...page.review.map(t => (t.quote ? h('blockquote', 'cr-quote', t.quote) : prose('p', t))))] : []),
+      ...reviewSection(page),
       section('圖解', page.figure(kit)),
       section('核心觀念', ...page.concept.map(t => prose('p', t))),
       section('什麼時候會用到', ul(page.uses)),
@@ -285,10 +291,27 @@
       section('常見誤解', trapsNode(page.traps)),
       section('實作', ui.tabs(), programCodeNode(page.code, ui)),
       ...(page.cost ? [section('跑幾步', ...costNode(page.cost))] : []),
-      section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和解析。'), ui.tabs(), ...page.tryit.map((q, k) => tryNode(q, k + 1, ui))),
+      tryitSection(page, ui),
       section('總結', h('p', 'cr-hook', page.summary)),
-      // 課外補充的一段可以帶一份範例程式（{ text, code }），跟實作一樣四種語言連動
-      ...(page.extra ? [section('課外補充', ...page.extra.flatMap(t => (t.code ? [prose('p', t), ui.tabs(), programCodeNode(t.code, ui)] : [prose('p', t)])))] : []),
+      ...extraSection(page, ui),
+    ];
+  }
+  // 演算法進階篇的觀念頁（layout: 'concept'）：段落順序跟程式設計課一樣，圖解是沙盒重播的分格圖、動手的地方是沙盒，多一段「怎麼算」；實作和試試看有才放
+  function conceptSections(id, page) {
+    const ui = langSwitch();
+    return [
+      section('生活應用', h('p', 'cr-hook', page.analogy)),
+      ...reviewSection(page),
+      section('圖解', framesNode(id, page)),
+      section('核心觀念', ...page.concept.map(t => prose('p', t))),
+      section('什麼時候會用到', ul(page.uses)),
+      section('怎麼算', ...page.howto.map(howtoNode)),
+      section('自己按按看', sandboxNode(page)),
+      section('常見誤解', trapsNode(page.traps)),
+      ...(page.code ? [section('實作', ui.tabs(), programCodeNode(page.code, ui))] : []),
+      ...(page.tryit ? [tryitSection(page, ui)] : []),
+      section('總結', h('p', 'cr-hook', page.summary)),
+      ...extraSection(page, ui),
     ];
   }
 
@@ -298,22 +321,25 @@
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
     if (page.layout === 'reference') { art.append(...referenceSections(id, page)); return art; }
     if (page.layout === 'program') { art.append(...programSections(page)); return art; }
+    if (page.layout === 'concept') { art.append(...conceptSections(id, page)); return art; }
     const stamp = page.stamp && root.Verdict && root.Verdict.NAMES[page.stamp];
     const gameSec = page.game && section('你在遊戲裡為什麼是它', ...(stamp ? [h('p', 'stamp', stamp.name), h('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), h('p', '', page.game));
-    const table = h('table', 'cr-big-o'); for (const [op, o] of page.complexity) { const tr = h('tr'); tr.append(h('td', '', op), h('td', 'mono', o)); table.append(tr); }
-    // 段落順序：一句話 Hook → 看圖 → 有什麼用 → 核心觀念 → 跟遊戲的關係 → 動手 → 常見誤解 → 程式 → 複雜度 → 總結（回扣開頭）
-    art.append(
-      section('生活比喻', h('p', 'cr-hook', page.analogy)),
-      section('圖解', framesNode(id, page)),
-      section('什麼時候會用到', ul(page.uses)),
-      section('核心觀念', ...page.concept.map(t => prose('p', t))),
-      ...(gameSec ? [gameSec] : []),
-      section('自己按按看', sandboxNode(page), ...(page.classic ? [page.classic.node(kit)] : [])),
-      section('常見誤解', trapsNode(page.traps)),
-      section('實作', codeNode(page.code)),
-      section('時間複雜度', table, h('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
-      section('總結', h('p', 'cr-hook', page.summary)),
-    );
+    const table = h('table', 'cr-big-o'); for (const [op, o] of page.complexity || []) { const tr = h('tr'); tr.append(h('td', '', op), h('td', 'mono', o)); table.append(tr); }
+    // 每個段落怎麼畫；順序照那門課的 lessonOrder，沒有內容的段落（遊戲、複雜度、定義）不放
+    const build = {
+      definition: () => page.definition && section('一句話定義', h('p', 'cr-hook', page.definition)),
+      analogy: () => section('生活比喻', h('p', 'cr-hook', page.analogy)),
+      frames: () => section('圖解', framesNode(id, page)),
+      uses: () => section('什麼時候會用到', ul(page.uses)),
+      concept: () => section('核心觀念', ...page.concept.map(t => prose('p', t))),
+      game: () => gameSec,
+      sandbox: () => section('自己按按看', sandboxNode(page), ...(page.classic ? [page.classic.node(kit)] : [])),
+      traps: () => section('常見誤解', trapsNode(page.traps)),
+      code: () => section('實作', codeNode(page.code)),
+      complexity: () => page.complexity && section('時間複雜度', table, h('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
+      summary: () => section('總結', h('p', 'cr-hook', page.summary)),
+    };
+    art.append(...root.Classroom.lessonOrder(course).map(key => build[key]()).filter(Boolean));
     return art;
   }
 

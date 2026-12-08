@@ -49,7 +49,7 @@ test('舊網址 csie.html#課/頁 轉到新網址；講義頁的路徑認得出�
   assert.strictEqual(Csie.legacyTarget('#ds/stack'), 'csie/ds/stack.html');
   assert.strictEqual(Csie.legacyTarget('#ds'), 'csie/ds/index.html');
   assert.strictEqual(Csie.legacyTarget(''), 'csie/index.html');
-  assert.strictEqual(Csie.legacyTarget('#os'), 'csie/index.html');
+  assert.strictEqual(Csie.legacyTarget('#co'), 'csie/index.html');
   assert.deepStrictEqual(Csie.parsePath('/it24hr/csie/ds/stack.html'), { course: 'ds', page: 'stack' });
   assert.deepStrictEqual(Csie.parsePath('/D:/it24hr/csie/algorithms/dp.html'), { course: 'algorithms', page: 'dp' });
   assert.strictEqual(Csie.parsePath('/it24hr/csie/ds/index.html'), null);

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Process　行程｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="行程（Process）：程式是食譜，行程是照著食譜正在煮的那一鍋：同一份食譜可以同時煮好幾鍋，每一鍋各自煮到不同步驟。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/process.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/process.html">
+<meta property="og:title" content="Process　行程｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="行程（Process）：程式是食譜，行程是照著食譜正在煮的那一鍋：同一份食譜可以同時煮好幾鍋，每一鍋各自煮到不同步驟。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Process 行程","description":"行程（Process）：程式是食譜，行程是照著食譜正在煮的那一鍋：同一份食譜可以同時煮好幾鍋，每一鍋各自煮到不同步驟。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/process.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item on" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Process　行程</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">行程是正在執行的程式：作業系統替它準備好記憶體，記著它現在是什麼狀態、跑到哪一行。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">程式是食譜，行程是照著食譜正在煮的那一鍋：同一份食譜可以同時煮好幾鍋，每一鍋各自煮到不同步驟。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>同時開好幾個記事本視窗，每個視窗打的字互不影響：同一個程式，好幾個行程，各有各的記憶體。</li><li>程式「沒有回應」時，在工作管理員按「結束工作」：關掉的是那一個行程，其他程式照樣在跑。</li><li>手機切到別的 App 再切回來，剛剛滑到哪裡還在：那個 App 的行程被放到背景，進度記著沒丟。</li><li>作業系統內部：每個行程有一張行程控制區塊（PCB），記著它的狀態、下一行要跑哪、暫存器的值。CPU 從一個行程換到另一個，就是把舊的存進 PCB、再把新的載回來。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>程式（program）是存在硬碟上的檔案，本身不會動；行程（process）是把程式載進記憶體、正在執行的那一份。同一個程式可以同時有好幾個行程，每個有自己的記憶體和進度。</p><p>行程從出生到結束會經過五個狀態：新產生（new）是剛建立；就緒（ready）是準備好了、在排隊等 CPU；執行（running）是正在 CPU 上跑；等待（waiting）是在等 I/O 或某件事發生，例如等硬碟讀完、等使用者按鍵；結束（terminated）是跑完了。</p><p>一顆 CPU 核心同一時間只能跑一個行程，所以執行狀態最多只有一個，其他準備好的都在就緒排隊。等待中的行程就算輪到也跑不了，要等它等的事發生、先回到就緒，才能再被排到 CPU。</p><p>作業系統用行程控制區塊（Process Control Block，PCB）記住每個行程：狀態、程式計數器（下一行要跑哪）、暫存器的值、用了哪些記憶體和檔案。從一個行程換到另一個叫內文切換（context switch）：先把舊行程的進度存進它的 PCB，再把新行程的載回來。切換的這段時間 CPU 沒在做正事。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>程式和行程是同一個東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>程式是硬碟上不會動的檔案，行程是正在執行的那一份。同一個程式開兩次就是兩個行程，各自的記憶體互不影響。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>I/O 一完成，行程就馬上回去執行</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>I/O 完成只會讓它回到就緒、重新排隊。CPU 這時可能正在跑別人，要等排程再選到它。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>電腦同時開著幾十個程式，所以它們都在執行狀態</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一顆核心同一時間只有一個行程在執行。看起來同時，是作業系統每隔幾毫秒就換一個；有幾顆核心，才能真的同時跑幾個。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>被換下來的行程，回來時要從頭跑</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>PCB 記著它的程式計數器和暫存器，換回來時從上次停的那一行接著跑。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>切換越頻繁，每個行程輪得越平均，所以越勤越好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每次內文切換都要存、載 PCB，CPU 在這段時間沒做正事。切得太勤，花在切換上的時間會吃掉真正做事的時間。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+/* C 沒有內建的對照表（map），轉換表用結構陣列，一筆一筆比對 */
+struct Transition {
+    const char *from, *event, *to;
+};
+
+static const struct Transition TABLE[] = {
+    {&quot;new&quot;, &quot;admit&quot;, &quot;ready&quot;},
+    {&quot;ready&quot;, &quot;dispatch&quot;, &quot;running&quot;},
+    {&quot;running&quot;, &quot;timeout&quot;, &quot;ready&quot;},
+    {&quot;running&quot;, &quot;wait&quot;, &quot;waiting&quot;},
+    {&quot;waiting&quot;, &quot;wake&quot;, &quot;ready&quot;},
+    {&quot;running&quot;, &quot;exit&quot;, &quot;terminated&quot;},
+};
+
+/* 找得到這個轉換就回傳下一個狀態，找不到回傳 NULL */
+const char *next_state(const char *state, const char *event) {
+    for (size_t i = 0; i &lt; sizeof TABLE / sizeof TABLE[0]; i++)
+        if (strcmp(TABLE[i].from, state) == 0 &amp;&amp; strcmp(TABLE[i].event, event) == 0)
+            return TABLE[i].to;
+    return NULL;
+}
+
+int main(void) {
+    const char *events[] = {&quot;admit&quot;, &quot;dispatch&quot;, &quot;wait&quot;, &quot;dispatch&quot;, &quot;wake&quot;, &quot;dispatch&quot;, &quot;exit&quot;};
+    const char *state = &quot;new&quot;;
+    for (int i = 0; i &lt; 7; i++) {
+        const char *to = next_state(state, events[i]);
+        if (to) state = to;
+        printf(&quot;%s%s&quot;, i ? &quot; &quot; : &quot;&quot;, to ? to : &quot;refused&quot;);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+enum State { NEW, READY, RUNNING, WAITING, TERMINATED };
+static const char *NAMES[] = {&quot;new&quot;, &quot;ready&quot;, &quot;running&quot;, &quot;waiting&quot;, &quot;terminated&quot;};
+
+/* 行程控制區塊：作業系統記住一個行程的地方（這裡只記編號和狀態） */
+struct PCB {
+    int pid;
+    enum State state;
+};
+
+/* 目前的狀態對了才換，回傳有沒有換成功 */
+int move(struct PCB *p, enum State expected, enum State to) {
+    if (p-&gt;state != expected) return 0;
+    p-&gt;state = to;
+    return 1;
+}
+
+int admit(struct PCB *p) { return move(p, NEW, READY); }
+int dispatch(struct PCB *p) { return move(p, READY, RUNNING); }
+int timeout(struct PCB *p) { return move(p, RUNNING, READY); }
+int wait_io(struct PCB *p) { return move(p, RUNNING, WAITING); }
+int wake(struct PCB *p) { return move(p, WAITING, READY); }
+int finish(struct PCB *p) { return move(p, RUNNING, TERMINATED); }
+
+void report(int ok, const struct PCB *p) {
+    static const char *sep = &quot;&quot;;
+    printf(&quot;%s%s&quot;, sep, ok ? NAMES[p-&gt;state] : &quot;refused&quot;);
+    sep = &quot; &quot;;
+}
+
+int main(void) {
+    struct PCB p = {1, NEW};
+    report(admit(&amp;p), &amp;p);
+    report(dispatch(&amp;p), &amp;p);
+    report(wait_io(&amp;p), &amp;p);
+    report(dispatch(&amp;p), &amp;p);   /* 還在等 I/O，不能排到 CPU */
+    report(wake(&amp;p), &amp;p);
+    report(dispatch(&amp;p), &amp;p);
+    report(finish(&amp;p), &amp;p);
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+int main() {
+    // 轉換表：(目前狀態, 事件) → 下一個狀態
+    const std::map&lt;std::pair&lt;std::string, std::string&gt;, std::string&gt; table = {
+        {{&quot;new&quot;, &quot;admit&quot;}, &quot;ready&quot;},
+        {{&quot;ready&quot;, &quot;dispatch&quot;}, &quot;running&quot;},
+        {{&quot;running&quot;, &quot;timeout&quot;}, &quot;ready&quot;},
+        {{&quot;running&quot;, &quot;wait&quot;}, &quot;waiting&quot;},
+        {{&quot;waiting&quot;, &quot;wake&quot;}, &quot;ready&quot;},
+        {{&quot;running&quot;, &quot;exit&quot;}, &quot;terminated&quot;},
+    };
+    const std::vector&lt;std::string&gt; events = {&quot;admit&quot;, &quot;dispatch&quot;, &quot;wait&quot;, &quot;dispatch&quot;, &quot;wake&quot;, &quot;dispatch&quot;, &quot;exit&quot;};
+    std::string state = &quot;new&quot;, sep;
+    for (const auto &amp;event : events) {
+        auto it = table.find({state, event});
+        if (it != table.end()) state = it-&gt;second;
+        std::cout &lt;&lt; sep &lt;&lt; (it != table.end() ? it-&gt;second : &quot;refused&quot;);
+        sep = &quot; &quot;;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+enum class State { New, Ready, Running, Waiting, Terminated };
+
+const char *name(State s) {
+    static const char *names[] = {&quot;new&quot;, &quot;ready&quot;, &quot;running&quot;, &quot;waiting&quot;, &quot;terminated&quot;};
+    return names[static_cast&lt;int&gt;(s)];
+}
+
+// 行程控制區塊：作業系統記住一個行程的地方（這裡只記編號和狀態）
+struct PCB {
+    int pid;
+    State state = State::New;
+
+    // 目前的狀態對了才換，回傳有沒有換成功
+    bool move(State expected, State to) {
+        if (state != expected) return false;
+        state = to;
+        return true;
+    }
+    bool admit() { return move(State::New, State::Ready); }
+    bool dispatch() { return move(State::Ready, State::Running); }
+    bool timeout() { return move(State::Running, State::Ready); }
+    bool wait_io() { return move(State::Running, State::Waiting); }
+    bool wake() { return move(State::Waiting, State::Ready); }
+    bool finish() { return move(State::Running, State::Terminated); }
+};
+
+int main() {
+    PCB p{1};
+    std::string sep;
+    auto report = [&amp;](bool ok) {
+        std::cout &lt;&lt; sep &lt;&lt; (ok ? name(p.state) : &quot;refused&quot;);
+        sep = &quot; &quot;;
+    };
+    report(p.admit());
+    report(p.dispatch());
+    report(p.wait_io());
+    report(p.dispatch());   // 還在等 I/O，不能排到 CPU
+    report(p.wake());
+    report(p.dispatch());
+    report(p.finish());
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    public static void main(String[] args) {
+        // 轉換表：「目前狀態:事件」→ 下一個狀態
+        Map&lt;String, String&gt; table = new HashMap&lt;&gt;();
+        table.put(&quot;new:admit&quot;, &quot;ready&quot;);
+        table.put(&quot;ready:dispatch&quot;, &quot;running&quot;);
+        table.put(&quot;running:timeout&quot;, &quot;ready&quot;);
+        table.put(&quot;running:wait&quot;, &quot;waiting&quot;);
+        table.put(&quot;waiting:wake&quot;, &quot;ready&quot;);
+        table.put(&quot;running:exit&quot;, &quot;terminated&quot;);
+
+        String[] events = {&quot;admit&quot;, &quot;dispatch&quot;, &quot;wait&quot;, &quot;dispatch&quot;, &quot;wake&quot;, &quot;dispatch&quot;, &quot;exit&quot;};
+        String state = &quot;new&quot;;
+        StringBuilder out = new StringBuilder();
+        for (String event : events) {
+            String to = table.get(state + &quot;:&quot; + event);
+            if (to != null) state = to;
+            if (out.length() &gt; 0) out.append(' ');
+            out.append(to != null ? to : &quot;refused&quot;);
+        }
+        System.out.println(out);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    enum State { NEW, READY, RUNNING, WAITING, TERMINATED }
+
+    // 行程控制區塊：作業系統記住一個行程的地方（這裡只記編號和狀態）
+    static class PCB {
+        final int pid;
+        State state = State.NEW;
+
+        PCB(int pid) {
+            this.pid = pid;
+        }
+
+        // 目前的狀態對了才換，回傳有沒有換成功
+        boolean move(State expected, State to) {
+            if (state != expected) return false;
+            state = to;
+            return true;
+        }
+
+        boolean admit() { return move(State.NEW, State.READY); }
+        boolean dispatch() { return move(State.READY, State.RUNNING); }
+        boolean timeout() { return move(State.RUNNING, State.READY); }
+        boolean waitIo() { return move(State.RUNNING, State.WAITING); }
+        boolean wake() { return move(State.WAITING, State.READY); }
+        boolean finish() { return move(State.RUNNING, State.TERMINATED); }
+    }
+
+    static final StringBuilder out = new StringBuilder();
+
+    static void report(boolean ok, PCB p) {
+        if (out.length() &gt; 0) out.append(' ');
+        out.append(ok ? p.state.name().toLowerCase() : &quot;refused&quot;);
+    }
+
+    public static void main(String[] args) {
+        PCB p = new PCB(1);
+        report(p.admit(), p);
+        report(p.dispatch(), p);
+        report(p.waitIo(), p);
+        report(p.dispatch(), p);   // 還在等 I/O，不能排到 CPU
+        report(p.wake(), p);
+        report(p.dispatch(), p);
+        report(p.finish(), p);
+        System.out.println(out);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 轉換表：(目前狀態, 事件) → 下一個狀態
+TABLE = {
+    (&quot;new&quot;, &quot;admit&quot;): &quot;ready&quot;,
+    (&quot;ready&quot;, &quot;dispatch&quot;): &quot;running&quot;,
+    (&quot;running&quot;, &quot;timeout&quot;): &quot;ready&quot;,
+    (&quot;running&quot;, &quot;wait&quot;): &quot;waiting&quot;,
+    (&quot;waiting&quot;, &quot;wake&quot;): &quot;ready&quot;,
+    (&quot;running&quot;, &quot;exit&quot;): &quot;terminated&quot;,
+}
+
+state = &quot;new&quot;
+out = []
+for event in [&quot;admit&quot;, &quot;dispatch&quot;, &quot;wait&quot;, &quot;dispatch&quot;, &quot;wake&quot;, &quot;dispatch&quot;, &quot;exit&quot;]:
+    to = TABLE.get((state, event))
+    if to:
+        state = to
+    out.append(to or &quot;refused&quot;)
+print(&quot; &quot;.join(out))</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">class PCB:
+    &quot;&quot;&quot;行程控制區塊：作業系統記住一個行程的地方（這裡只記編號和狀態）&quot;&quot;&quot;
+
+    def __init__(self, pid):
+        self.pid = pid
+        self.state = &quot;new&quot;
+
+    def move(self, expected, to):
+        &quot;&quot;&quot;目前的狀態對了才換，回傳有沒有換成功&quot;&quot;&quot;
+        if self.state != expected:
+            return False
+        self.state = to
+        return True
+
+    def admit(self):
+        return self.move(&quot;new&quot;, &quot;ready&quot;)
+
+    def dispatch(self):
+        return self.move(&quot;ready&quot;, &quot;running&quot;)
+
+    def timeout(self):
+        return self.move(&quot;running&quot;, &quot;ready&quot;)
+
+    def wait_io(self):
+        return self.move(&quot;running&quot;, &quot;waiting&quot;)
+
+    def wake(self):
+        return self.move(&quot;waiting&quot;, &quot;ready&quot;)
+
+    def finish(self):
+        return self.move(&quot;running&quot;, &quot;terminated&quot;)
+
+
+p = PCB(1)
+out = []
+# 第四步還在等 I/O，不能排到 CPU
+for step in (p.admit, p.dispatch, p.wait_io, p.dispatch, p.wake, p.dispatch, p.finish):
+    out.append(p.state if step() else &quot;refused&quot;)
+print(&quot; &quot;.join(out))</pre><p class="cr-out mono">輸出：ready running waiting refused ready running terminated</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">下次打開工作管理員、看到同一個程式列了好幾行，你就知道：那是同一份食譜正在煮的好幾鍋，每一鍋記著自己煮到哪，輪流上爐子。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

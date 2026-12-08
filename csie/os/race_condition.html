@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Condition　競爭情況與互斥鎖｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="競爭情況與互斥鎖（Race Condition）：演唱會剩最後一張票，兩個人同一秒按下購買，系統說兩個人都買到了。怎麼會？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/race_condition.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/race_condition.html">
+<meta property="og:title" content="Race Condition　競爭情況與互斥鎖｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="競爭情況與互斥鎖（Race Condition）：演唱會剩最後一張票，兩個人同一秒按下購買，系統說兩個人都買到了。怎麼會？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Race Condition 競爭情況與互斥鎖","description":"競爭情況與互斥鎖（Race Condition）：演唱會剩最後一張票，兩個人同一秒按下購買，系統說兩個人都買到了。怎麼會？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/race_condition.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item on" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Race Condition　競爭情況與互斥鎖</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">競爭情況是好幾條執行緒同時讀寫同一份資料，結果要看誰先誰後；互斥鎖讓同一時間只有一條執行緒能進到改這份資料的那段程式。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">演唱會剩最後一張票，兩個人同一秒按下購買，系統說兩個人都買到了。怎麼會？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>搶票、搶購限量商品：同一秒有好多人按下購買，最後一張只能賣給一個人。</li><li>共用的銀行帳戶：兩張提款卡同時在不同的提款機領錢，餘額要扣兩次，不能只扣一次。</li><li>線上文件和資料庫：好幾個人同時改同一筆資料時，系統要讓他們排隊，免得後存的蓋掉先存的。</li><li>作業系統內部：好幾顆核心同時改同一份核心資料（例如就緒佇列），也要靠鎖保護。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>競爭情況（race condition）：兩條以上的執行緒同時讀寫同一份資料，結果要看誰先誰後。賣一張票看起來是一個動作，其實是三步：讀出剩餘票數、檢查還有沒有、寫回並出票。兩條執行緒的三步交錯時，兩條都可能讀到「還剩 1 張」，最後一張就賣了兩次。</p><p>臨界區間（critical section）：程式裡讀寫共用資料的那一段。要算對，同一時間只能有一條執行緒在裡面，這叫互斥（mutual exclusion）。</p><p>互斥鎖（mutex）：進臨界區間之前先上鎖，出來時解鎖；鎖被別人拿著，就停在門口等。三步因此變成一整段，不會被另一條插進來。</p><p>鎖有代價：等鎖的時候那條執行緒什麼都不能做，鎖住的範圍越大，大家排隊越久；拿鎖的順序沒安排好，好幾條執行緒還可能互相等對方的鎖、全部卡住，這是下一頁要講的死結。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>count = count + 1 只有一行，不會被打斷</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一行程式到了 CPU 上是好幾步：讀出、加一、寫回。任兩步中間都可能被換去跑別的執行緒。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>測了很多次都沒出錯，就代表沒有競爭情況</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>競爭情況要剛好在某兩步之間被打斷才會發生，測一百次都對、上線後第一千次才錯是常態。要從設計上把臨界區間鎖好，不能靠測試碰運氣。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>只要把寫回的那一行鎖起來就好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>讀、檢查、寫回要一起包在鎖裡。只鎖寫回，兩條還是可能都先讀到 1 張、都以為還有票。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>鎖住的範圍越大越安全</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>鎖住的範圍越大，其他執行緒排隊等得越久，開好幾條執行緒就跟一條差不多。只鎖讀寫共用資料的那段就好。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>單核心的電腦一次只跑一條執行緒，不會有競爭情況</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>單核心也會在任兩步之間被換掉（時間片到了就換人），三步一樣會交錯。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>Python 有 GIL，所以不用上鎖</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>GIL 只保證同一時間只有一條執行緒在跑 Python 的位元碼。count += 1 會拆成好幾個位元碼，中間一樣可能被換掉。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+static int tickets = 1000;   /* 剩餘票數：兩條執行緒共用 */
+static int sold[2];          /* 各自賣出幾張 */
+static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+
+void *sell(void *arg) {
+    int me = *(int *)arg;
+    for (;;) {
+        pthread_mutex_lock(&amp;mutex);   /* 讀、檢查、寫回三步包在鎖裡 */
+        if (tickets == 0) {
+            pthread_mutex_unlock(&amp;mutex);
+            break;
+        }
+        tickets--;
+        sold[me]++;
+        pthread_mutex_unlock(&amp;mutex);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t threads[2];
+    int ids[2] = {0, 1};
+    for (int i = 0; i &lt; 2; i++) pthread_create(&amp;threads[i], NULL, sell, &amp;ids[i]);
+    for (int i = 0; i &lt; 2; i++) pthread_join(threads[i], NULL);
+    printf(&quot;sold %d left %d\n&quot;, sold[0] + sold[1], tickets);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;pthread.h&gt;
+#include &lt;stdatomic.h&gt;
+#include &lt;stdio.h&gt;
+
+/* Peterson 演算法：兩條執行緒的互斥鎖。用 atomic 讀寫，讓它們照程式寫的順序發生 */
+static atomic_int flag[2];   /* flag[i]：第 i 條想進臨界區間 */
+static atomic_int turn;      /* 兩條都想進的時候，讓 turn 指的那條先 */
+static int tickets = 1000, sold[2];
+
+void lock(int me) {
+    int other = 1 - me;
+    atomic_store(&amp;flag[me], 1);
+    atomic_store(&amp;turn, other);   /* 先禮讓對方 */
+    while (atomic_load(&amp;flag[other]) &amp;&amp; atomic_load(&amp;turn) == other) { }   /* 對方也想進、又輪到它，就等 */
+}
+
+void unlock(int me) {
+    atomic_store(&amp;flag[me], 0);
+}
+
+void *sell(void *arg) {
+    int me = *(int *)arg;
+    for (;;) {
+        lock(me);
+        if (tickets == 0) {
+            unlock(me);
+            break;
+        }
+        tickets--;
+        sold[me]++;
+        unlock(me);
+    }
+    return NULL;
+}
+
+int main(void) {
+    pthread_t threads[2];
+    int ids[2] = {0, 1};
+    for (int i = 0; i &lt; 2; i++) pthread_create(&amp;threads[i], NULL, sell, &amp;ids[i]);
+    for (int i = 0; i &lt; 2; i++) pthread_join(threads[i], NULL);
+    printf(&quot;sold %d left %d\n&quot;, sold[0] + sold[1], tickets);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+
+int tickets = 1000;   // 剩餘票數：兩條執行緒共用
+int sold[2];          // 各自賣出幾張
+std::mutex mutex;
+
+void sell(int me) {
+    for (;;) {
+        std::lock_guard&lt;std::mutex&gt; guard(mutex);   // 讀、檢查、寫回三步包在鎖裡；離開這一圈自動解鎖
+        if (tickets == 0) break;
+        tickets--;
+        sold[me]++;
+    }
+}
+
+int main() {
+    std::thread t1(sell, 0), t2(sell, 1);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; &quot;sold &quot; &lt;&lt; sold[0] + sold[1] &lt;&lt; &quot; left &quot; &lt;&lt; tickets &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+// Peterson 演算法：兩條執行緒的互斥鎖。std::atomic 預設的讀寫會照程式寫的順序發生
+std::atomic&lt;int&gt; flag[2];   // flag[i]：第 i 條想進臨界區間
+std::atomic&lt;int&gt; turn;      // 兩條都想進的時候，讓 turn 指的那條先
+int tickets = 1000, sold[2];
+
+void lock(int me) {
+    int other = 1 - me;
+    flag[me] = 1;
+    turn = other;   // 先禮讓對方
+    while (flag[other] &amp;&amp; turn == other) { }   // 對方也想進、又輪到它，就等
+}
+
+void unlock(int me) {
+    flag[me] = 0;
+}
+
+void sell(int me) {
+    for (;;) {
+        lock(me);
+        if (tickets == 0) {
+            unlock(me);
+            break;
+        }
+        tickets--;
+        sold[me]++;
+        unlock(me);
+    }
+}
+
+int main() {
+    std::thread t1(sell, 0), t2(sell, 1);
+    t1.join();
+    t2.join();
+    std::cout &lt;&lt; &quot;sold &quot; &lt;&lt; sold[0] + sold[1] &lt;&lt; &quot; left &quot; &lt;&lt; tickets &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    static int tickets = 1000;   // 剩餘票數：兩條執行緒共用
+    static final int[] sold = new int[2];
+    static final Object lock = new Object();
+
+    static void sell(int me) {
+        while (true) {
+            synchronized (lock) {   // 讀、檢查、寫回三步包在鎖裡
+                if (tickets == 0) return;
+                tickets--;
+                sold[me]++;
+            }
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Thread t1 = new Thread(() -&gt; sell(0)), t2 = new Thread(() -&gt; sell(1));
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println(&quot;sold &quot; + (sold[0] + sold[1]) + &quot; left &quot; + tickets);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">import java.util.concurrent.atomic.AtomicIntegerArray;
+
+public class Main {
+    // Peterson 演算法：兩條執行緒的互斥鎖。AtomicIntegerArray 和 volatile 的讀寫會照程式寫的順序發生
+    static final AtomicIntegerArray flag = new AtomicIntegerArray(2);   // flag[i]：第 i 條想進臨界區間
+    static volatile int turn;   // 兩條都想進的時候，讓 turn 指的那條先
+    static int tickets = 1000;
+    static final int[] sold = new int[2];
+
+    static void lock(int me) {
+        int other = 1 - me;
+        flag.set(me, 1);
+        turn = other;   // 先禮讓對方
+        while (flag.get(other) == 1 &amp;&amp; turn == other) Thread.onSpinWait();   // 對方也想進、又輪到它，就等
+    }
+
+    static void unlock(int me) {
+        flag.set(me, 0);
+    }
+
+    static void sell(int me) {
+        while (true) {
+            lock(me);
+            if (tickets == 0) {
+                unlock(me);
+                return;
+            }
+            tickets--;
+            sold[me]++;
+            unlock(me);
+        }
+    }
+
+    public static void main(String[] args) throws InterruptedException {
+        Thread t1 = new Thread(() -&gt; sell(0)), t2 = new Thread(() -&gt; sell(1));
+        t1.start();
+        t2.start();
+        t1.join();
+        t2.join();
+        System.out.println(&quot;sold &quot; + (sold[0] + sold[1]) + &quot; left &quot; + tickets);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">import threading
+
+tickets = 1000  # 剩餘票數：兩條執行緒共用
+sold = [0, 0]  # 各自賣出幾張
+lock = threading.Lock()
+
+
+def sell(me):
+    global tickets
+    while True:
+        with lock:  # 讀、檢查、寫回三步包在鎖裡
+            if tickets == 0:
+                return
+            tickets -= 1
+            sold[me] += 1
+
+
+threads = [threading.Thread(target=sell, args=(i,)) for i in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(&quot;sold&quot;, sum(sold), &quot;left&quot;, tickets)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">import threading
+import time
+
+# Peterson 演算法：兩條執行緒的互斥鎖
+flag = [False, False]  # flag[i]：第 i 條想進臨界區間
+turn = 0  # 兩條都想進的時候，讓 turn 指的那條先
+tickets = 1000
+sold = [0, 0]
+
+
+def lock(me):
+    global turn
+    other = 1 - me
+    flag[me] = True
+    turn = other  # 先禮讓對方
+    while flag[other] and turn == other:  # 對方也想進、又輪到它，就等
+        time.sleep(0)  # 等的時候讓出 CPU，對方才有機會往下走
+
+
+def unlock(me):
+    flag[me] = False
+
+
+def sell(me):
+    global tickets
+    while True:
+        lock(me)
+        if tickets == 0:
+            unlock(me)
+            return
+        tickets -= 1
+        sold[me] += 1
+        unlock(me)
+
+
+threads = [threading.Thread(target=sell, args=(i,)) for i in range(2)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(&quot;sold&quot;, sum(sold), &quot;left&quot;, tickets)</pre><p class="cr-out mono">輸出：sold 1000 left 0</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">兩個人都買到最後一張票，是因為「讀票數、檢查、出票」其實是三步，兩邊的三步交錯了；互斥鎖把三步綁成一整段，第二個人進來時就會看到 0 張。下次遇到「同時」發生的事，你就知道要先問：它們會不會碰到同一份資料，中間有沒有人在排隊。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

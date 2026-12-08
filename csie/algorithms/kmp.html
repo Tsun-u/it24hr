@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KMP String Matching　KMP 字串比對｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="KMP 字串比對（KMP String Matching）：家裡電子鎖的密碼是 1213。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/kmp.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/kmp.html">
+<meta property="og:title" content="KMP String Matching　KMP 字串比對｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="KMP 字串比對（KMP String Matching）：家裡電子鎖的密碼是 1213。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"KMP String Matching KMP 字串比對","description":"KMP 字串比對（KMP String Matching）：家裡電子鎖的密碼是 1213。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/kmp.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item on" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">KMP String Matching　KMP 字串比對</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">家裡電子鎖的密碼是 1213。這種鎖有個防偷看的功能：前面可以先亂按幾個數字，只要最後連著按出 1213 就會開。有一天你手滑，按成了 1 2 1 2 1 3。最後四個數字明明就是 1213，門會開嗎？鎖每個按鍵只聽一次、不能倒回去重聽，它要怎麼知道？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>字串那一頁說過，字串是一格一格排好的字，可以一個一個拿出來比。在一長串裡找一小段，靠的就是這樣比；鎖要做的也是這件事，只是一長串換成按下去的數字、要找的那一小段換成密碼。 <a class="cr-link cr-see" href="../programming/strings.html" target="_blank" rel="noopener">→ 字元與字串</a></p><p>最省事的寫法是記「目前連續按對幾個」，按錯就歸零。可是 1 2 1 2 1 3 按到第四個鍵歸零以後，後面只剩 1、3，接不成 1213，門不會開。這個寫法會漏。</p><p>不會漏的寫法是每按一個鍵，就把最後按的四個鍵拿出來，跟密碼從頭對一次。密碼只有四位數還好；換成在一百萬字的文件裡找一段一千字的話，最差要對十億次。</p><blockquote class="cr-quote">按錯的時候，前面按對的那幾個不用全部丟掉：留下還用得上的，接著往下對。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>字串比對（string matching）是在一長串「文章」裡找一小段「樣式」（pattern）。文章長 n、樣式長 m。在鎖的例子裡，文章是按下去的鍵，樣式是密碼。每個起點都從頭對一次的做法，最差要對 n × m 次。</p><p>KMP 只記一個數字 matched：目前連續對上了樣式的前幾個。新來的字跟樣式的下一個字一樣，matched 就加 1；加到 m，就是找到了。</p><p>對不上的時候不歸零，而是問：已經對上的那一段裡，最長有多長的「尾巴」剛好等於樣式的「開頭」？那一段尾巴可以直接當成新的開頭留著，matched 退到那個長度，再拿同一個字試一次。還是對不上就再退，退到 0 為止。圖解裡按對了 1 2 1 之後來了一個 2：1 2 1 的尾巴 1 等於密碼的開頭 1，留 1 個；密碼的第 2 個字正好是 2，對上了，matched 變成 2。</p><p>每個長度該退到哪裡，只跟樣式自己有關，可以在開始比對之前先算好，存成一張表，叫失敗函數（failure function，也有人叫部分匹配表、next 陣列）。fail[i] 是樣式的前 i + 1 個字裡，最長的「開頭等於尾巴」有多長；整段自己不算，不然永遠退不下去。密碼 1213 的表是 0、0、1、0：只有 1 2 1 的頭尾都是 1，所以第三格是 1，其他都是 0。</p><p>這張表的算法跟比對是同一套：拿樣式跟它自己對，對上幾個就記幾個，對不上就照已經算好的前幾格往回退。實作那一段的 build_fail 寫的就是這個。</p><p>為什麼快：matched 每讀一個字最多加 1，所以整趟最多加 n 次；它每退一次至少少 1，又不會小於 0，所以退的總次數不會超過加的總次數。加跟退合起來不超過 2n 次，建表同理不超過 2m 次，整個是 O(n + m)。這種「把整串操作的帳合起來算」的算法，就是攤銷分析。 <a class="cr-link cr-see" href="amortized.html" target="_blank" rel="noopener">→ 攤銷分析</a></p><p>KMP 這個名字是三位作者姓氏的第一個字母：Knuth、Morris、Pratt，1977 年一起發表。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>電子鎖的虛位密碼：前後可以多按幾個數字擋住旁人的視線，鎖要在一串按鍵裡認出密碼，而且每個鍵只聽得到一次。</li><li>Ctrl+F：在一篇文章、一份合約、一整個資料夾的程式碼裡找一個詞。</li><li>直播聊天室、留言板的關鍵字過濾：訊息一個字一個字進來，要馬上知道有沒有出現特定的詞，不能等全部收完再回頭找。</li><li>比對基因序列：在幾十億個 A、T、C、G 裡找一小段特定的排列。只有四種字母，開頭跟尾巴一樣的情況特別多，逐格重對最吃虧。</li><li>APCS、程式競賽的字串題：找一個字串在另一個裡面出現幾次、出現在哪裡，或是找出一個字串是由哪一小段重複組成的。</li></ul></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>對不上就把連續對上的數量歸零</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>會漏掉答案。密碼 1213、按 1 2 1 2 1 3：第四個鍵歸零以後只剩 1、3，門不會開。要退到失敗函數說的長度，這裡是留 1 個。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>對不上的時候，文章要退回去重讀</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>KMP 的文章只往前走，退的是樣式這一邊（matched 變小）。所以它可以用在按鍵、直播留言這種讀過就沒了的資料上。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>對不上就少算一個（matched 減 1）再試</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>減 1 等於硬說「前面對上的去掉第一個以後，剩下的還是樣式的開頭」，這通常不成立。密碼 1213、按 1 2 2 1 3：這串裡沒有 1213，減 1 的寫法卻會開門。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>退一次就夠了，用 if 就好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>可能要連退好幾次，所以是 while。密碼 1112、按了 1 1 1 之後按 3：留 2 個對不上，留 1 個還是對不上，要一路退到 0。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>整段自己也算「開頭等於尾巴」</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>不算。算進去的話 fail 的每一格都等於自己的長度，對不上的時候 matched 退不下去，程式會卡在同一個字上。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>fail[matched] 就是對上 matched 個的時候該退到的長度</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>陣列從 0 開始數，對上 matched 個的答案放在 fail[matched - 1]。fail[matched] 多看了一個還沒對上的字。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>學了 KMP，以後找字串都要自己寫</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>平常找字用語言內建的就好（C 的 strstr、C++ 和 Java 的 find／indexOf、Python 的 in 和 find）。KMP 值得學的是「失敗的時候留下還用得上的」這個想法，還有題目要你自己算失敗函數的時候。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+// fail[i]：pattern 的前 i + 1 個字裡，最長的「開頭等於尾巴」有多長
+void build_fail(const char pattern[], int m, int fail[]) {
+    fail[0] = 0;
+    int matched = 0;
+    for (int i = 1; i &lt; m; i++) {
+        while (matched &gt; 0 &amp;&amp; pattern[i] != pattern[matched]) {
+            matched = fail[matched - 1];
+        }
+        if (pattern[i] == pattern[matched]) {
+            matched += 1;
+        }
+        fail[i] = matched;
+    }
+}
+
+int main(void) {
+    const char text[] = &quot;1212131213&quot;;
+    const char pattern[] = &quot;1213&quot;;
+    int n = strlen(text), m = strlen(pattern);
+    int fail[16];                            // 樣式最長 16 個字
+    build_fail(pattern, m, fail);
+    int matched = 0, found = 0;
+    for (int i = 0; i &lt; n; i++) {
+        while (matched &gt; 0 &amp;&amp; text[i] != pattern[matched]) {
+            matched = fail[matched - 1];
+        }
+        if (text[i] == pattern[matched]) {
+            matched += 1;
+        }
+        if (matched == m) {
+            // 找到一次：印出它從第幾格開始，留下還用得上的，繼續找下一次
+            printf(&quot;%s%d&quot;, found ? &quot; &quot; : &quot;&quot;, i - m + 1);
+            found += 1;
+            matched = fail[matched - 1];
+        }
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// fail[i]：pattern 的前 i + 1 個字裡，最長的「開頭等於尾巴」有多長
+std::vector&lt;int&gt; build_fail(const std::string&amp; pattern) {
+    std::vector&lt;int&gt; fail(pattern.size(), 0);
+    int matched = 0;
+    for (int i = 1; i &lt; (int)pattern.size(); i++) {
+        while (matched &gt; 0 &amp;&amp; pattern[i] != pattern[matched]) {
+            matched = fail[matched - 1];
+        }
+        if (pattern[i] == pattern[matched]) {
+            matched += 1;
+        }
+        fail[i] = matched;
+    }
+    return fail;
+}
+
+int main() {
+    std::string text = &quot;1212131213&quot;;
+    std::string pattern = &quot;1213&quot;;
+    int n = text.size(), m = pattern.size();
+    std::vector&lt;int&gt; fail = build_fail(pattern);
+    int matched = 0, found = 0;
+    for (int i = 0; i &lt; n; i++) {
+        while (matched &gt; 0 &amp;&amp; text[i] != pattern[matched]) {
+            matched = fail[matched - 1];
+        }
+        if (text[i] == pattern[matched]) {
+            matched += 1;
+        }
+        if (matched == m) {
+            // 找到一次：印出它從第幾格開始，留下還用得上的，繼續找下一次
+            std::cout &lt;&lt; (found ? &quot; &quot; : &quot;&quot;) &lt;&lt; i - m + 1;
+            found += 1;
+            matched = fail[matched - 1];
+        }
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // fail[i]：pattern 的前 i + 1 個字裡，最長的「開頭等於尾巴」有多長
+    static int[] buildFail(String pattern) {
+        int[] fail = new int[pattern.length()];
+        int matched = 0;
+        for (int i = 1; i &lt; pattern.length(); i++) {
+            while (matched &gt; 0 &amp;&amp; pattern.charAt(i) != pattern.charAt(matched)) {
+                matched = fail[matched - 1];
+            }
+            if (pattern.charAt(i) == pattern.charAt(matched)) {
+                matched += 1;
+            }
+            fail[i] = matched;
+        }
+        return fail;
+    }
+
+    public static void main(String[] args) {
+        String text = &quot;1212131213&quot;;
+        String pattern = &quot;1213&quot;;
+        int n = text.length(), m = pattern.length();
+        int[] fail = buildFail(pattern);
+        StringBuilder line = new StringBuilder();
+        int matched = 0;
+        for (int i = 0; i &lt; n; i++) {
+            while (matched &gt; 0 &amp;&amp; text.charAt(i) != pattern.charAt(matched)) {
+                matched = fail[matched - 1];
+            }
+            if (text.charAt(i) == pattern.charAt(matched)) {
+                matched += 1;
+            }
+            if (matched == m) {
+                // 找到一次：記下它從第幾格開始，留下還用得上的，繼續找下一次
+                line.append(line.length() &gt; 0 ? &quot; &quot; : &quot;&quot;).append(i - m + 1);
+                matched = fail[matched - 1];
+            }
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def build_fail(pattern):
+    # fail[i]：pattern 的前 i + 1 個字裡，最長的「開頭等於尾巴」有多長
+    fail = [0] * len(pattern)
+    matched = 0
+    for i in range(1, len(pattern)):
+        while matched &gt; 0 and pattern[i] != pattern[matched]:
+            matched = fail[matched - 1]
+        if pattern[i] == pattern[matched]:
+            matched += 1
+        fail[i] = matched
+    return fail
+
+
+text = &quot;1212131213&quot;
+pattern = &quot;1213&quot;
+fail = build_fail(pattern)
+found = []
+matched = 0
+for i in range(len(text)):
+    while matched &gt; 0 and text[i] != pattern[matched]:
+        matched = fail[matched - 1]
+    if text[i] == pattern[matched]:
+        matched += 1
+    if matched == len(pattern):
+        # 找到一次：記下它從第幾格開始，留下還用得上的，繼續找下一次
+        found.append(i - len(pattern) + 1)
+        matched = fail[matched - 1]
+print(*found)</pre><p class="cr-out mono">輸出：2 6</p></div></section>
+<section class="cr-sec"><h4>跑幾步</h4><table class="cr-big-o"><tr><td>算失敗函數：樣式每個字看一次</td><td class="mono">不超過 2m 次比較</td></tr><tr><td>比對：文章每個字看一次</td><td class="mono">不超過 2n 次比較</td></tr><tr><td>合起來</td><td class="mono">O(n + m)，另外多用 m 格放失敗函數</td></tr><tr><td>每個起點都從頭對</td><td class="mono">最差 n × m 次</td></tr></table><p>一百萬字的文件裡找一段一千字的話：每個起點都從頭對，最差大約十億次；KMP 不超過 2 × 1000000 + 2 × 1000 = 2002000 次。Big-O 的意思和怎麼算，在資料結構的附錄。 <a class="cr-link cr-see" href="../ds/complexity.html" target="_blank" rel="noopener">→ 時間複雜度</a></p></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 下面這段程式替密碼 1 2 1 2 3 算失敗函數。它印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int password[] = {1, 2, 1, 2, 3};
+int fail[5] = {0};
+int matched = 0;
+for (int i = 1; i &lt; 5; i++) {
+    while (matched &gt; 0 &amp;&amp; password[i] != password[matched]) {
+        matched = fail[matched - 1];
+    }
+    if (password[i] == password[matched]) {
+        matched += 1;
+    }
+    fail[i] = matched;
+}
+printf(&quot;%d %d %d %d %d\n&quot;, fail[0], fail[1], fail[2], fail[3], fail[4]);</pre><ol class="cr-try-opts"><li>0 0 0 0 0</li><li>0 0 1 2 0</li><li>0 0 1 2 3</li><li>0 1 2 3 4</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. 密碼是 1 2 1 3，失敗函數 fail 是 0、0、1、0，按下去的鍵 keys 是 1 2 1 2 1 3。要讓門在第 6 個鍵打開，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int matched = 0;
+for (int i = 0; i &lt; 6; i++) {
+    while (matched &gt; 0 &amp;&amp; keys[i] != password[matched]) {
+        matched = ____;
+    }
+    if (keys[i] == password[matched]) {
+        matched += 1;
+    }
+    if (matched == 4) {
+        printf(&quot;%d\n&quot;, i + 1);
+        break;
+    }
+}</pre><ol class="cr-try-opts"><li>0</li><li>matched - 1</li><li>fail[matched]</li><li>fail[matched - 1]</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式效能分析</span><span>3. text 是 12 個 1，pattern 是 1 1 1 2。下面是每個起點都從頭對一次的寫法，compares 數它比了幾次。它印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int compares = 0;
+for (int start = 0; start + 4 &lt;= 12; start++) {
+    for (int j = 0; j &lt; 4; j++) {
+        compares += 1;
+        if (text[start + j] != pattern[j]) {
+            break;
+        }
+    }
+}
+printf(&quot;%d\n&quot;, compares);</pre><ol class="cr-try-opts"><li>12</li><li>24</li><li>36</li><li>48</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">按到第四個鍵的 2，跟密碼的 3 對不上。這時候如果整個歸零重來，後面的 1、3 就接不起來，門不會開。可是前面按對的 1 2 1 裡，最後那個 1 剛好也是密碼的開頭，可以留著；接上剛按的 2，等於已經按對了「1 2」，再按 1、3，門就開了。KMP 就是先研究密碼自己：在每個位置失敗的時候，已經按對的部分，尾巴最長有多少跟開頭一樣、可以留著用。這樣每個按鍵只要聽一次。在一篇文章裡 Ctrl+F 找字也是同一回事：文章的每個字只往前看、不回頭。下次事情做到一半失敗，先別整個重來，可以想想前面做對的有哪些還留得住。</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>失敗函數還能看出一個字串是不是由一小段重複組成的。字串長 n，最後一格是 fail[n − 1]，如果 n 除得盡 n − fail[n − 1]，那一小段的長度就是 n − fail[n − 1]。1 2 1 2 1 2 的表是 0、0、1、2、3、4，6 − 4 = 2，它是「1 2」重複 3 次。</p><p>一次要找很多個詞（例如聊天室的一整份過濾清單）的時候，把這些詞建成一棵字典樹，再替樹上的每個節點算「失敗的時候該退到哪裡」，就能讓文章只走一遍、同時找所有的詞。這個做法叫 Aho–Corasick，是 KMP 的想法搬到樹上。 <a class="cr-link cr-see" href="../ds/trie.html" target="_blank" rel="noopener">→ 字典樹</a></p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

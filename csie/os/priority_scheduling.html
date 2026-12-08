@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priority Scheduling　優先權排程與飢餓｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="優先權排程與飢餓（Priority Scheduling）：每個人遞過來的工作都標著 Priority。你最早接的那件小事已經放了三天，每天都有更急的插到它前面。照這樣下去，它什麼時候輪得到？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/priority_scheduling.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/priority_scheduling.html">
+<meta property="og:title" content="Priority Scheduling　優先權排程與飢餓｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="優先權排程與飢餓（Priority Scheduling）：每個人遞過來的工作都標著 Priority。你最早接的那件小事已經放了三天，每天都有更急的插到它前面。照這樣下去，它什麼時候輪得到？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Priority Scheduling 優先權排程與飢餓","description":"優先權排程與飢餓（Priority Scheduling）：每個人遞過來的工作都標著 Priority。你最早接的那件小事已經放了三天，每天都有更急的插到它前面。照這樣下去，它什麼時候輪得到？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/priority_scheduling.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item on" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Priority Scheduling　優先權排程與飢餓</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">優先權排程是讓每個行程帶著一個優先權，作業系統每次挑最優先的先用 CPU。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">每個人遞過來的工作都標著 Priority。你最早接的那件小事已經放了三天，每天都有更急的插到它前面。照這樣下去，它什麼時候輪得到？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>醫院急診照檢傷分級看診，不照掛號順序：最危急的先看，輕症的人在旁邊等上一整晚也是常有的事。</li><li>機場報到櫃檯：頭等艙、商務艙的旅客有自己的櫃檯先辦。</li><li>電腦一邊播影片、一邊在背景備份檔案：播放跟時間賽跑，作業系統讓它的優先權比較高，背景工作讓一讓，影片就不會卡。</li><li>Windows 的排程器會把在就緒狀態等太久的執行緒，暫時調高優先權讓它跑一下，免得它一直等不到：這就是老化的想法。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>優先權排程（priority scheduling）：每個行程有一個優先權，排程器每次挑最優先的先跑。這頁照教科書常見的寫法，數字越小越優先，1 最急。上一頁的 SJF 其實是它的特例：需要的時間越短，優先權越高。 <a class="cr-link cr-see" href="cpu_scheduling.html" target="_blank" rel="noopener">→ CPU 排程</a></p><p>搶先式（preemptive）：有更急的進來，正在跑的馬上讓出 CPU；不搶先（non-preemptive）：手上這個做完才挑下一個。這頁的沙盒是搶先式的，每一格都重新挑一次。</p><p>飢餓（starvation）：只要一直有更優先的工作進來，優先權低的就算已經就緒、什麼都不缺，也永遠輪不到 CPU。它沒有當掉、沒有出錯，只是一直在等。</p><p>老化（aging）：在就緒佇列等得越久，優先權就慢慢往上調。等得夠久的工作總有一天升到最高、輪到它。這頁的沙盒每等 2 格升一級，一樣急的時候先到的先做。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>飢餓就是行程當掉或卡死了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>飢餓的行程完全正常，隨時都能跑，只是一直被更優先的插隊。好幾個行程互相等對方、誰都動不了，那是死結，是另一回事。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>優先權高的就一定先做完</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>優先權決定的是誰先拿到 CPU，不是誰先做完。搶先式排程裡，正在跑的工作隨時可能被更急的打斷。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有了老化，大家最後都變成最高優先權，排程就沒意義了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有在就緒佇列裡等著的才會往上升，拿到 CPU 之後就回到原本的優先權。平常還是急的先做，老化只保證等得夠久的也輪得到。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>把重要程式的優先權調到最高就沒事了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>最高優先權的程式要是一直在跑，連作業系統的背景工作和其他程式都會被擠到飢餓。用工作管理員改優先權時，Windows 也會警告這可能讓系統不穩定。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>優先權的數字越大就越優先</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>看系統怎麼約定。教科書和這頁是數字越小越優先，Linux 的 nice 值也是越小越優先；Windows 的優先權等級則是數字越大越優先。讀文件時先看它的約定。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+/* 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H */
+struct Job {
+    int base, left, arrive, finish;   /* finish 是 0 代表還沒做完 */
+};
+
+static int aging_on, now;
+
+int priority(const struct Job *j) {
+    if (!aging_on) return j-&gt;base;
+    int p = j-&gt;base - (now - j-&gt;arrive) / 2;   /* 老化：每等 2 格升 1 級 */
+    return p &lt; 1 ? 1 : p;
+}
+
+/* 先比優先權，一樣急就先到的先做 */
+int by_priority(const void *a, const void *b) {
+    const struct Job *x = *(struct Job *const *)a, *y = *(struct Job *const *)b;
+    if (priority(x) != priority(y)) return priority(x) - priority(y);
+    return x-&gt;arrive - y-&gt;arrive;
+}
+
+/* 回傳 L 在第幾格做完，16 格內沒輪到回傳 0 */
+int simulate(int aging) {
+    struct Job jobs[16] = {{5, 1, 0, 0}};   /* jobs[0] 是 L */
+    int count = 1;
+    aging_on = aging;
+    for (now = 0; now &lt; 16; now++) {
+        if (now % 2 == 0) jobs[count++] = (struct Job){1, 2, now, 0};
+        /* C 沒有內建的優先佇列：用標準庫的 qsort 把就緒的工作排好，取第一個 */
+        struct Job *ready[16];
+        int n = 0;
+        for (int i = 0; i &lt; count; i++)
+            if (jobs[i].left &gt; 0) ready[n++] = &amp;jobs[i];
+        qsort(ready, n, sizeof ready[0], by_priority);
+        if (--ready[0]-&gt;left == 0) ready[0]-&gt;finish = now + 1;
+    }
+    return jobs[0].finish;
+}
+
+void report(const char *label, int finish) {
+    if (finish) printf(&quot;%s L done at %d&quot;, label, finish);
+    else printf(&quot;%s L waits 16&quot;, label);
+}
+
+int main(void) {
+    report(&quot;without aging&quot;, simulate(0));
+    printf(&quot; / &quot;);
+    report(&quot;with aging&quot;, simulate(1));
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H */
+struct Job {
+    int base, left, arrive, finish;   /* finish 是 0 代表還沒做完 */
+};
+
+int priority(const struct Job *j, int aging, int now) {
+    if (!aging) return j-&gt;base;
+    int p = j-&gt;base - (now - j-&gt;arrive) / 2;   /* 老化：每等 2 格升 1 級 */
+    return p &lt; 1 ? 1 : p;
+}
+
+/* 回傳 L 在第幾格做完，16 格內沒輪到回傳 0 */
+int simulate(int aging) {
+    struct Job jobs[16] = {{5, 1, 0, 0}};   /* jobs[0] 是 L */
+    int count = 1;
+    for (int now = 0; now &lt; 16; now++) {
+        if (now % 2 == 0) jobs[count++] = (struct Job){1, 2, now, 0};
+        /* 自己掃一遍：優先權最小的；一樣急就先到的 */
+        int pick = -1;
+        for (int i = 0; i &lt; count; i++) {
+            if (jobs[i].left == 0) continue;
+            if (pick == -1) { pick = i; continue; }
+            int pi = priority(&amp;jobs[i], aging, now), pp = priority(&amp;jobs[pick], aging, now);
+            if (pi &lt; pp || (pi == pp &amp;&amp; jobs[i].arrive &lt; jobs[pick].arrive)) pick = i;
+        }
+        if (--jobs[pick].left == 0) jobs[pick].finish = now + 1;
+    }
+    return jobs[0].finish;
+}
+
+void report(const char *label, int finish) {
+    if (finish) printf(&quot;%s L done at %d&quot;, label, finish);
+    else printf(&quot;%s L waits 16&quot;, label);
+}
+
+int main(void) {
+    report(&quot;without aging&quot;, simulate(0));
+    printf(&quot; / &quot;);
+    report(&quot;with aging&quot;, simulate(1));
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H
+struct Job {
+    int base, left, arrive, finish = 0;   // finish 是 0 代表還沒做完
+};
+
+// 回傳 L 在第幾格做完，16 格內沒輪到回傳 0
+int simulate(bool aging) {
+    std::vector&lt;Job&gt; jobs = {{5, 1, 0}};   // jobs[0] 是 L
+    for (int now = 0; now &lt; 16; now++) {
+        if (now % 2 == 0) jobs.push_back({1, 2, now});
+        auto priority = [&amp;](const Job &amp;j) {
+            return aging ? std::max(1, j.base - (now - j.arrive) / 2) : j.base;   // 老化：每等 2 格升 1 級
+        };
+        // 就緒的工作裡挑優先權最小的；一樣急就先到的
+        auto pick = std::min_element(jobs.begin(), jobs.end(), [&amp;](const Job &amp;a, const Job &amp;b) {
+            if (a.left == 0 || b.left == 0) return b.left == 0 &amp;&amp; a.left &gt; 0;
+            if (priority(a) != priority(b)) return priority(a) &lt; priority(b);
+            return a.arrive &lt; b.arrive;
+        });
+        if (--pick-&gt;left == 0) pick-&gt;finish = now + 1;
+    }
+    return jobs[0].finish;
+}
+
+std::string report(int finish) {
+    return finish ? &quot;L done at &quot; + std::to_string(finish) : &quot;L waits 16&quot;;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;without aging &quot; &lt;&lt; report(simulate(false)) &lt;&lt; &quot; / with aging &quot; &lt;&lt; report(simulate(true)) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H
+struct Job {
+    int base, left, arrive, finish = 0;   // finish 是 0 代表還沒做完
+};
+
+int priority(const Job &amp;j, bool aging, int now) {
+    if (!aging) return j.base;
+    int p = j.base - (now - j.arrive) / 2;   // 老化：每等 2 格升 1 級
+    return p &lt; 1 ? 1 : p;
+}
+
+// 回傳 L 在第幾格做完，16 格內沒輪到回傳 0
+int simulate(bool aging) {
+    std::vector&lt;Job&gt; jobs = {{5, 1, 0}};   // jobs[0] 是 L
+    for (int now = 0; now &lt; 16; now++) {
+        if (now % 2 == 0) jobs.push_back({1, 2, now});
+        // 自己掃一遍：優先權最小的；一樣急就先到的
+        int pick = -1;
+        for (int i = 0; i &lt; static_cast&lt;int&gt;(jobs.size()); i++) {
+            if (jobs[i].left == 0) continue;
+            if (pick == -1) { pick = i; continue; }
+            int pi = priority(jobs[i], aging, now), pp = priority(jobs[pick], aging, now);
+            if (pi &lt; pp || (pi == pp &amp;&amp; jobs[i].arrive &lt; jobs[pick].arrive)) pick = i;
+        }
+        if (--jobs[pick].left == 0) jobs[pick].finish = now + 1;
+    }
+    return jobs[0].finish;
+}
+
+std::string report(int finish) {
+    return finish ? &quot;L done at &quot; + std::to_string(finish) : &quot;L waits 16&quot;;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;without aging &quot; &lt;&lt; report(simulate(false)) &lt;&lt; &quot; / with aging &quot; &lt;&lt; report(simulate(true)) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+public class Main {
+    // 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H
+    static class Job {
+        final int base, arrive;
+        int left, finish;   // finish 是 0 代表還沒做完
+
+        Job(int base, int left, int arrive) {
+            this.base = base;
+            this.left = left;
+            this.arrive = arrive;
+        }
+    }
+
+    // 回傳 L 在第幾格做完，16 格內沒輪到回傳 0
+    static int simulate(boolean aging) {
+        List&lt;Job&gt; jobs = new ArrayList&lt;&gt;();
+        jobs.add(new Job(5, 1, 0));   // L
+        for (int now = 0; now &lt; 16; now++) {
+            if (now % 2 == 0) jobs.add(new Job(1, 2, now));
+            final int t = now;
+            Comparator&lt;Job&gt; byPriority = Comparator
+                    .comparingInt((Job j) -&gt; aging ? Math.max(1, j.base - (t - j.arrive) / 2) : j.base)   // 老化：每等 2 格升 1 級
+                    .thenComparingInt(j -&gt; j.arrive);   // 一樣急就先到的先做
+            List&lt;Job&gt; ready = new ArrayList&lt;&gt;();
+            for (Job j : jobs) if (j.left &gt; 0) ready.add(j);
+            Job pick = Collections.min(ready, byPriority);
+            if (--pick.left == 0) pick.finish = now + 1;
+        }
+        return jobs.get(0).finish;
+    }
+
+    static String report(int finish) {
+        return finish &gt; 0 ? &quot;L done at &quot; + finish : &quot;L waits 16&quot;;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;without aging &quot; + report(simulate(false)) + &quot; / with aging &quot; + report(simulate(true)));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">import java.util.ArrayList;
+import java.util.List;
+
+public class Main {
+    // 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H
+    static class Job {
+        final int base, arrive;
+        int left, finish;   // finish 是 0 代表還沒做完
+
+        Job(int base, int left, int arrive) {
+            this.base = base;
+            this.left = left;
+            this.arrive = arrive;
+        }
+    }
+
+    static int priority(Job j, boolean aging, int now) {
+        if (!aging) return j.base;
+        return Math.max(1, j.base - (now - j.arrive) / 2);   // 老化：每等 2 格升 1 級
+    }
+
+    // 回傳 L 在第幾格做完，16 格內沒輪到回傳 0
+    static int simulate(boolean aging) {
+        List&lt;Job&gt; jobs = new ArrayList&lt;&gt;();
+        jobs.add(new Job(5, 1, 0));   // L
+        for (int now = 0; now &lt; 16; now++) {
+            if (now % 2 == 0) jobs.add(new Job(1, 2, now));
+            // 自己掃一遍：優先權最小的；一樣急就先到的
+            Job pick = null;
+            for (Job j : jobs) {
+                if (j.left == 0) continue;
+                if (pick == null) { pick = j; continue; }
+                int pj = priority(j, aging, now), pp = priority(pick, aging, now);
+                if (pj &lt; pp || (pj == pp &amp;&amp; j.arrive &lt; pick.arrive)) pick = j;
+            }
+            if (--pick.left == 0) pick.finish = now + 1;
+        }
+        return jobs.get(0).finish;
+    }
+
+    static String report(int finish) {
+        return finish &gt; 0 ? &quot;L done at &quot; + finish : &quot;L waits 16&quot;;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;without aging &quot; + report(simulate(false)) + &quot; / with aging &quot; + report(simulate(true)));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 數字越小越優先。L 是第 0 格到的小事；每 2 格進來一件急件 H
+
+
+def simulate(aging, ticks=16):
+    &quot;&quot;&quot;回傳 L 在第幾格做完，ticks 格內沒輪到回傳 None&quot;&quot;&quot;
+    jobs = [{&quot;base&quot;: 5, &quot;left&quot;: 1, &quot;arrive&quot;: 0}]  # jobs[0] 是 L
+    for now in range(ticks):
+        if now % 2 == 0:
+            jobs.append({&quot;base&quot;: 1, &quot;left&quot;: 2, &quot;arrive&quot;: now})
+
+        def priority(job):
+            if not aging:
+                return job[&quot;base&quot;]
+            return max(1, job[&quot;base&quot;] - (now - job[&quot;arrive&quot;]) // 2)  # 老化：每等 2 格升 1 級
+
+        ready = [job for job in jobs if job[&quot;left&quot;] &gt; 0]
+        pick = min(ready, key=lambda job: (priority(job), job[&quot;arrive&quot;]))  # 一樣急就先到的先做
+        pick[&quot;left&quot;] -= 1
+        if pick[&quot;left&quot;] == 0:
+            pick[&quot;finish&quot;] = now + 1
+    return jobs[0].get(&quot;finish&quot;)
+
+
+def report(finish):
+    return &quot;L waits 16&quot; if finish is None else f&quot;L done at {finish}&quot;
+
+
+print(&quot;without aging&quot;, report(simulate(False)), &quot;/ with aging&quot;, report(simulate(True)))</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">class Job:
+    &quot;&quot;&quot;數字越小越優先&quot;&quot;&quot;
+
+    def __init__(self, base, left, arrive):
+        self.base = base
+        self.left = left
+        self.arrive = arrive
+        self.finish = None
+
+
+def priority(job, aging, now):
+    if not aging:
+        return job.base
+    return max(1, job.base - (now - job.arrive) // 2)  # 老化：每等 2 格升 1 級
+
+
+def simulate(aging, ticks=16):
+    &quot;&quot;&quot;L 是第 0 格到的小事；每 2 格進來一件急件 H。回傳 L 在第幾格做完&quot;&quot;&quot;
+    jobs = [Job(5, 1, 0)]  # jobs[0] 是 L
+    for now in range(ticks):
+        if now % 2 == 0:
+            jobs.append(Job(1, 2, now))
+        # 自己掃一遍：優先權最小的；一樣急就先到的
+        pick = None
+        for job in jobs:
+            if job.left == 0:
+                continue
+            if pick is None:
+                pick = job
+                continue
+            pj, pp = priority(job, aging, now), priority(pick, aging, now)
+            if pj &lt; pp or (pj == pp and job.arrive &lt; pick.arrive):
+                pick = job
+        pick.left -= 1
+        if pick.left == 0:
+            pick.finish = now + 1
+    return jobs[0].finish
+
+
+def report(finish):
+    return &quot;L waits 16&quot; if finish is None else f&quot;L done at {finish}&quot;
+
+
+print(&quot;without aging&quot;, report(simulate(False)), &quot;/ with aging&quot;, report(simulate(True)))</pre><p class="cr-out mono">輸出：without aging L waits 16 / with aging L done at 9</p></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>選最優先的（用堆積）</td><td class="mono">O(log n)</td></tr><tr><td>新工作進來（放進堆積）</td><td class="mono">O(log n)</td></tr><tr><td>做一次老化（調整所有等待中的）</td><td class="mono">O(n)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">只要一直有更急的插隊，那件小事就永遠輪不到，這叫飢餓；解法是老化：等得越久，它就越急，總有一天排到最前面。下次你的待辦清單裡有件小事被擠了三天，你就知道：它缺的不是更大聲的人，而是讓等待本身也算分數。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

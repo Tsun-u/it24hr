@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Replacement　分頁替換｜作業系統｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="分頁替換（Page Replacement）：書桌只放得下三本書，寫報告要翻的參考書卻有五本。每次要的那本不在桌上，就得起身跑一趟書架，再把桌上某一本放回去。該放回哪一本，才能少跑幾趟？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/os/page_replacement.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/os/page_replacement.html">
+<meta property="og:title" content="Page Replacement　分頁替換｜作業系統｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="分頁替換（Page Replacement）：書桌只放得下三本書，寫報告要翻的參考書卻有五本。每次要的那本不在桌上，就得起身跑一趟書架，再把桌上某一本放回去。該放回哪一本，才能少跑幾趟？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Page Replacement 分頁替換","description":"分頁替換（Page Replacement）：書桌只放得下三本書，寫報告要翻的參考書卻有五本。每次要的那本不在桌上，就得起身跑一趟書架，再把桌上某一本放回去。該放回哪一本，才能少跑幾趟？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"作業系統","url":"https://tsun-u.github.io/it24hr/csie/os/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/os/page_replacement.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 作業系統</a>
+<h2 class="csie-course-title">作業系統</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="process.html"><span class="mono">Process</span><small>行程</small></a><a class="cr-item" href="thread.html"><span class="mono">Thread</span><small>執行緒</small></a><a class="cr-item" href="cpu_scheduling.html"><span class="mono">CPU Scheduling</span><small>CPU 排程</small></a><a class="cr-item" href="priority_scheduling.html"><span class="mono">Priority Scheduling</span><small>優先權排程與飢餓</small></a><a class="cr-item" href="race_condition.html"><span class="mono">Race Condition</span><small>競爭情況與互斥鎖</small></a><a class="cr-item" href="deadlock.html"><span class="mono">Deadlock</span><small>死結</small></a><a class="cr-item" href="paging.html"><span class="mono">Paging</span><small>分頁</small></a><a class="cr-item on" href="page_replacement.html"><span class="mono">Page Replacement</span><small>分頁替換</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Page Replacement　分頁替換</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">分頁替換（page replacement）是記憶體滿了、又要載入新的一頁時，作業系統挑一頁換出去的規則。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">書桌只放得下三本書，寫報告要翻的參考書卻有五本。每次要的那本不在桌上，就得起身跑一趟書架，再把桌上某一本放回去。該放回哪一本，才能少跑幾趟？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>手機切回一個很久沒開的 App，它從頭重新載入：記憶體不夠時，系統通常先把最久沒用到的背景 App 收掉。</li><li>瀏覽器和網站的快取：空間滿了，先丟掉最久沒用到的圖片和檔案，LRU 是快取最常見的策略。</li><li>電腦開太多程式：記憶體滿了，作業系統把一些頁換到硬碟上的分頁檔。換得太兇、忙著搬頁沒空做事，整台電腦就會卡住，這叫 thrashing。</li><li>資料庫把常用的資料頁留在記憶體裡（緩衝池），滿了也要挑一頁寫回硬碟，用的多半是 LRU 的變形。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>先回到書桌：書桌是記憶體裡的頁框，書架是硬碟，書是程式的頁，跑一趟書架就是分頁錯誤（page fault）。要用的頁不在記憶體，得從硬碟讀進來，硬碟比記憶體慢上千倍以上，所以錯越少越好。頁、頁框、分頁錯誤的意思在上一頁。 <a class="cr-link cr-see" href="paging.html" target="_blank" rel="noopener">→ 分頁</a></p><p>記憶體滿了又要載入新的一頁，就得先請一頁出去，這叫分頁替換（page replacement）。比較方法好不好，用一串程式依序要用的頁號（參考字串，reference string）來跑，數分頁錯誤幾次。</p><p>三種經典的方法。先進先出（FIFO）：換出最早進來的，做起來最簡單，但最早進來的可能正是最常用的。最近最少使用（LRU）：換出最久沒用到的，賭的是「剛用過的等一下還會用」，程式大多是這樣。最佳替換（OPT）：換出最久以後才會再用到的，錯的次數一定最少，可是要知道未來，實際做不出來，拿來當比較的標竿。真正的作業系統多半用 LRU 的近似做法，例如時鐘（clock）演算法，因為每次存取都記時間太貴了。</p><p>直覺上，頁框越多，錯的次數只會越少。FIFO 卻不一定：參考字串 1 2 3 4 1 2 5 1 2 3 4 5（最常拿來示範的那串），3 個頁框錯 9 次，給到 4 個頁框反而錯 10 次。這叫 Belady 異常（Belady's anomaly）。LRU 和 OPT 不會這樣：頁框多的時候，記憶體裡的頁一定包含頁框少時的那些，所以只會錯得更少或一樣。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>頁框越多，分頁錯誤一定越少</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>FIFO 不一定，給更多頁框反而可能錯更多（Belady 異常）；LRU 和 OPT 才保證不會變多。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>OPT 錯得最少，作業系統都用它</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>OPT 要知道程式之後會用到哪些頁，實際做不出來，只拿來當比較的標竿。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>LRU 一定比 FIFO 錯得少</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>大多時候是，但不保證。這一頁的參考字串在 3 個頁框時，LRU 錯 10 次、FIFO 只錯 9 次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>LRU 是換出被用過次數最少的那頁</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那是 LFU（最不常使用）。LRU 看的是最後一次用到是多久以前，不是用了幾次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>分頁錯誤代表程式出錯了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>分頁錯誤是正常的事：要的頁不在記憶體，作業系統把它讀進來，程式就接著跑。只有存取不屬於它的位址才是真的錯誤。 <a class="cr-link cr-see" href="paging.html" target="_blank" rel="noopener">→ 分頁</a></span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define N 12
+const int REFS[N] = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+enum policy { FIFO, LRU, OPT };
+
+/* C 沒有內建的佇列，用陣列排順序：最前面那頁最先被換出去，memmove 把後面的往前挪 */
+int find(const int *frames, int count, int page) {
+    for (int i = 0; i &lt; count; i++) if (frames[i] == page) return i;
+    return -1;
+}
+
+void remove_at(int *frames, int *count, int i) {
+    memmove(frames + i, frames + i + 1, (size_t)(*count - i - 1) * sizeof(int));
+    (*count)--;
+}
+
+/* OPT：往後找每一頁下一次用到的時間，回傳最晚（或之後不會再用到）的那個位置 */
+int farthest(const int *frames, int count, int t) {
+    int best = 0, best_next = -1;
+    for (int i = 0; i &lt; count; i++) {
+        int next = N;
+        for (int j = t + 1; j &lt; N; j++) if (REFS[j] == frames[i]) { next = j; break; }
+        if (next &gt; best_next) { best = i; best_next = next; }
+    }
+    return best;
+}
+
+int count_faults(enum policy policy, int size) {
+    int frames[N], count = 0, faults = 0;
+    for (int t = 0; t &lt; N; t++) {
+        int at = find(frames, count, REFS[t]);
+        if (at &gt;= 0) {
+            /* LRU：用到就排到最後面，最前面永遠是最久沒用到的 */
+            if (policy == LRU) { remove_at(frames, &amp;count, at); frames[count++] = REFS[t]; }
+            continue;
+        }
+        faults++;
+        if (count == size) remove_at(frames, &amp;count, policy == OPT ? farthest(frames, count, t) : 0);
+        frames[count++] = REFS[t];
+    }
+    return faults;
+}
+
+int main(void) {
+    printf(&quot;FIFO 3: %d / FIFO 4: %d / LRU 3: %d / OPT 3: %d\n&quot;,
+           count_faults(FIFO, 3), count_faults(FIFO, 4), count_faults(LRU, 3), count_faults(OPT, 3));
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define N 12
+#define MAX_FRAMES 4
+const int REFS[N] = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+
+int find(const int *frames, int size, int page) {
+    for (int i = 0; i &lt; size; i++) if (frames[i] == page) return i;
+    return -1;
+}
+
+/* 先進先出：頁框排成一圈，next_slot 指著最早放進來的那格 */
+int fifo(int size) {
+    int frames[MAX_FRAMES], next_slot = 0, faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        if (find(frames, size, REFS[t]) &gt;= 0) continue;
+        faults++;
+        frames[next_slot] = REFS[t];
+        next_slot = (next_slot + 1) % size;
+    }
+    return faults;
+}
+
+/* 最近最少使用：每格記最後一次用到的時間，換出時間最早的；空格的時間是 -1，會先被用掉 */
+int lru(int size) {
+    int frames[MAX_FRAMES], last_used[MAX_FRAMES], faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = last_used[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        int at = find(frames, size, REFS[t]);
+        if (at &gt;= 0) { last_used[at] = t; continue; }
+        faults++;
+        int slot = 0;
+        for (int i = 1; i &lt; size; i++) if (last_used[i] &lt; last_used[slot]) slot = i;
+        frames[slot] = REFS[t];
+        last_used[slot] = t;
+    }
+    return faults;
+}
+
+/* 最佳替換：每格往後找下一次用到的時間，換出最晚的；有空格先用空格 */
+int opt(int size) {
+    int frames[MAX_FRAMES], faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        if (find(frames, size, REFS[t]) &gt;= 0) continue;
+        faults++;
+        int slot = 0, farthest = -1;
+        for (int i = 0; i &lt; size; i++) {
+            if (frames[i] == -1) { slot = i; break; }
+            int next_use = N;
+            for (int j = t + 1; j &lt; N; j++) if (REFS[j] == frames[i]) { next_use = j; break; }
+            if (next_use &gt; farthest) { slot = i; farthest = next_use; }
+        }
+        frames[slot] = REFS[t];
+    }
+    return faults;
+}
+
+int main(void) {
+    printf(&quot;FIFO 3: %d / FIFO 4: %d / LRU 3: %d / OPT 3: %d\n&quot;, fifo(3), fifo(4), lru(3), opt(3));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;deque&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+const std::vector&lt;int&gt; REFS = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+
+// 先進先出：佇列記進來的順序，滿了換出最前面的
+int fifo(int size) {
+    std::deque&lt;int&gt; queue;
+    int faults = 0;
+    for (int page : REFS) {
+        if (std::find(queue.begin(), queue.end(), page) != queue.end()) continue;
+        faults++;
+        if ((int)queue.size() == size) queue.pop_front();
+        queue.push_back(page);
+    }
+    return faults;
+}
+
+// 最近最少使用：list 照最後用到的時間排，用到就搬到最後，滿了換出最前面的
+int lru(int size) {
+    std::list&lt;int&gt; recent;
+    int faults = 0;
+    for (int page : REFS) {
+        auto it = std::find(recent.begin(), recent.end(), page);
+        if (it != recent.end()) {
+            recent.splice(recent.end(), recent, it);
+            continue;
+        }
+        faults++;
+        if ((int)recent.size() == size) recent.pop_front();
+        recent.push_back(page);
+    }
+    return faults;
+}
+
+// 最佳替換：換出最久以後才會再用到的（之後不會再用到的最優先）
+int opt(int size) {
+    std::vector&lt;int&gt; frames;
+    int faults = 0;
+    for (size_t t = 0; t &lt; REFS.size(); t++) {
+        if (std::find(frames.begin(), frames.end(), REFS[t]) != frames.end()) continue;
+        faults++;
+        if ((int)frames.size() == size) {
+            auto next_use = [&amp;](int page) {
+                auto it = std::find(REFS.begin() + t + 1, REFS.end(), page);
+                return it - REFS.begin();
+            };
+            auto victim = std::max_element(frames.begin(), frames.end(),
+                                           [&amp;](int a, int b) { return next_use(a) &lt; next_use(b); });
+            frames.erase(victim);
+        }
+        frames.push_back(REFS[t]);
+    }
+    return faults;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;FIFO 3: &quot; &lt;&lt; fifo(3) &lt;&lt; &quot; / FIFO 4: &quot; &lt;&lt; fifo(4) &lt;&lt; &quot; / LRU 3: &quot; &lt;&lt; lru(3)
+              &lt;&lt; &quot; / OPT 3: &quot; &lt;&lt; opt(3) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+const int N = 12, MAX_FRAMES = 4;
+const int REFS[N] = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+
+int find(const int *frames, int size, int page) {
+    for (int i = 0; i &lt; size; i++) if (frames[i] == page) return i;
+    return -1;
+}
+
+// 先進先出：頁框排成一圈，next_slot 指著最早放進來的那格
+int fifo(int size) {
+    int frames[MAX_FRAMES], next_slot = 0, faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        if (find(frames, size, REFS[t]) &gt;= 0) continue;
+        faults++;
+        frames[next_slot] = REFS[t];
+        next_slot = (next_slot + 1) % size;
+    }
+    return faults;
+}
+
+// 最近最少使用：每格記最後一次用到的時間，換出時間最早的；空格的時間是 -1，會先被用掉
+int lru(int size) {
+    int frames[MAX_FRAMES], last_used[MAX_FRAMES], faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = last_used[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        int at = find(frames, size, REFS[t]);
+        if (at &gt;= 0) { last_used[at] = t; continue; }
+        faults++;
+        int slot = 0;
+        for (int i = 1; i &lt; size; i++) if (last_used[i] &lt; last_used[slot]) slot = i;
+        frames[slot] = REFS[t];
+        last_used[slot] = t;
+    }
+    return faults;
+}
+
+// 最佳替換：每格往後找下一次用到的時間，換出最晚的；有空格先用空格
+int opt(int size) {
+    int frames[MAX_FRAMES], faults = 0;
+    for (int i = 0; i &lt; size; i++) frames[i] = -1;
+    for (int t = 0; t &lt; N; t++) {
+        if (find(frames, size, REFS[t]) &gt;= 0) continue;
+        faults++;
+        int slot = 0, farthest = -1;
+        for (int i = 0; i &lt; size; i++) {
+            if (frames[i] == -1) { slot = i; break; }
+            int next_use = N;
+            for (int j = t + 1; j &lt; N; j++) if (REFS[j] == frames[i]) { next_use = j; break; }
+            if (next_use &gt; farthest) { slot = i; farthest = next_use; }
+        }
+        frames[slot] = REFS[t];
+    }
+    return faults;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;FIFO 3: &quot; &lt;&lt; fifo(3) &lt;&lt; &quot; / FIFO 4: &quot; &lt;&lt; fifo(4) &lt;&lt; &quot; / LRU 3: &quot; &lt;&lt; lru(3)
+              &lt;&lt; &quot; / OPT 3: &quot; &lt;&lt; opt(3) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    static final List&lt;Integer&gt; REFS = List.of(1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5);
+
+    // 先進先出：佇列記進來的順序，滿了換出最前面的
+    static int fifo(int size) {
+        ArrayDeque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+        int faults = 0;
+        for (int page : REFS) {
+            if (queue.contains(page)) continue;
+            faults++;
+            if (queue.size() == size) queue.pollFirst();
+            queue.addLast(page);
+        }
+        return faults;
+    }
+
+    // 最近最少使用：LinkedHashMap 開「存取順序」，用到的自動排到最後，滿了換出最前面的
+    static int lru(int size) {
+        Map&lt;Integer, Boolean&gt; recent = new LinkedHashMap&lt;&gt;(16, 0.75f, true);
+        int faults = 0;
+        for (int page : REFS) {
+            if (recent.containsKey(page)) {
+                recent.get(page);
+                continue;
+            }
+            faults++;
+            if (recent.size() == size) recent.remove(recent.keySet().iterator().next());
+            recent.put(page, true);
+        }
+        return faults;
+    }
+
+    // 最佳替換：換出最久以後才會再用到的（之後不會再用到的最優先）
+    static int opt(int size) {
+        List&lt;Integer&gt; frames = new ArrayList&lt;&gt;();
+        int faults = 0;
+        for (int t = 0; t &lt; REFS.size(); t++) {
+            int page = REFS.get(t);
+            if (frames.contains(page)) continue;
+            faults++;
+            if (frames.size() == size) {
+                List&lt;Integer&gt; future = REFS.subList(t + 1, REFS.size());
+                int victim = 0, farthest = -1;
+                for (int i = 0; i &lt; frames.size(); i++) {
+                    int next = future.indexOf(frames.get(i));
+                    if (next &lt; 0) next = future.size();
+                    if (next &gt; farthest) { victim = i; farthest = next; }
+                }
+                frames.remove(victim);
+            }
+            frames.add(page);
+        }
+        return faults;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;FIFO 3: &quot; + fifo(3) + &quot; / FIFO 4: &quot; + fifo(4) + &quot; / LRU 3: &quot; + lru(3) + &quot; / OPT 3: &quot; + opt(3));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int[] REFS = {1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5};
+
+    static int find(int[] frames, int page) {
+        for (int i = 0; i &lt; frames.length; i++) if (frames[i] == page) return i;
+        return -1;
+    }
+
+    static int[] emptyFrames(int size) {
+        int[] frames = new int[size];
+        java.util.Arrays.fill(frames, -1);
+        return frames;
+    }
+
+    // 先進先出：頁框排成一圈，nextSlot 指著最早放進來的那格
+    static int fifo(int size) {
+        int[] frames = emptyFrames(size);
+        int nextSlot = 0, faults = 0;
+        for (int page : REFS) {
+            if (find(frames, page) &gt;= 0) continue;
+            faults++;
+            frames[nextSlot] = page;
+            nextSlot = (nextSlot + 1) % size;
+        }
+        return faults;
+    }
+
+    // 最近最少使用：每格記最後一次用到的時間，換出時間最早的；空格的時間是 -1，會先被用掉
+    static int lru(int size) {
+        int[] frames = emptyFrames(size), lastUsed = emptyFrames(size);
+        int faults = 0;
+        for (int t = 0; t &lt; REFS.length; t++) {
+            int at = find(frames, REFS[t]);
+            if (at &gt;= 0) { lastUsed[at] = t; continue; }
+            faults++;
+            int slot = 0;
+            for (int i = 1; i &lt; size; i++) if (lastUsed[i] &lt; lastUsed[slot]) slot = i;
+            frames[slot] = REFS[t];
+            lastUsed[slot] = t;
+        }
+        return faults;
+    }
+
+    // 最佳替換：每格往後找下一次用到的時間，換出最晚的；有空格先用空格
+    static int opt(int size) {
+        int[] frames = emptyFrames(size);
+        int faults = 0;
+        for (int t = 0; t &lt; REFS.length; t++) {
+            if (find(frames, REFS[t]) &gt;= 0) continue;
+            faults++;
+            int slot = 0, farthest = -1;
+            for (int i = 0; i &lt; size; i++) {
+                if (frames[i] == -1) { slot = i; break; }
+                int nextUse = REFS.length;
+                for (int j = t + 1; j &lt; REFS.length; j++) if (REFS[j] == frames[i]) { nextUse = j; break; }
+                if (nextUse &gt; farthest) { slot = i; farthest = nextUse; }
+            }
+            frames[slot] = REFS[t];
+        }
+        return faults;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;FIFO 3: &quot; + fifo(3) + &quot; / FIFO 4: &quot; + fifo(4) + &quot; / LRU 3: &quot; + lru(3) + &quot; / OPT 3: &quot; + opt(3));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">from collections import OrderedDict, deque
+
+REFS = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+
+
+def fifo(size):
+    &quot;&quot;&quot;先進先出：佇列記進來的順序，滿了換出最前面的&quot;&quot;&quot;
+    queue, faults = deque(), 0
+    for page in REFS:
+        if page in queue:
+            continue
+        faults += 1
+        if len(queue) == size:
+            queue.popleft()
+        queue.append(page)
+    return faults
+
+
+def lru(size):
+    &quot;&quot;&quot;最近最少使用：OrderedDict 照最後用到的時間排，用到就搬到最後，滿了換出最前面的&quot;&quot;&quot;
+    recent, faults = OrderedDict(), 0
+    for page in REFS:
+        if page in recent:
+            recent.move_to_end(page)
+            continue
+        faults += 1
+        if len(recent) == size:
+            recent.popitem(last=False)
+        recent[page] = True
+    return faults
+
+
+def opt(size):
+    &quot;&quot;&quot;最佳替換：換出最久以後才會再用到的（之後不會再用到的最優先）&quot;&quot;&quot;
+    frames, faults = [], 0
+    for t, page in enumerate(REFS):
+        if page in frames:
+            continue
+        faults += 1
+        if len(frames) == size:
+            future = REFS[t + 1:]
+            frames.remove(max(frames, key=lambda p: future.index(p) if p in future else len(future)))
+        frames.append(page)
+    return faults
+
+
+print(f&quot;FIFO 3: {fifo(3)} / FIFO 4: {fifo(4)} / LRU 3: {lru(3)} / OPT 3: {opt(3)}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">REFS = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+
+
+def find(frames, page):
+    for i in range(len(frames)):
+        if frames[i] == page:
+            return i
+    return -1
+
+
+def fifo(size):
+    &quot;&quot;&quot;先進先出：頁框排成一圈，next_slot 指著最早放進來的那格&quot;&quot;&quot;
+    frames = [-1] * size
+    next_slot, faults = 0, 0
+    for page in REFS:
+        if find(frames, page) &gt;= 0:
+            continue
+        faults += 1
+        frames[next_slot] = page
+        next_slot = (next_slot + 1) % size
+    return faults
+
+
+def lru(size):
+    &quot;&quot;&quot;最近最少使用：每格記最後一次用到的時間，換出時間最早的；空格的時間是 -1，會先被用掉&quot;&quot;&quot;
+    frames = [-1] * size
+    last_used = [-1] * size
+    faults = 0
+    for t in range(len(REFS)):
+        at = find(frames, REFS[t])
+        if at &gt;= 0:
+            last_used[at] = t
+            continue
+        faults += 1
+        slot = 0
+        for i in range(1, size):
+            if last_used[i] &lt; last_used[slot]:
+                slot = i
+        frames[slot] = REFS[t]
+        last_used[slot] = t
+    return faults
+
+
+def opt(size):
+    &quot;&quot;&quot;最佳替換：每格往後找下一次用到的時間，換出最晚的；有空格先用空格&quot;&quot;&quot;
+    frames = [-1] * size
+    faults = 0
+    for t in range(len(REFS)):
+        if find(frames, REFS[t]) &gt;= 0:
+            continue
+        faults += 1
+        slot, farthest = 0, -1
+        for i in range(size):
+            if frames[i] == -1:
+                slot = i
+                break
+            next_use = len(REFS)
+            for j in range(t + 1, len(REFS)):
+                if REFS[j] == frames[i]:
+                    next_use = j
+                    break
+            if next_use &gt; farthest:
+                slot, farthest = i, next_use
+        frames[slot] = REFS[t]
+    return faults
+
+
+print(f&quot;FIFO 3: {fifo(3)} / FIFO 4: {fifo(4)} / LRU 3: {lru(3)} / OPT 3: {opt(3)}&quot;)</pre><p class="cr-out mono">輸出：FIFO 3: 9 / FIFO 4: 10 / LRU 3: 10 / OPT 3: 7</p></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>FIFO 換一頁（佇列）</td><td class="mono">O(1)</td></tr><tr><td>LRU 換一頁（雜湊表＋雙向鏈結串列）</td><td class="mono">O(1)</td></tr><tr><td>OPT 換一頁（往後找下次用到的時間）</td><td class="mono">O(n)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">該放回哪一本？最理想是放回最久以後才會用到的那本，可惜我們看不到未來，所以退而求其次，放回最久沒翻的那本，因為剛翻過的等一下多半還會再翻。下次手機切回一個很久沒開的 App、它從頭重新載入，你就知道：它就是那本被放回書架的書。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/os/cpu_scheduling.js"></script>
+<script src="../../classroom/os/deadlock.js"></script>
+<script src="../../classroom/os/page_replacement.js"></script>
+<script src="../../classroom/os/paging.js"></script>
+<script src="../../classroom/os/priority_scheduling.js"></script>
+<script src="../../classroom/os/process.js"></script>
+<script src="../../classroom/os/race_condition.js"></script>
+<script src="../../classroom/os/thread.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -75,18 +75,52 @@
       { id: 'huffman', name: 'Huffman Coding', zh: '霍夫曼編碼' },
       { id: 'knapsack', name: '0/1 Knapsack', zh: '背包問題' },
     ] },
+    // 進階篇：研究所考試的範圍，先學會估遞迴要跑多久，再看排序的極限、分析的方法、幾個經典演算法，最後是難題的分類
+    { group: '進階篇', items: [
+      { id: 'master_theorem', name: 'Recurrences & Master Theorem', zh: '遞迴式與主定理' },
+      { id: 'sorting_lower_bound', name: 'Lower Bound of Comparison Sorting', zh: '比較排序的下界' },
+      { id: 'counting_sort', name: 'Counting Sort', zh: '計數排序' },
+      { id: 'radix_sort', name: 'Radix Sort', zh: '基數排序' },
+      { id: 'randomized', name: 'Randomization & Expected Time', zh: '隨機化與期望時間' },
+      { id: 'amortized', name: 'Amortized Analysis', zh: '攤銷分析' },
+      { id: 'kmp', name: 'KMP String Matching', zh: 'KMP 字串比對' },
+      { id: 'max_flow', name: 'Network Flow', zh: '網路流' },
+      { id: 'np_complete', name: 'NP-Completeness', zh: 'NP 完全' },
+    ] },
+  ],
+  // 作業系統：先認識行程，再排隊用 CPU、搶共用的東西，最後管記憶體
+  os: [
+    { group: '基礎篇', items: [
+      { id: 'process', name: 'Process', zh: '行程' },
+      { id: 'thread', name: 'Thread', zh: '執行緒' },
+      { id: 'cpu_scheduling', name: 'CPU Scheduling', zh: 'CPU 排程' },
+      { id: 'priority_scheduling', name: 'Priority Scheduling', zh: '優先權排程與飢餓' },
+      { id: 'race_condition', name: 'Race Condition', zh: '競爭情況與互斥鎖' },
+      { id: 'deadlock', name: 'Deadlock', zh: '死結' },
+      { id: 'paging', name: 'Paging', zh: '分頁' },
+      { id: 'page_replacement', name: 'Page Replacement', zh: '分頁替換' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
   // 結算卡上印的是顯示名（例如 Linked List），names 是 verdict.js 的 NAMES
   const pageForStamp = (name, names) => { const kind = Object.keys(names).find(k => names[k].name === name); return kind ? STAMP_PAGE[kind] : null; };
-  // 每門課實作用的語言：資料結構照常用的四種；APCS 程式設計和演算法照程式實作能用的四種（C、C++、Java、Python）
+  // 每門課實作用的語言：資料結構照常用的四種；APCS 程式設計、演算法照程式實作能用的四種（C、C++、Java、Python），作業系統也用這四種（JavaScript 沒有共用記憶體的執行緒）
   const APCS_LANGS = [['c', 'C'], ['cpp', 'C++'], ['java', 'Java'], ['python', 'Python']];
   const LANGS = {
     ds: [['python', 'Python'], ['js', 'JavaScript'], ['java', 'Java'], ['cpp', 'C++']],
     programming: APCS_LANGS,
     algorithms: APCS_LANGS,
+    os: APCS_LANGS,
   };
+
+  // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。
+  // 資料結構的圖一看就懂，所以先上圖；作業系統的圖滿是還沒講的名詞，先給定義、講完觀念再看圖
+  const LESSON_ORDER = {
+    default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
+    os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
+  };
+  const lessonOrder = (course) => LESSON_ORDER[course] || LESSON_ORDER.default;
 
   // 登記好的頁：PAGES[課程][頁 id]
   const PAGES = {};
@@ -179,7 +213,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

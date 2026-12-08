@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network Flow　網路流｜演算法｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="網路流（Network Flow）：演唱會散場，一萬人要從場館走到捷運站。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/algorithms/max_flow.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/algorithms/max_flow.html">
+<meta property="og:title" content="Network Flow　網路流｜演算法｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="網路流（Network Flow）：演唱會散場，一萬人要從場館走到捷運站。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Network Flow 網路流","description":"網路流（Network Flow）：演唱會散場，一萬人要從場館走到捷運站。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"演算法","url":"https://tsun-u.github.io/it24hr/csie/algorithms/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/algorithms/max_flow.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 演算法</a>
+<h2 class="csie-course-title">演算法</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="prefix_sum.html"><span class="mono">Prefix Sum</span><small>前綴和</small></a><a class="cr-item" href="two_pointers.html"><span class="mono">Two Pointers</span><small>雙指標</small></a><a class="cr-item" href="binary_answer.html"><span class="mono">Binary Search on Answer</span><small>二分搜尋答案</small></a><a class="cr-item" href="backtracking.html"><span class="mono">Backtracking</span><small>回溯</small></a><a class="cr-item" href="divide_conquer.html"><span class="mono">Divide and Conquer</span><small>分治法</small></a><a class="cr-item" href="greedy.html"><span class="mono">Greedy</span><small>貪婪法</small></a><a class="cr-item" href="dp.html"><span class="mono">Dynamic Programming</span><small>動態規劃</small></a><p class="cr-group">經典應用</p><a class="cr-item" href="integral_image.html"><span class="mono">Integral Image</span><small>積分影像</small></a><a class="cr-item" href="sliding_window.html"><span class="mono">Sliding Window</span><small>滑動視窗</small></a><a class="cr-item" href="n_queens.html"><span class="mono">N-Queens</span><small>八皇后</small></a><a class="cr-item" href="inversions.html"><span class="mono">Counting Inversions</span><small>逆序數對</small></a><a class="cr-item" href="huffman.html"><span class="mono">Huffman Coding</span><small>霍夫曼編碼</small></a><a class="cr-item" href="knapsack.html"><span class="mono">0/1 Knapsack</span><small>背包問題</small></a><p class="cr-group">進階篇</p><a class="cr-item" href="master_theorem.html"><span class="mono">Recurrences &amp; Master Theorem</span><small>遞迴式與主定理</small></a><a class="cr-item" href="sorting_lower_bound.html"><span class="mono">Lower Bound of Comparison Sorting</span><small>比較排序的下界</small></a><a class="cr-item" href="counting_sort.html"><span class="mono">Counting Sort</span><small>計數排序</small></a><a class="cr-item" href="radix_sort.html"><span class="mono">Radix Sort</span><small>基數排序</small></a><a class="cr-item" href="randomized.html"><span class="mono">Randomization &amp; Expected Time</span><small>隨機化與期望時間</small></a><a class="cr-item" href="amortized.html"><span class="mono">Amortized Analysis</span><small>攤銷分析</small></a><a class="cr-item" href="kmp.html"><span class="mono">KMP String Matching</span><small>KMP 字串比對</small></a><a class="cr-item on" href="max_flow.html"><span class="mono">Network Flow</span><small>網路流</small></a><a class="cr-item" href="np_complete.html"><span class="mono">NP-Completeness</span><small>NP 完全</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Network Flow　網路流</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">演唱會散場，一萬人要從場館走到捷運站。中間有好幾條路，有寬有窄，每條路每分鐘能通過的人數都不一樣。主辦單位想知道兩件事：每分鐘最多能送走多少人？如果預算只夠拓寬一條路，該拓寬哪一條？直覺會選人最多、最擠的那條，可是拓寬完，常常一個人都沒有多送走。</p></section>
+<section class="cr-sec"><h4>複習</h4><p>圖那一頁用點和線畫出「哪裡通到哪裡」，最短路徑那一頁在圖上找一條最好走的路。這一頁問的不是哪一條路最好，而是所有的路一起用，一次能送多少。 <a class="cr-link cr-see" href="../ds/graph.html" target="_blank" rel="noopener">→ 圖</a><a class="cr-link cr-see" href="../ds/shortest_path.html" target="_blank" rel="noopener">→ 最短路徑</a></p><p>照貪心法那一頁的直覺：找一條還擠得進人的路線就塞滿，再找下一條，找不到就收工。圖解裡這樣做，每分鐘只能送走 300 人；可是換一種排法明明可以送 400 人。先排上去的人佔了位置，把後面的人擋住了。 <a class="cr-link cr-see" href="greedy.html" target="_blank" rel="noopener">→ 貪婪法</a></p><p>要一開始就排對，得先知道答案。我們需要的是排錯了還能改的方法。</p><blockquote class="cr-quote">每排一批人上路，就記下「這一批可以退回來」。之後有人需要那個位置，就把他們改派到別條路。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>把路畫成一張圖：路口是點，路是有方向的線，線上的數字是容量（capacity），也就是這條路每分鐘最多能過多少人。出發的地方叫源點（source），目的地叫匯點（sink），這樣的圖叫流量網路（flow network）。圖解裡的數字，單位是每分鐘一百人。</p><p>一個排法叫做一個流（flow），要守兩條規則。第一，每條路上的人不能超過容量。第二，中間的路口不能堆人：每分鐘走進來多少，就要走出去多少。從場館送出去的總量，就是這個流的大小；最大流（maximum flow）問的是它最大能到多少。</p><p>找一條從場館到車站、每一段都還有空位的路線，叫增廣路徑（augmenting path）。這條路線上空位最少的那一段有多少空位，就能多送多少。</p><p>關鍵是「退回」。在一條路上排了 2，就同時記下：反方向可以退 2。之後找路線的時候，退回也算一種走法。圖解的第三格：場館→乙還有空位，可是乙→車站滿了；這時候把甲→乙上的人退回 1，讓他們改從甲直接去車站，空出來的乙→車站就給新來的人走。沒有人真的走回頭路，只是計畫改了。</p><p>一直找增廣路徑、找到沒有為止，這個做法叫 Ford–Fulkerson 方法（1956 年）。它不規定怎麼找路線；每次都用廣度優先搜尋找「經過最少條路」的那一條，叫 Edmonds–Karp 演算法（1972 年），實作那一段寫的是這個。</p><p>把點分成兩邊，場館在一邊、車站在另一邊，從場館那邊通到車站那邊的路合起來叫一個割（cut）。所有人都得穿過這些路，所以任何一個割的寬度都是上限。最大流最小割定理（max-flow min-cut theorem）說：最大流剛好等於寬度最小的那個割。找不到增廣路徑的時候，從場館還走得到的點是一邊，其他是另一邊，隔開它們的路就是一個最小割。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>散場和疏散：演唱會、球賽、跨年結束後，場館到車站每分鐘能送走多少人，哪一段要先派人疏導或加開通道。</li><li>水管、電網、網路頻寬：水廠到社區、電廠到城市、機房到使用者，中間每一段都有上限，整體能送多少是同一個問題。</li><li>物流：工廠經過幾個倉庫送到門市，每條路線每天能跑的車次有限，算一天最多能送幾箱。</li><li>配對：志工排班、學生選社團、病人排診。把「誰可以配誰」畫成路，每條路的容量是 1，最多能配成幾對，就是從左邊流到右邊的最大流。</li><li>照片去背：把每個像素當成點，相鄰而且顏色差很多的像素之間用很窄的路連起來，最小割切開的地方就是前景和背景的邊界。</li></ul></section>
+<section class="cr-sec"><h4>怎麼算</h4><div class="cr-howto"><p class="cr-sub">任何一種圍法都是上限</p><pre class="cr-pre">只圍場館：場館→甲 3 + 場館→乙 2 = 5
+圍場館、甲：場館→乙 2 + 甲→乙 2
+            + 甲→車站 2 = 6
+圍場館、乙：場館→甲 3 + 乙→車站 2 = 5
+圍場館、甲、乙：甲→車站 2
+            + 乙→車站 2 = 4</pre><p>把場館和一些路口圍起來，只算從圈裡通到圈外的路。圍場館、乙的時候，甲→乙是從圈外走進圈裡，不算。四種圍法最小的是 4，所以每分鐘最多送走 400 人。</p></div><div class="cr-howto"><p class="cr-sub">排了人，就記下可以退回多少</p><pre class="cr-pre">場館→甲→乙→車站 排了 2
+  場館→甲：剩 1 個空位，可以退 2
+  甲→乙：  剩 0 個空位，可以退 2
+  乙→車站：剩 0 個空位，可以退 2</pre><p>每一段的空位少 2，反方向多 2 個可以退回的量。這兩個數字合起來，就是下一次找路線時能走的每一步。</p></div><div class="cr-howto"><p class="cr-sub">用到退回的那一條路線</p><pre class="cr-pre">場館→乙：有空位 2
+乙→甲：  退回甲→乙的人，可以退 2
+甲→車站：有空位 1
+三段最少的是 1，多送 1</pre><p>做完以後甲→乙從 2 變成 1：原本從甲走到乙的那 1，改成從甲直接去車站；乙→車站空出來的 1，給從場館走到乙的人。總共從 3 變成 4。</p></div><div class="cr-howto"><p class="cr-sub">拓寬最寬的場館→甲</p><pre class="cr-pre">場館→甲 3 → 4
+圍場館、甲、乙：2 + 2 = 4</pre><p>最窄的那一圈是進車站的兩條路，場館→甲不在裡面，拓寬以後上限還是 4，一個人都沒有多送走。</p></div><div class="cr-howto"><p class="cr-sub">拓寬乙→車站</p><pre class="cr-pre">乙→車站 2 → 3
+只圍場館：3 + 2 = 5
+圍場館、甲、乙：2 + 3 = 5</pre><p>乙→車站在最窄的那一圈裡，拓寬以後上限變成 5。這時候「只圍場館」也是 5，再拓寬乙→車站就沒有用了：最窄的那一關會換地方。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>把每條路的寬度加起來，就是最多能送的量</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>人要一段一段接著走，接起來的路只能照最窄的那一段算。圖解裡五條路加起來是 11，每分鐘最多只能送走 4。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>找到路線就塞滿，找不到路線的時候就是答案</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>少了退回就可能卡在比較差的排法。圖解的前兩條路線排完是 3，只看往前的空位已經找不到路線了；加上退回才找得到第三條，送到 4。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>退回是叫已經上路的人掉頭走回去</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>退回改的是計畫：原本排去走那條路的人，改派去走別條。算完以後，每條路上的人都是照原本的方向往前走。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>最窄的那一條路就是瓶頸</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>瓶頸是一組路，要合起來剛好把起點和終點隔開。圖解裡的瓶頸是甲→車站和乙→車站兩條一起，只看其中一條看不出上限是 4。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>拓寬最寬、或最擠的那一條最有用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有最小割上的路，拓寬了才可能多送。場館→甲最寬、而且是滿的，拓寬它卻沒有用，因為人到了甲以後還是出不去。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>瓶頸找到了，一直拓寬它就會一直變好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>拓寬以後最小割可能換到別的地方。乙→車站從 2 拓寬到 3，上限從 4 變 5；再拓寬到 4，上限還是 5，因為這時候最窄的變成場館出來的兩條路。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>路口可以先讓人等一下，進來的比出去的多沒關係</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>這裡算的是可以一直維持下去的量。進來的比出去的多，路口的人會越堆越多，所以每個中間的點都要進出相等。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define N 4                                  // 0 場館、1 甲、2 乙、3 車站
+
+// 從 0 到 N - 1 每分鐘最多送走多少；room[u][v] 是 u 到 v 還能過的量，會邊算邊改
+int max_flow(int room[N][N]) {
+    int total = 0;
+    while (1) {
+        // 廣度優先找一條每一段都還有量的路線；prev[v] 記 v 是從哪個點走過來的
+        int prev[N], queue[N], head = 0, tail = 0;
+        memset(prev, -1, sizeof(prev));
+        prev[0] = 0;
+        queue[tail++] = 0;
+        while (head &lt; tail) {
+            int u = queue[head++];
+            for (int v = 0; v &lt; N; v++) {
+                if (prev[v] == -1 &amp;&amp; room[u][v] &gt; 0) {
+                    prev[v] = u;
+                    queue[tail++] = v;
+                }
+            }
+        }
+        if (prev[N - 1] == -1) {
+            return total;                    // 找不到路線，現在的量就是最多的
+        }
+        int push = room[prev[N - 1]][N - 1]; // 這條路線上最少的量
+        for (int v = N - 1; v != 0; v = prev[v]) {
+            if (room[prev[v]][v] &lt; push) {
+                push = room[prev[v]][v];
+            }
+        }
+        for (int v = N - 1; v != 0; v = prev[v]) {
+            room[prev[v]][v] -= push;        // 往前的量少了
+            room[v][prev[v]] += push;        // 反方向多了可以退回的量
+        }
+        total += push;
+    }
+}
+
+// 場館→甲、乙→車站的寬度可以換，其他三條固定
+int plan(int venue_to_a, int b_to_station) {
+    int room[N][N] = {0};
+    room[0][1] = venue_to_a;
+    room[0][2] = 2;
+    room[1][2] = 2;
+    room[1][3] = 2;
+    room[2][3] = b_to_station;
+    return max_flow(room);
+}
+
+int main(void) {
+    // 原本的路、拓寬場館→甲、拓寬乙→車站
+    printf(&quot;%d %d %d\n&quot;, plan(3, 2), plan(4, 2), plan(3, 3));
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+
+const int N = 4;                             // 0 場館、1 甲、2 乙、3 車站
+
+// 從 0 到 N - 1 每分鐘最多送走多少；room[u][v] 是 u 到 v 還能過的量，會邊算邊改
+int max_flow(std::vector&lt;std::vector&lt;int&gt;&gt;&amp; room) {
+    int total = 0;
+    while (true) {
+        // 廣度優先找一條每一段都還有量的路線；prev[v] 記 v 是從哪個點走過來的
+        std::vector&lt;int&gt; prev(N, -1);
+        std::queue&lt;int&gt; queue;
+        prev[0] = 0;
+        queue.push(0);
+        while (!queue.empty()) {
+            int u = queue.front();
+            queue.pop();
+            for (int v = 0; v &lt; N; v++) {
+                if (prev[v] == -1 &amp;&amp; room[u][v] &gt; 0) {
+                    prev[v] = u;
+                    queue.push(v);
+                }
+            }
+        }
+        if (prev[N - 1] == -1) {
+            return total;                    // 找不到路線，現在的量就是最多的
+        }
+        int push = room[prev[N - 1]][N - 1]; // 這條路線上最少的量
+        for (int v = N - 1; v != 0; v = prev[v]) {
+            push = std::min(push, room[prev[v]][v]);
+        }
+        for (int v = N - 1; v != 0; v = prev[v]) {
+            room[prev[v]][v] -= push;        // 往前的量少了
+            room[v][prev[v]] += push;        // 反方向多了可以退回的量
+        }
+        total += push;
+    }
+}
+
+// 場館→甲、乙→車站的寬度可以換，其他三條固定
+int plan(int venue_to_a, int b_to_station) {
+    std::vector&lt;std::vector&lt;int&gt;&gt; room(N, std::vector&lt;int&gt;(N, 0));
+    room[0][1] = venue_to_a;
+    room[0][2] = 2;
+    room[1][2] = 2;
+    room[1][3] = 2;
+    room[2][3] = b_to_station;
+    return max_flow(room);
+}
+
+int main() {
+    // 原本的路、拓寬場館→甲、拓寬乙→車站
+    std::cout &lt;&lt; plan(3, 2) &lt;&lt; &quot; &quot; &lt;&lt; plan(4, 2) &lt;&lt; &quot; &quot; &lt;&lt; plan(3, 3) &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">import java.util.ArrayDeque;
+import java.util.Arrays;
+
+public class Main {
+    static final int N = 4;                  // 0 場館、1 甲、2 乙、3 車站
+
+    // 從 0 到 N - 1 每分鐘最多送走多少；room[u][v] 是 u 到 v 還能過的量，會邊算邊改
+    static int maxFlow(int[][] room) {
+        int total = 0;
+        while (true) {
+            // 廣度優先找一條每一段都還有量的路線；prev[v] 記 v 是從哪個點走過來的
+            int[] prev = new int[N];
+            Arrays.fill(prev, -1);
+            ArrayDeque&lt;Integer&gt; queue = new ArrayDeque&lt;&gt;();
+            prev[0] = 0;
+            queue.add(0);
+            while (!queue.isEmpty()) {
+                int u = queue.poll();
+                for (int v = 0; v &lt; N; v++) {
+                    if (prev[v] == -1 &amp;&amp; room[u][v] &gt; 0) {
+                        prev[v] = u;
+                        queue.add(v);
+                    }
+                }
+            }
+            if (prev[N - 1] == -1) {
+                return total;                // 找不到路線，現在的量就是最多的
+            }
+            int push = room[prev[N - 1]][N - 1];   // 這條路線上最少的量
+            for (int v = N - 1; v != 0; v = prev[v]) {
+                push = Math.min(push, room[prev[v]][v]);
+            }
+            for (int v = N - 1; v != 0; v = prev[v]) {
+                room[prev[v]][v] -= push;    // 往前的量少了
+                room[v][prev[v]] += push;    // 反方向多了可以退回的量
+            }
+            total += push;
+        }
+    }
+
+    // 場館→甲、乙→車站的寬度可以換，其他三條固定
+    static int plan(int venueToA, int bToStation) {
+        int[][] room = new int[N][N];
+        room[0][1] = venueToA;
+        room[0][2] = 2;
+        room[1][2] = 2;
+        room[1][3] = 2;
+        room[2][3] = bToStation;
+        return maxFlow(room);
+    }
+
+    public static void main(String[] args) {
+        // 原本的路、拓寬場館→甲、拓寬乙→車站
+        System.out.println(plan(3, 2) + &quot; &quot; + plan(4, 2) + &quot; &quot; + plan(3, 3));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">from collections import deque
+
+N = 4                                        # 0 場館、1 甲、2 乙、3 車站
+
+
+def max_flow(room):
+    # 從 0 到 N - 1 每分鐘最多送走多少；room[u][v] 是 u 到 v 還能過的量，會邊算邊改
+    total = 0
+    while True:
+        # 廣度優先找一條每一段都還有量的路線；prev[v] 記 v 是從哪個點走過來的
+        prev = [-1] * N
+        prev[0] = 0
+        queue = deque([0])
+        while queue:
+            u = queue.popleft()
+            for v in range(N):
+                if prev[v] == -1 and room[u][v] &gt; 0:
+                    prev[v] = u
+                    queue.append(v)
+        if prev[N - 1] == -1:
+            return total                     # 找不到路線，現在的量就是最多的
+        push = room[prev[N - 1]][N - 1]      # 這條路線上最少的量
+        v = N - 1
+        while v != 0:
+            push = min(push, room[prev[v]][v])
+            v = prev[v]
+        v = N - 1
+        while v != 0:
+            room[prev[v]][v] -= push         # 往前的量少了
+            room[v][prev[v]] += push         # 反方向多了可以退回的量
+            v = prev[v]
+        total += push
+
+
+def plan(venue_to_a, b_to_station):
+    # 場館→甲、乙→車站的寬度可以換，其他三條固定
+    room = [[0] * N for _ in range(N)]
+    room[0][1] = venue_to_a
+    room[0][2] = 2
+    room[1][2] = 2
+    room[1][3] = 2
+    room[2][3] = b_to_station
+    return max_flow(room)
+
+
+# 原本的路、拓寬場館→甲、拓寬乙→車站
+print(plan(3, 2), plan(4, 2), plan(3, 3))</pre><p class="cr-out mono">輸出：4 4 5</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式運行追蹤</span><span>1. 現在每分鐘送走 3。新找到的路線有三段，還能過的量放在 left 裡：2、2、1。下面這段程式印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int left[] = {2, 2, 1};
+int push = left[0];
+for (int k = 1; k &lt; 3; k++) {
+    if (left[k] &lt; push) {
+        push = left[k];
+    }
+}
+int total = 3 + push;
+printf(&quot;%d\n&quot;, total);</pre><ol class="cr-try-opts"><li>3</li><li>4</li><li>5</li><li>8</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">程式填空</span><span>2. room[u][v] 是 u 到 v 還能過的量。沿著 0→1→2→3 這條路線（path）送兩次，每次送 1。要記下反方向可以退回的量，____ 要填什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">for (int round = 0; round &lt; 2; round++) {
+    for (int k = 0; k &lt; 3; k++) {
+        int u = path[k];
+        int v = path[k + 1];
+        room[u][v] = room[u][v] - 1;
+        room[v][u] = ____;
+    }
+}
+printf(&quot;%d %d\n&quot;, room[1][2], room[2][1]);</pre><ol class="cr-try-opts"><li>0</li><li>1</li><li>room[v][u] - 1</li><li>room[v][u] + 1</li></ol></div><div class="cr-try"><p class="cr-try-q"><span class="cr-try-kind">解析計算邏輯</span><span>3. 五條路的起點、終點、寬度放在 src、dst、width；點的編號是 0 場館、1 甲、2 乙、3 車站。inside 標出被圍起來的點。下面這段程式印出什麼？</span></p><p class="cr-sub">C</p><pre class="cr-pre">int src[] = {0, 0, 1, 1, 2};
+int dst[] = {1, 2, 2, 3, 3};
+int width[] = {3, 2, 2, 2, 2};
+int inside[] = {1, 1, 0, 0};
+int total = 0;
+for (int k = 0; k &lt; 5; k++) {
+    if (inside[src[k]] == 1 &amp;&amp; inside[dst[k]] == 0) {
+        total += width[k];
+    }
+}
+printf(&quot;%d\n&quot;, total);</pre><ol class="cr-try-opts"><li>4</li><li>5</li><li>6</li><li>11</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">先隨便找一條還擠得進人的路線，把人排上去；再找下一條，一直找到再也找不到為止，這時候送走的人數就是最多的。中途發現前面排得不好，可以把已經排上去的人退回來、改走別條，所以不用一開始就排對。找不到路線的那一刻，會有一組路剛好把場館和車站整個隔開，而且每一條都滿了：它們的寬度加起來，就是每分鐘送走的上限。要拓寬就拓寬這一組裡的路，別的路再寬也沒有用。下次遇到塞車、排隊、網路變慢，可以先找找看：把起點和終點隔開的那一關，最窄的是哪裡。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/algorithms/amortized.js"></script>
+<script src="../../classroom/algorithms/backtracking.js"></script>
+<script src="../../classroom/algorithms/binary_answer.js"></script>
+<script src="../../classroom/algorithms/counting_sort.js"></script>
+<script src="../../classroom/algorithms/divide_conquer.js"></script>
+<script src="../../classroom/algorithms/dp.js"></script>
+<script src="../../classroom/algorithms/greedy.js"></script>
+<script src="../../classroom/algorithms/huffman.js"></script>
+<script src="../../classroom/algorithms/integral_image.js"></script>
+<script src="../../classroom/algorithms/inversions.js"></script>
+<script src="../../classroom/algorithms/kmp.js"></script>
+<script src="../../classroom/algorithms/knapsack.js"></script>
+<script src="../../classroom/algorithms/master_theorem.js"></script>
+<script src="../../classroom/algorithms/max_flow.js"></script>
+<script src="../../classroom/algorithms/n_queens.js"></script>
+<script src="../../classroom/algorithms/np_complete.js"></script>
+<script src="../../classroom/algorithms/prefix_sum.js"></script>
+<script src="../../classroom/algorithms/radix_sort.js"></script>
+<script src="../../classroom/algorithms/randomized.js"></script>
+<script src="../../classroom/algorithms/sliding_window.js"></script>
+<script src="../../classroom/algorithms/sorting_lower_bound.js"></script>
+<script src="../../classroom/algorithms/two_pointers.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>
