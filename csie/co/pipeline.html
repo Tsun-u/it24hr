@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipelining　管線｜計算機組織｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="管線（Pipelining）：手搖飲店只有一位店員，一杯從點單、搖飲料、封膜到結帳要 4 分鐘。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/co/pipeline.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/co/pipeline.html">
+<meta property="og:title" content="Pipelining　管線｜計算機組織｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="管線（Pipelining）：手搖飲店只有一位店員，一杯從點單、搖飲料、封膜到結帳要 4 分鐘。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pipelining 管線","description":"管線（Pipelining）：手搖飲店只有一位店員，一杯從點單、搖飲料、封膜到結帳要 4 分鐘。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機組織","url":"https://tsun-u.github.io/it24hr/csie/co/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/co/pipeline.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機組織</a>
+<h2 class="csie-course-title">計算機組織</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="twos_complement.html"><span class="mono">Two's Complement</span><small>2 的補數</small></a><a class="cr-item" href="floating_point.html"><span class="mono">Floating Point</span><small>浮點數</small></a><a class="cr-item" href="instruction.html"><span class="mono">Instructions</span><small>指令與機器語言</small></a><a class="cr-item" href="datapath.html"><span class="mono">Datapath</span><small>處理器怎麼執行一道指令</small></a><a class="cr-item" href="performance.html"><span class="mono">Performance</span><small>效能與 Amdahl 定律</small></a><a class="cr-item on" href="pipeline.html"><span class="mono">Pipelining</span><small>管線</small></a><a class="cr-item" href="pipeline_hazard.html"><span class="mono">Pipeline Hazards</span><small>管線危障</small></a><a class="cr-item" href="cache.html"><span class="mono">Cache</span><small>快取</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Pipelining　管線</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">管線（pipeline）是把一道指令的工作切成幾站，上一道往下一站走，下一道就跟著進來，讓幾道指令同時各在不同的站。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">手搖飲店只有一位店員，一杯從點單、搖飲料、封膜到結帳要 4 分鐘。現在排了 10 個人，最後一位要等 40 分鐘。老闆多請了三個人，每個人的手腳都跟原本那位一樣快。最後一位可以少等多久？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>手搖飲店的吧台、自助餐的取餐動線、工廠的生產線：每個人只做一站，東西一站一站往下傳。</li><li>洗衣服：第一批進烘衣機的時候，第二批就可以進洗衣機，不用等第一批摺完。</li><li>現在手機和電腦的處理器全部都用管線，而且切得比五站更細，常見的是十幾站。</li><li>軟體也借了這個想法和名字：資料處理的 pipeline 把工作切成幾個步驟，前一批資料還沒走完，下一批就進來了。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>對應到手搖飲店：一杯飲料是一道指令，吧台的每一站是處理器的一個階段，一個人從頭做到尾就是一次只做一道指令。上一頁的五站（擷取、解碼、執行、記憶體、寫回）正好可以當管線的五站。</p><p>一次只做一道的時候，一道指令走完五站，下一道才開始。可是指令 1 在解碼的時候，擷取那一站的硬體是閒著的。管線的想法就是不讓它閒著：指令 1 往前走到解碼，指令 2 馬上進擷取；下一拍兩道各往前一站，指令 3 再進來。</p><p>算一下要幾拍。三道指令、五站：一次一道是 3 × 5 = 15 拍。管線的第一道要 5 拍才走完，之後每一拍走完一道，一共 5 + 2 = 7 拍，大約快 2.1 倍。指令越多越接近 5 倍：十萬道指令是 500,000 拍對 100,004 拍。站數就是加速的上限。</p><p>管線沒有讓任何一道指令變快，每一道還是要走五站。變多的是每一拍做完幾道，也就是處理量。 <a class="cr-link cr-see" href="performance.html" target="_blank" rel="noopener">→ 效能與 Amdahl 定律</a></p><p>要讓五站同時做不同的指令，站和站之間要加一組管線暫存器（pipeline register），把這一站算好的東西存起來，下一拍交給下一站，前後兩道指令的資料才不會混在一起。時脈週期照最慢的那一站來定，所以五站的工作量要切得盡量平均。</p><p>這一頁的三道指令彼此不相干，所以可以一道接一道進來。如果下一道指令要用上一道還沒算完的結果，管線就得多做一些處理。 <a class="cr-link cr-see" href="pipeline_hazard.html" target="_blank" rel="noopener">→ 管線危障</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>管線讓每道指令做得比較快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每道指令還是要走完五站。管線讓五站同時各做一道，所以同一段時間做完的指令變多。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>管線是把一道指令的五個步驟同時做</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>同一道指令的五站還是照順序走。同時在做的是五道不同的指令，各在不同的站。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>切成五站就一定快五倍</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>五倍是上限。前面幾拍管線還沒填滿；各站的工作量切不平均，時脈就得照最慢的那一站；指令之間互相等待也會浪費幾拍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>站切得越多越快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每多一站就多一組管線暫存器的時間，而且分支猜錯時要丟掉的指令也變多。切到某個程度，再切反而變慢。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>管線要準備五套硬體</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還是同一條資料路徑，只是在站和站之間加了暫存器，讓每一站都能同時工作。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define STAGES 5
+
+/* 一次只做一道：每道指令佔滿 5 拍 */
+long single_cycles(long n) { return n * STAGES; }
+
+/* 管線：第一道要 5 拍，之後每一拍做完一道 */
+long pipeline_cycles(long n) { return STAGES + (n - 1); }
+
+int main(void) {
+    long n = 3, many = 100000;
+    printf(&quot;single: %ld cycles / pipeline: %ld cycles / speedup: %.2f / %ld instructions: %.2f\n&quot;,
+           single_cycles(n), pipeline_cycles(n), (double)single_cycles(n) / pipeline_cycles(n),
+           many, (double)single_cycles(many) / pipeline_cycles(many));
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define STAGES 5
+
+/* 一拍一拍模擬。stage[k] 是第 k 站現在在做第幾道指令（0 是空的）；
+   gap 是下一道指令晚幾拍進來：管線是 1，一次只做一道是 5 */
+long simulate(long n, int gap) {
+    long stage[STAGES] = {0};
+    long next = 1, done = 0, cycles = 0;
+    while (done &lt; n) {
+        for (int k = STAGES - 1; k &gt; 0; k--) stage[k] = stage[k - 1];  /* 每道指令往前一站 */
+        stage[0] = (next &lt;= n &amp;&amp; cycles % gap == 0) ? next++ : 0;       /* 輪到了才放新的一道進來 */
+        cycles++;
+        if (stage[STAGES - 1] != 0) done++;                            /* 到了最後一站，這一拍做完 */
+    }
+    return cycles;
+}
+
+int main(void) {
+    long n = 3, many = 100000;
+    printf(&quot;single: %ld cycles / pipeline: %ld cycles / speedup: %.2f / %ld instructions: %.2f\n&quot;,
+           simulate(n, STAGES), simulate(n, 1), (double)simulate(n, STAGES) / simulate(n, 1),
+           many, (double)simulate(many, STAGES) / simulate(many, 1));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+const int STAGES = 5;
+
+// 一次只做一道：每道指令佔滿 5 拍
+long single_cycles(long n) { return n * STAGES; }
+
+// 管線：第一道要 5 拍，之後每一拍做完一道
+long pipeline_cycles(long n) { return STAGES + (n - 1); }
+
+int main() {
+    long n = 3, many = 100000;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; &quot;single: &quot; &lt;&lt; single_cycles(n) &lt;&lt; &quot; cycles / pipeline: &quot; &lt;&lt; pipeline_cycles(n) &lt;&lt; &quot; cycles / speedup: &quot;
+              &lt;&lt; static_cast&lt;double&gt;(single_cycles(n)) / pipeline_cycles(n) &lt;&lt; &quot; / &quot; &lt;&lt; many &lt;&lt; &quot; instructions: &quot;
+              &lt;&lt; static_cast&lt;double&gt;(single_cycles(many)) / pipeline_cycles(many) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;array&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+const int STAGES = 5;
+
+// 一拍一拍模擬。stage[k] 是第 k 站現在在做第幾道指令（0 是空的）；
+// gap 是下一道指令晚幾拍進來：管線是 1，一次只做一道是 5
+long simulate(long n, int gap) {
+    std::array&lt;long, STAGES&gt; stage{};
+    long next = 1, done = 0, cycles = 0;
+    while (done &lt; n) {
+        for (int k = STAGES - 1; k &gt; 0; k--) stage[k] = stage[k - 1];  // 每道指令往前一站
+        stage[0] = (next &lt;= n &amp;&amp; cycles % gap == 0) ? next++ : 0;       // 輪到了才放新的一道進來
+        cycles++;
+        if (stage[STAGES - 1] != 0) done++;                            // 到了最後一站，這一拍做完
+    }
+    return cycles;
+}
+
+int main() {
+    long n = 3, many = 100000;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; &quot;single: &quot; &lt;&lt; simulate(n, STAGES) &lt;&lt; &quot; cycles / pipeline: &quot; &lt;&lt; simulate(n, 1) &lt;&lt; &quot; cycles / speedup: &quot;
+              &lt;&lt; static_cast&lt;double&gt;(simulate(n, STAGES)) / simulate(n, 1) &lt;&lt; &quot; / &quot; &lt;&lt; many &lt;&lt; &quot; instructions: &quot;
+              &lt;&lt; static_cast&lt;double&gt;(simulate(many, STAGES)) / simulate(many, 1) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    static final int STAGES = 5;
+
+    // 一次只做一道：每道指令佔滿 5 拍
+    static long singleCycles(long n) { return n * STAGES; }
+
+    // 管線：第一道要 5 拍，之後每一拍做完一道
+    static long pipelineCycles(long n) { return STAGES + (n - 1); }
+
+    public static void main(String[] args) {
+        long n = 3, many = 100000;
+        System.out.println(String.format(&quot;single: %d cycles / pipeline: %d cycles / speedup: %.2f / %d instructions: %.2f&quot;,
+            singleCycles(n), pipelineCycles(n), (double) singleCycles(n) / pipelineCycles(n),
+            many, (double) singleCycles(many) / pipelineCycles(many)));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int STAGES = 5;
+
+    // 一拍一拍模擬。stage[k] 是第 k 站現在在做第幾道指令（0 是空的）；
+    // gap 是下一道指令晚幾拍進來：管線是 1，一次只做一道是 5
+    static long simulate(long n, int gap) {
+        long[] stage = new long[STAGES];
+        long next = 1, done = 0, cycles = 0;
+        while (done &lt; n) {
+            for (int k = STAGES - 1; k &gt; 0; k--) stage[k] = stage[k - 1];  // 每道指令往前一站
+            stage[0] = (next &lt;= n &amp;&amp; cycles % gap == 0) ? next++ : 0;       // 輪到了才放新的一道進來
+            cycles++;
+            if (stage[STAGES - 1] != 0) done++;                            // 到了最後一站，這一拍做完
+        }
+        return cycles;
+    }
+
+    public static void main(String[] args) {
+        long n = 3, many = 100000;
+        System.out.println(String.format(&quot;single: %d cycles / pipeline: %d cycles / speedup: %.2f / %d instructions: %.2f&quot;,
+            simulate(n, STAGES), simulate(n, 1), (double) simulate(n, STAGES) / simulate(n, 1),
+            many, (double) simulate(many, STAGES) / simulate(many, 1)));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">STAGES = 5
+
+
+def single_cycles(n):
+    &quot;&quot;&quot;一次只做一道：每道指令佔滿 5 拍&quot;&quot;&quot;
+    return n * STAGES
+
+
+def pipeline_cycles(n):
+    &quot;&quot;&quot;管線：第一道要 5 拍，之後每一拍做完一道&quot;&quot;&quot;
+    return STAGES + (n - 1)
+
+
+n, many = 3, 100000
+print(f&quot;single: {single_cycles(n)} cycles / pipeline: {pipeline_cycles(n)} cycles / &quot;
+      f&quot;speedup: {single_cycles(n) / pipeline_cycles(n):.2f} / &quot;
+      f&quot;{many} instructions: {single_cycles(many) / pipeline_cycles(many):.2f}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">STAGES = 5
+
+
+def simulate(n, gap):
+    &quot;&quot;&quot;一拍一拍模擬。stage[k] 是第 k 站現在在做第幾道指令（0 是空的）；
+    gap 是下一道指令晚幾拍進來：管線是 1，一次只做一道是 5&quot;&quot;&quot;
+    stage = [0] * STAGES
+    next_one, done, cycles = 1, 0, 0
+    while done &lt; n:
+        stage = [0] + stage[:-1]                # 每道指令往前一站
+        if next_one &lt;= n and cycles % gap == 0:  # 輪到了才放新的一道進來
+            stage[0] = next_one
+            next_one += 1
+        cycles += 1
+        if stage[-1] != 0:                      # 到了最後一站，這一拍做完
+            done += 1
+    return cycles
+
+
+n, many = 3, 100000
+print(f&quot;single: {simulate(n, STAGES)} cycles / pipeline: {simulate(n, 1)} cycles / &quot;
+      f&quot;speedup: {simulate(n, STAGES) / simulate(n, 1):.2f} / &quot;
+      f&quot;{many} instructions: {simulate(many, STAGES) / simulate(many, 1):.2f}&quot;)</pre><p class="cr-out mono">輸出：single: 15 cycles / pipeline: 7 cycles / speedup: 2.14 / 100000 instructions: 5.00</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">四個人各顧一站：第一杯還是要 4 分鐘，但從那之後每 1 分鐘就出一杯，10 杯只要 13 分鐘，最後一位少等 27 分鐘。每一杯都沒有做得比較快，變多的是同一段時間裡做完幾杯。下次看到生產線、自助餐的取餐動線，你就知道：那是一條管線，處理器裡每一拍也是這樣同時做著好幾道指令。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/co/cache.js"></script>
+<script src="../../classroom/co/datapath.js"></script>
+<script src="../../classroom/co/floating_point.js"></script>
+<script src="../../classroom/co/instruction.js"></script>
+<script src="../../classroom/co/performance.js"></script>
+<script src="../../classroom/co/pipeline.js"></script>
+<script src="../../classroom/co/pipeline_hazard.js"></script>
+<script src="../../classroom/co/twos_complement.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

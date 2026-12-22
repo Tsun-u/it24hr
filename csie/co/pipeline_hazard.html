@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Hazards　管線危障｜計算機組織｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="管線危障（Pipeline Hazards）：你和同事合寫一份報告，你這一段要用到他那一段算出來的總金額。他其實已經算好了，只是要等整段寫完，才會貼進共用文件。你要停下來等他貼，還是有別的辦法？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/co/pipeline_hazard.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/co/pipeline_hazard.html">
+<meta property="og:title" content="Pipeline Hazards　管線危障｜計算機組織｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="管線危障（Pipeline Hazards）：你和同事合寫一份報告，你這一段要用到他那一段算出來的總金額。他其實已經算好了，只是要等整段寫完，才會貼進共用文件。你要停下來等他貼，還是有別的辦法？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pipeline Hazards 管線危障","description":"管線危障（Pipeline Hazards）：你和同事合寫一份報告，你這一段要用到他那一段算出來的總金額。他其實已經算好了，只是要等整段寫完，才會貼進共用文件。你要停下來等他貼，還是有別的辦法？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機組織","url":"https://tsun-u.github.io/it24hr/csie/co/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/co/pipeline_hazard.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機組織</a>
+<h2 class="csie-course-title">計算機組織</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="twos_complement.html"><span class="mono">Two's Complement</span><small>2 的補數</small></a><a class="cr-item" href="floating_point.html"><span class="mono">Floating Point</span><small>浮點數</small></a><a class="cr-item" href="instruction.html"><span class="mono">Instructions</span><small>指令與機器語言</small></a><a class="cr-item" href="datapath.html"><span class="mono">Datapath</span><small>處理器怎麼執行一道指令</small></a><a class="cr-item" href="performance.html"><span class="mono">Performance</span><small>效能與 Amdahl 定律</small></a><a class="cr-item" href="pipeline.html"><span class="mono">Pipelining</span><small>管線</small></a><a class="cr-item on" href="pipeline_hazard.html"><span class="mono">Pipeline Hazards</span><small>管線危障</small></a><a class="cr-item" href="cache.html"><span class="mono">Cache</span><small>快取</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Pipeline Hazards　管線危障</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">管線危障（pipeline hazard）是管線裡的指令沒辦法照原本的節拍往下走的狀況：下一道要用的東西，上一道還沒準備好。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你和同事合寫一份報告，你這一段要用到他那一段算出來的總金額。他其實已經算好了，只是要等整段寫完，才會貼進共用文件。你要停下來等他貼，還是有別的辦法？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>同一段有 if 的迴圈，資料先排序過再跑，可能快上好幾倍。排序之後 if 的結果很規律，處理器幾乎每次都猜對，不用丟掉重來。</li><li>編譯器會調整指令的順序：把「讀記憶體」和「馬上用到它」的兩道指令之間塞一道不相干的指令，剛好補掉要等的那一拍。</li><li>現在的處理器裡有專門猜分支的電路（分支預測器），會記住每個分支過去怎麼走，猜對的比例通常超過九成。</li><li>2018 年公開的 Spectre 漏洞：處理器猜錯時，先做的那幾道指令雖然被丟掉，卻在快取裡留下痕跡，攻擊者可以從這些痕跡推出不該看到的資料。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>對應到報告：同事算出數字是指令在執行站算出結果；貼進共用文件是寫回暫存器；直接問他是前饋；他還沒算出來、你只能等，是暫停。管線讓好幾道指令同時在不同的站，後面的指令就可能需要前面的指令還沒交出來的東西，這種狀況統稱危障（hazard），分成三種。</p><p>第一種是資料危障（data hazard）：下一道指令要讀的暫存器，上一道還沒寫進去。例如 add x5, x6, x7 之後接 sub x8, x5, x9。add 在第 5 拍才把結果寫回 x5，可是 sub 在第 3 拍就進了解碼站去讀 x5。什麼都不處理的話，sub 讀到的是舊的值，答案就錯了。</p><p>最直接的解法是暫停（stall）：讓 sub 在原地等，等到 add 寫回的那一拍再讀。等的那幾拍，後面的站沒有事做，像管線裡跑過一顆氣泡（bubble）。答案對了，但多花 2 拍。</p><p>比較好的解法是前饋（forwarding，也叫 bypassing）：add 的結果其實在第 3 拍的執行站就算出來了，只是還沒寫回。那就多拉幾條線，把算好的值直接送到下一道指令的 ALU 入口。sub 第 4 拍進執行站時剛好拿到，一拍都不用等。</p><p>前饋也有救不了的時候：如果前一道是 lw，資料要到第 4 拍的記憶體站才讀出來，下一道指令第 4 拍就要進執行站，來不及。這種「讀完馬上用」的情況，處理器會先停 1 拍，再把資料前饋過去。</p><p>第二種是控制危障（control hazard）：分支指令要算完才知道下一道該拿哪裡的指令，可是管線每一拍都要抓新的指令進來。處理器的做法是先猜一邊繼續抓（分支預測，branch prediction），猜對就沒事；猜錯就把已經抓進來的幾道丟掉（flush），從正確的位址重新抓。這一頁假設分支在執行站才知道結果，所以猜錯要丟 2 道；越晚才知道結果的設計，猜錯丟得越多。</p><p>第三種是結構危障（structural hazard）：兩道指令在同一拍要用同一個硬體。五站的設計把指令記憶體和資料記憶體分開、讓暫存器同一拍先寫後讀，就是為了避開它。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有了前饋，資料危障就完全不用等</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>前一道是 lw、下一道馬上用它讀出來的值時，資料要到記憶體站才有，前饋也來不及，還是要停 1 拍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>前饋是把結果提早寫進暫存器</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>暫存器還是在寫回站才寫。前饋是另外拉線，把執行站或記憶體站剛算好的值直接送到下一道指令的 ALU 入口。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>分支猜錯，程式的結果就會錯</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>猜錯的那幾道指令在寫進暫存器或記憶體之前就被丟掉，結果不受影響，只是白花了幾拍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>暫停的時候整條管線都停下來</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有等的那道指令和排在它後面的停住。前面的指令繼續往前走，它們走完，等的人才拿得到結果。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>危障是程式寫錯造成的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>程式沒有錯，這是管線讓指令重疊執行帶來的副作用。處理器的硬體會自己偵測並處理，程式看到的結果跟一道一道做完全一樣。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define COUNT 4
+
+/* 指令：名字、寫哪個暫存器（0 代表不寫）、讀哪兩個暫存器 */
+struct instruction { const char *name; int rd, rs1, rs2; };
+struct instruction program[COUNT] = {{&quot;lw&quot;, 5, 0, 0}, {&quot;lw&quot;, 6, 0, 0}, {&quot;add&quot;, 7, 5, 6}, {&quot;sw&quot;, 0, 0, 7}};
+
+int max(int a, int b) { return a &gt; b ? a : b; }
+
+/* 排時刻表：算每道指令的解碼站在第幾拍，回傳總共幾拍。
+   mode 0 假設沒有相依；1 沒有前饋，要等寫回；2 有前饋 */
+int total_cycles(int mode) {
+    int ready[32] = {0};  /* 每個暫存器的新值，最早第幾拍的解碼站可以用 */
+    int decode = 1;
+    for (int i = 0; i &lt; COUNT; i++) {
+        struct instruction now = program[i];
+        decode = max(decode + 1, max(ready[now.rs1], ready[now.rs2]));
+        if (now.rd == 0 || mode == 0) continue;
+        if (mode == 1) ready[now.rd] = decode + 3;                           /* 寫回那一拍才讀得到 */
+        else ready[now.rd] = decode + (strcmp(now.name, &quot;lw&quot;) == 0 ? 2 : 1); /* lw 要到記憶體站，其他在執行站 */
+    }
+    return decode + 3;  /* 解碼之後還有執行、記憶體、寫回 */
+}
+
+int main(void) {
+    printf(&quot;no hazards: %d cycles / without forwarding: %d cycles / with forwarding: %d cycles\n&quot;,
+           total_cycles(0), total_cycles(1), total_cycles(2));
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define COUNT 4
+
+struct instruction { const char *name; int rd, rs1, rs2; };
+struct instruction program[COUNT] = {{&quot;lw&quot;, 5, 0, 0}, {&quot;lw&quot;, 6, 0, 0}, {&quot;add&quot;, 7, 5, 6}, {&quot;sw&quot;, 0, 0, 7}};
+
+/* 手算的做法：對每個要讀的暫存器，往回找最近一道寫它的指令，看要等到第幾拍。
+   gap 是「寫的那道解碼之後，隔幾拍讀的那道才能解碼」：沒有前饋 3；有前饋時 lw 是 2、其他是 1 */
+int wait_for(int reg, int i, const int decode[], int forwarding) {
+    if (reg == 0) return 0;  /* x0 永遠是 0，不用等 */
+    for (int j = i - 1; j &gt;= 0; j--) {
+        if (program[j].rd != reg) continue;
+        int gap = !forwarding ? 3 : strcmp(program[j].name, &quot;lw&quot;) == 0 ? 2 : 1;
+        return decode[j] + gap;
+    }
+    return 0;
+}
+
+/* mode 0 假設沒有相依；1 沒有前饋；2 有前饋 */
+int total_cycles(int mode) {
+    int decode[COUNT];
+    for (int i = 0; i &lt; COUNT; i++) {
+        decode[i] = i == 0 ? 2 : decode[i - 1] + 1;
+        if (mode == 0) continue;
+        int need1 = wait_for(program[i].rs1, i, decode, mode == 2);
+        int need2 = wait_for(program[i].rs2, i, decode, mode == 2);
+        if (need1 &gt; decode[i]) decode[i] = need1;
+        if (need2 &gt; decode[i]) decode[i] = need2;
+    }
+    return decode[COUNT - 1] + 3;
+}
+
+int main(void) {
+    printf(&quot;no hazards: %d cycles / without forwarding: %d cycles / with forwarding: %d cycles\n&quot;,
+           total_cycles(0), total_cycles(1), total_cycles(2));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 指令：名字、寫哪個暫存器（0 代表不寫）、讀哪些暫存器
+struct Instruction { std::string name; int rd; std::vector&lt;int&gt; sources; };
+const std::vector&lt;Instruction&gt; program = {{&quot;lw&quot;, 5, {0}}, {&quot;lw&quot;, 6, {0}}, {&quot;add&quot;, 7, {5, 6}}, {&quot;sw&quot;, 0, {7, 0}}};
+
+// 排時刻表：算每道指令的解碼站在第幾拍，回傳總共幾拍。
+// mode 0 假設沒有相依；1 沒有前饋，要等寫回；2 有前饋
+int total_cycles(int mode) {
+    std::map&lt;int, int&gt; ready;  // 暫存器 → 它的新值最早第幾拍的解碼站可以用
+    int decode = 1;
+    for (const Instruction &amp;now : program) {
+        decode += 1;
+        for (int reg : now.sources) decode = std::max(decode, ready[reg]);
+        if (now.rd == 0 || mode == 0) continue;
+        if (mode == 1) ready[now.rd] = decode + 3;                 // 寫回那一拍才讀得到
+        else ready[now.rd] = decode + (now.name == &quot;lw&quot; ? 2 : 1);  // lw 要到記憶體站，其他在執行站
+    }
+    return decode + 3;  // 解碼之後還有執行、記憶體、寫回
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;no hazards: &quot; &lt;&lt; total_cycles(0) &lt;&lt; &quot; cycles / without forwarding: &quot; &lt;&lt; total_cycles(1)
+              &lt;&lt; &quot; cycles / with forwarding: &quot; &lt;&lt; total_cycles(2) &lt;&lt; &quot; cycles\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Instruction { std::string name; int rd, rs1, rs2; };
+const std::vector&lt;Instruction&gt; program = {{&quot;lw&quot;, 5, 0, 0}, {&quot;lw&quot;, 6, 0, 0}, {&quot;add&quot;, 7, 5, 6}, {&quot;sw&quot;, 0, 0, 7}};
+
+// 手算的做法：對每個要讀的暫存器，往回找最近一道寫它的指令，看要等到第幾拍。
+// gap 是「寫的那道解碼之後，隔幾拍讀的那道才能解碼」：沒有前饋 3；有前饋時 lw 是 2、其他是 1
+int wait_for(int reg, int i, const std::vector&lt;int&gt; &amp;decode, bool forwarding) {
+    if (reg == 0) return 0;  // x0 永遠是 0，不用等
+    for (int j = i - 1; j &gt;= 0; j--) {
+        if (program[j].rd != reg) continue;
+        int gap = !forwarding ? 3 : program[j].name == &quot;lw&quot; ? 2 : 1;
+        return decode[j] + gap;
+    }
+    return 0;
+}
+
+// mode 0 假設沒有相依；1 沒有前饋；2 有前饋
+int total_cycles(int mode) {
+    std::vector&lt;int&gt; decode(program.size());
+    for (int i = 0; i &lt; static_cast&lt;int&gt;(program.size()); i++) {
+        decode[i] = i == 0 ? 2 : decode[i - 1] + 1;
+        if (mode == 0) continue;
+        int need1 = wait_for(program[i].rs1, i, decode, mode == 2);
+        int need2 = wait_for(program[i].rs2, i, decode, mode == 2);
+        if (need1 &gt; decode[i]) decode[i] = need1;
+        if (need2 &gt; decode[i]) decode[i] = need2;
+    }
+    return decode.back() + 3;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;no hazards: &quot; &lt;&lt; total_cycles(0) &lt;&lt; &quot; cycles / without forwarding: &quot; &lt;&lt; total_cycles(1)
+              &lt;&lt; &quot; cycles / with forwarding: &quot; &lt;&lt; total_cycles(2) &lt;&lt; &quot; cycles\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    // 指令：名字、寫哪個暫存器（0 代表不寫）、讀哪些暫存器
+    record Instruction(String name, int rd, List&lt;Integer&gt; sources) {}
+
+    static final List&lt;Instruction&gt; PROGRAM = List.of(
+        new Instruction(&quot;lw&quot;, 5, List.of(0)), new Instruction(&quot;lw&quot;, 6, List.of(0)),
+        new Instruction(&quot;add&quot;, 7, List.of(5, 6)), new Instruction(&quot;sw&quot;, 0, List.of(7, 0)));
+
+    // 排時刻表：算每道指令的解碼站在第幾拍，回傳總共幾拍。
+    // mode 0 假設沒有相依；1 沒有前饋，要等寫回；2 有前饋
+    static int totalCycles(int mode) {
+        Map&lt;Integer, Integer&gt; ready = new HashMap&lt;&gt;();  // 暫存器 → 它的新值最早第幾拍的解碼站可以用
+        int decode = 1;
+        for (Instruction now : PROGRAM) {
+            decode += 1;
+            for (int reg : now.sources()) decode = Math.max(decode, ready.getOrDefault(reg, 0));
+            if (now.rd() == 0 || mode == 0) continue;
+            if (mode == 1) ready.put(now.rd(), decode + 3);                           // 寫回那一拍才讀得到
+            else ready.put(now.rd(), decode + (now.name().equals(&quot;lw&quot;) ? 2 : 1));     // lw 要到記憶體站，其他在執行站
+        }
+        return decode + 3;  // 解碼之後還有執行、記憶體、寫回
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;no hazards: &quot; + totalCycles(0) + &quot; cycles / without forwarding: &quot; + totalCycles(1)
+            + &quot; cycles / with forwarding: &quot; + totalCycles(2) + &quot; cycles&quot;);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final String[] NAME = {&quot;lw&quot;, &quot;lw&quot;, &quot;add&quot;, &quot;sw&quot;};
+    static final int[] RD = {5, 6, 7, 0};   // 寫哪個暫存器（0 代表不寫）
+    static final int[] RS1 = {0, 0, 5, 0};  // 讀哪兩個暫存器
+    static final int[] RS2 = {0, 0, 6, 7};
+
+    // 手算的做法：對每個要讀的暫存器，往回找最近一道寫它的指令，看要等到第幾拍。
+    // gap 是「寫的那道解碼之後，隔幾拍讀的那道才能解碼」：沒有前饋 3；有前饋時 lw 是 2、其他是 1
+    static int waitFor(int reg, int i, int[] decode, boolean forwarding) {
+        if (reg == 0) return 0;  // x0 永遠是 0，不用等
+        for (int j = i - 1; j &gt;= 0; j--) {
+            if (RD[j] != reg) continue;
+            int gap = !forwarding ? 3 : NAME[j].equals(&quot;lw&quot;) ? 2 : 1;
+            return decode[j] + gap;
+        }
+        return 0;
+    }
+
+    // mode 0 假設沒有相依；1 沒有前饋；2 有前饋
+    static int totalCycles(int mode) {
+        int[] decode = new int[NAME.length];
+        for (int i = 0; i &lt; NAME.length; i++) {
+            decode[i] = i == 0 ? 2 : decode[i - 1] + 1;
+            if (mode == 0) continue;
+            decode[i] = Math.max(decode[i], waitFor(RS1[i], i, decode, mode == 2));
+            decode[i] = Math.max(decode[i], waitFor(RS2[i], i, decode, mode == 2));
+        }
+        return decode[NAME.length - 1] + 3;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;no hazards: &quot; + totalCycles(0) + &quot; cycles / without forwarding: &quot; + totalCycles(1)
+            + &quot; cycles / with forwarding: &quot; + totalCycles(2) + &quot; cycles&quot;);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 指令：名字、寫哪個暫存器（0 代表不寫）、讀哪些暫存器
+PROGRAM = [(&quot;lw&quot;, 5, [0]), (&quot;lw&quot;, 6, [0]), (&quot;add&quot;, 7, [5, 6]), (&quot;sw&quot;, 0, [7, 0])]
+
+
+def total_cycles(mode):
+    &quot;&quot;&quot;排時刻表：算每道指令的解碼站在第幾拍，回傳總共幾拍。
+    mode 0 假設沒有相依；1 沒有前饋，要等寫回；2 有前饋&quot;&quot;&quot;
+    ready = {}  # 暫存器 → 它的新值最早第幾拍的解碼站可以用
+    decode = 1
+    for name, rd, sources in PROGRAM:
+        decode = max([decode + 1] + [ready.get(reg, 0) for reg in sources])
+        if rd == 0 or mode == 0:
+            continue
+        if mode == 1:
+            ready[rd] = decode + 3                         # 寫回那一拍才讀得到
+        else:
+            ready[rd] = decode + (2 if name == &quot;lw&quot; else 1)  # lw 要到記憶體站，其他在執行站
+    return decode + 3  # 解碼之後還有執行、記憶體、寫回
+
+
+print(f&quot;no hazards: {total_cycles(0)} cycles / without forwarding: {total_cycles(1)} cycles / &quot;
+      f&quot;with forwarding: {total_cycles(2)} cycles&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">PROGRAM = [(&quot;lw&quot;, 5, [0]), (&quot;lw&quot;, 6, [0]), (&quot;add&quot;, 7, [5, 6]), (&quot;sw&quot;, 0, [7, 0])]
+
+
+def wait_for(reg, i, decode, forwarding):
+    &quot;&quot;&quot;手算的做法：對每個要讀的暫存器，往回找最近一道寫它的指令，看要等到第幾拍。
+    gap 是「寫的那道解碼之後，隔幾拍讀的那道才能解碼」：沒有前饋 3；有前饋時 lw 是 2、其他是 1&quot;&quot;&quot;
+    if reg == 0:
+        return 0  # x0 永遠是 0，不用等
+    for j in range(i - 1, -1, -1):
+        name, rd, _ = PROGRAM[j]
+        if rd != reg:
+            continue
+        gap = 3 if not forwarding else 2 if name == &quot;lw&quot; else 1
+        return decode[j] + gap
+    return 0
+
+
+def total_cycles(mode):
+    &quot;&quot;&quot;mode 0 假設沒有相依；1 沒有前饋；2 有前饋&quot;&quot;&quot;
+    decode = []
+    for i, (_, _, sources) in enumerate(PROGRAM):
+        when = decode[i - 1] + 1 if i else 2
+        if mode != 0:
+            for reg in sources:
+                when = max(when, wait_for(reg, i, decode, mode == 2))
+        decode.append(when)
+    return decode[-1] + 3
+
+
+print(f&quot;no hazards: {total_cycles(0)} cycles / without forwarding: {total_cycles(1)} cycles / &quot;
+      f&quot;with forwarding: {total_cycles(2)} cycles&quot;)</pre><p class="cr-out mono">輸出：no hazards: 8 cycles / without forwarding: 12 cycles / with forwarding: 9 cycles</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">直接問他那個數字就好，不用等共用文件更新；只有他還沒算出來的時候，才真的需要等。處理器也是這樣：結果一算出來就直接送給下一道指令（前饋），來不及的才停一拍（暫停），遇到分支就先猜一邊、猜錯再丟掉重來。下次聽到「這顆處理器的分支預測很準」，你就知道：它在說猜錯重來的次數很少。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/co/cache.js"></script>
+<script src="../../classroom/co/datapath.js"></script>
+<script src="../../classroom/co/floating_point.js"></script>
+<script src="../../classroom/co/instruction.js"></script>
+<script src="../../classroom/co/performance.js"></script>
+<script src="../../classroom/co/pipeline.js"></script>
+<script src="../../classroom/co/pipeline_hazard.js"></script>
+<script src="../../classroom/co/twos_complement.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

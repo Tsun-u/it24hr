@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Performance　效能與 Amdahl 定律｜計算機組織｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="效能與 Amdahl 定律（Performance）：你每天通勤一小時：搭車 40 分鐘，走路 20 分鐘。最近開了一條新的快線，搭車的速度快了一倍。通勤時間會變成半小時嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/co/performance.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/co/performance.html">
+<meta property="og:title" content="Performance　效能與 Amdahl 定律｜計算機組織｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="效能與 Amdahl 定律（Performance）：你每天通勤一小時：搭車 40 分鐘，走路 20 分鐘。最近開了一條新的快線，搭車的速度快了一倍。通勤時間會變成半小時嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Performance 效能與 Amdahl 定律","description":"效能與 Amdahl 定律（Performance）：你每天通勤一小時：搭車 40 分鐘，走路 20 分鐘。最近開了一條新的快線，搭車的速度快了一倍。通勤時間會變成半小時嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機組織","url":"https://tsun-u.github.io/it24hr/csie/co/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/co/performance.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機組織</a>
+<h2 class="csie-course-title">計算機組織</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="twos_complement.html"><span class="mono">Two's Complement</span><small>2 的補數</small></a><a class="cr-item" href="floating_point.html"><span class="mono">Floating Point</span><small>浮點數</small></a><a class="cr-item" href="instruction.html"><span class="mono">Instructions</span><small>指令與機器語言</small></a><a class="cr-item" href="datapath.html"><span class="mono">Datapath</span><small>處理器怎麼執行一道指令</small></a><a class="cr-item on" href="performance.html"><span class="mono">Performance</span><small>效能與 Amdahl 定律</small></a><a class="cr-item" href="pipeline.html"><span class="mono">Pipelining</span><small>管線</small></a><a class="cr-item" href="pipeline_hazard.html"><span class="mono">Pipeline Hazards</span><small>管線危障</small></a><a class="cr-item" href="cache.html"><span class="mono">Cache</span><small>快取</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Performance　效能與 Amdahl 定律</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">Amdahl 定律（Amdahl's law）是一條算式：只改善系統的其中一部分時，用它算整體會快多少。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你每天通勤一小時：搭車 40 分鐘，走路 20 分鐘。最近開了一條新的快線，搭車的速度快了一倍。通勤時間會變成半小時嗎？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>舊電腦開機很慢，換一顆固態硬碟（SSD）通常比換處理器有感：開機的時間大部分花在從硬碟讀資料，那才是佔最多的那一段。</li><li>新手機的廣告說處理器快 20%，打開 App 卻沒有快 20%：打開 App 的時間還包括讀取儲存空間和等網路，處理器在算的只是其中一段。</li><li>八核心的處理器不會讓程式快八倍。程式裡總有一段只能一步一步做；假設九成的工作可以分給八個核心，整體大約快 4.7 倍，核心再多也到不了 10 倍。</li><li>比較兩顆處理器不能只看時脈幾 GHz。同一支程式在不同的處理器上，要做的指令數、每道指令花幾個時脈週期都可能不一樣。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>在這門課裡，效能（performance）看的是時間：一支程式從開始到跑完要多久，越短越好。說「A 比 B 快 2 倍」，意思是 B 的時間除以 A 的時間等於 2，這個比值叫加速倍數（speedup）。</p><p>處理器跑一支程式的時間由三個數字相乘：程式要做幾道指令、平均每道指令花幾個時脈週期（cycles per instruction，CPI）、一個時脈週期多長。例如 10 億道指令、CPI 是 2、時脈 2 GHz（一個週期 0.5 奈秒），就是 10 億 × 2 × 0.5 奈秒 = 1 秒。想讓程式變快，就是想辦法讓這三個數字的其中一個變小，又不讓另外兩個變大太多。</p><p>只加速其中一段時，整體快多少？把時間拆成兩塊：會變快的那一塊，和不受影響的那一塊。新的時間 = 不受影響的時間 + 會變快的時間 ÷ 加速的倍數。通勤的例子：20 + 40 ÷ 2 = 40 分，整體快 60 ÷ 40 = 1.5 倍。</p><p>寫成公式就是 Amdahl 定律：會變快的那一段原本佔全部的比例是 f，它快了 s 倍，整體的加速倍數 = 1 ÷ ((1 − f) + f ÷ s)。s 再大，f ÷ s 頂多變成 0，所以上限是 1 ÷ (1 − f)。搭車佔三分之二，上限就是 3 倍；走路只佔三分之一，上限是 1.5 倍。</p><p>所以改善之前要先量：哪一段佔最多時間，就先改那一段。課本把這個原則叫做「讓常見的情況變快」（make the common case fast）。另外，效能還有另一種看法叫處理量（throughput），看的是單位時間做完幾件工作；伺服器比較在意它，個人裝置比較在意每一件事等多久（回應時間，response time）。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>某一段快 2 倍，整體就快 2 倍</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>整體快多少，要看那一段原本佔多少時間。搭車佔 60 分裡的 40 分，快 2 倍之後整體只快 1.5 倍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>只要把一段加速到夠快，整體可以無限快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>沒被加速的那一段還在。上限是 1 ÷ (1 − f)：佔一成的部分就算不花時間，整體也只快 1.11 倍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩個改善各快 2 倍和 3 倍，合起來快 5 倍</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>加速倍數不能直接相加，要回到時間去算。搭車快 2 倍、走路也快 2 倍，是 20 + 10 = 30 分，整體快 2 倍。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>時脈越高的處理器一定越快</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>執行時間 = 指令數 × CPI × 時脈週期。時脈高只代表週期短；如果每道指令要花更多週期，或同一支程式要做更多道指令，不一定比較快。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>核心數變兩倍，程式就快兩倍</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有可以同時做的那一段會變快，而且程式要寫成能分工才行。不能分工的那一段，就是通勤裡的走路。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 直接用時間算：原本的時間 ÷ 現在的時間。factor 是那一段快幾倍，0 代表那一段不花時間 */
+double speedup(double changed, double untouched, double factor) {
+    double now = untouched + (factor &gt; 0 ? changed / factor : 0);
+    return (changed + untouched) / now;
+}
+
+int main(void) {
+    double ride = 40, walk = 20;  /* 搭車 40 分、走路 20 分 */
+    /* 執行時間 = 指令數 × CPI ÷ 時脈頻率 */
+    double cpu_time = 1e9 * 2 / 2e9;
+
+    printf(&quot;ride x2 -&gt; %.2f / ride x4 -&gt; %.2f / walk x2 -&gt; %.2f / limit -&gt; %.2f / cpu time -&gt; %.2f s\n&quot;,
+           speedup(ride, walk, 2), speedup(ride, walk, 4), speedup(walk, ride, 2), speedup(ride, walk, 0), cpu_time);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* Amdahl 定律：變快的那一段佔全部的 fraction，快了 factor 倍 */
+double amdahl(double fraction, double factor) {
+    return 1 / ((1 - fraction) + fraction / factor);
+}
+
+/* 那一段不花時間時的上限 */
+double limit(double fraction) {
+    return 1 / (1 - fraction);
+}
+
+int main(void) {
+    double ride = 40.0 / 60, walk = 20.0 / 60;  /* 搭車、走路各佔通勤的比例 */
+    double cpu_time = 1e9 * 2 / 2e9;            /* 執行時間 = 指令數 × CPI ÷ 時脈頻率 */
+
+    printf(&quot;ride x2 -&gt; %.2f / ride x4 -&gt; %.2f / walk x2 -&gt; %.2f / limit -&gt; %.2f / cpu time -&gt; %.2f s\n&quot;,
+           amdahl(ride, 2), amdahl(ride, 4), amdahl(walk, 2), limit(ride), cpu_time);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+// 直接用時間算：原本的時間 ÷ 現在的時間。factor 是那一段快幾倍，0 代表那一段不花時間
+double speedup(double changed, double untouched, double factor) {
+    double now = untouched + (factor &gt; 0 ? changed / factor : 0);
+    return (changed + untouched) / now;
+}
+
+int main() {
+    double ride = 40, walk = 20;      // 搭車 40 分、走路 20 分
+    double cpu_time = 1e9 * 2 / 2e9;  // 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; &quot;ride x2 -&gt; &quot; &lt;&lt; speedup(ride, walk, 2) &lt;&lt; &quot; / ride x4 -&gt; &quot; &lt;&lt; speedup(ride, walk, 4)
+              &lt;&lt; &quot; / walk x2 -&gt; &quot; &lt;&lt; speedup(walk, ride, 2) &lt;&lt; &quot; / limit -&gt; &quot; &lt;&lt; speedup(ride, walk, 0)
+              &lt;&lt; &quot; / cpu time -&gt; &quot; &lt;&lt; cpu_time &lt;&lt; &quot; s\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+// Amdahl 定律：變快的那一段佔全部的 fraction，快了 factor 倍
+double amdahl(double fraction, double factor) {
+    return 1 / ((1 - fraction) + fraction / factor);
+}
+
+// 那一段不花時間時的上限
+double limit(double fraction) {
+    return 1 / (1 - fraction);
+}
+
+int main() {
+    double ride = 40.0 / 60, walk = 20.0 / 60;  // 搭車、走路各佔通勤的比例
+    double cpu_time = 1e9 * 2 / 2e9;            // 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; &quot;ride x2 -&gt; &quot; &lt;&lt; amdahl(ride, 2) &lt;&lt; &quot; / ride x4 -&gt; &quot; &lt;&lt; amdahl(ride, 4)
+              &lt;&lt; &quot; / walk x2 -&gt; &quot; &lt;&lt; amdahl(walk, 2) &lt;&lt; &quot; / limit -&gt; &quot; &lt;&lt; limit(ride)
+              &lt;&lt; &quot; / cpu time -&gt; &quot; &lt;&lt; cpu_time &lt;&lt; &quot; s\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    // 直接用時間算：原本的時間 ÷ 現在的時間。factor 是那一段快幾倍，0 代表那一段不花時間
+    static double speedup(double changed, double untouched, double factor) {
+        double now = untouched + (factor &gt; 0 ? changed / factor : 0);
+        return (changed + untouched) / now;
+    }
+
+    public static void main(String[] args) {
+        double ride = 40, walk = 20;     // 搭車 40 分、走路 20 分
+        double cpuTime = 1e9 * 2 / 2e9;  // 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+        System.out.println(String.format(&quot;ride x2 -&gt; %.2f / ride x4 -&gt; %.2f / walk x2 -&gt; %.2f / limit -&gt; %.2f / cpu time -&gt; %.2f s&quot;,
+            speedup(ride, walk, 2), speedup(ride, walk, 4), speedup(walk, ride, 2), speedup(ride, walk, 0), cpuTime));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // Amdahl 定律：變快的那一段佔全部的 fraction，快了 factor 倍
+    static double amdahl(double fraction, double factor) {
+        return 1 / ((1 - fraction) + fraction / factor);
+    }
+
+    // 那一段不花時間時的上限
+    static double limit(double fraction) {
+        return 1 / (1 - fraction);
+    }
+
+    public static void main(String[] args) {
+        double ride = 40.0 / 60, walk = 20.0 / 60;  // 搭車、走路各佔通勤的比例
+        double cpuTime = 1e9 * 2 / 2e9;             // 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+        System.out.println(String.format(&quot;ride x2 -&gt; %.2f / ride x4 -&gt; %.2f / walk x2 -&gt; %.2f / limit -&gt; %.2f / cpu time -&gt; %.2f s&quot;,
+            amdahl(ride, 2), amdahl(ride, 4), amdahl(walk, 2), limit(ride), cpuTime));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">def speedup(changed, untouched, factor):
+    &quot;&quot;&quot;直接用時間算：原本的時間 ÷ 現在的時間。factor 是那一段快幾倍，0 代表那一段不花時間&quot;&quot;&quot;
+    now = untouched + (changed / factor if factor else 0)
+    return (changed + untouched) / now
+
+
+ride, walk = 40, 20            # 搭車 40 分、走路 20 分
+cpu_time = 1e9 * 2 / 2e9       # 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+print(f&quot;ride x2 -&gt; {speedup(ride, walk, 2):.2f} / ride x4 -&gt; {speedup(ride, walk, 4):.2f} / &quot;
+      f&quot;walk x2 -&gt; {speedup(walk, ride, 2):.2f} / limit -&gt; {speedup(ride, walk, 0):.2f} / cpu time -&gt; {cpu_time:.2f} s&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">def amdahl(fraction, factor):
+    &quot;&quot;&quot;Amdahl 定律：變快的那一段佔全部的 fraction，快了 factor 倍&quot;&quot;&quot;
+    return 1 / ((1 - fraction) + fraction / factor)
+
+
+def limit(fraction):
+    &quot;&quot;&quot;那一段不花時間時的上限&quot;&quot;&quot;
+    return 1 / (1 - fraction)
+
+
+ride, walk = 40 / 60, 20 / 60  # 搭車、走路各佔通勤的比例
+cpu_time = 1e9 * 2 / 2e9       # 執行時間 = 指令數 × CPI ÷ 時脈頻率
+
+print(f&quot;ride x2 -&gt; {amdahl(ride, 2):.2f} / ride x4 -&gt; {amdahl(ride, 4):.2f} / &quot;
+      f&quot;walk x2 -&gt; {amdahl(walk, 2):.2f} / limit -&gt; {limit(ride):.2f} / cpu time -&gt; {cpu_time:.2f} s&quot;)</pre><p class="cr-out mono">輸出：ride x2 -&gt; 1.50 / ride x4 -&gt; 2.00 / walk x2 -&gt; 1.20 / limit -&gt; 3.00 / cpu time -&gt; 1.00 s</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">不會。搭車從 40 分變成 20 分，走路的 20 分還在，一共 40 分，只快了 1.5 倍；就算搭車完全不花時間，也還有 20 分要走，最多快 3 倍。下次聽到「處理器快兩倍」或「換上八核心」，你可以先問：變快的那一段，原本佔了多少時間？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/co/cache.js"></script>
+<script src="../../classroom/co/datapath.js"></script>
+<script src="../../classroom/co/floating_point.js"></script>
+<script src="../../classroom/co/instruction.js"></script>
+<script src="../../classroom/co/performance.js"></script>
+<script src="../../classroom/co/pipeline.js"></script>
+<script src="../../classroom/co/pipeline_hazard.js"></script>
+<script src="../../classroom/co/twos_complement.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

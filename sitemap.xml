@@ -73,4 +73,13 @@
   <url><loc>https://tsun-u.github.io/it24hr/csie/os/deadlock.html</loc></url>
   <url><loc>https://tsun-u.github.io/it24hr/csie/os/paging.html</loc></url>
   <url><loc>https://tsun-u.github.io/it24hr/csie/os/page_replacement.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/index.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/twos_complement.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/floating_point.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/instruction.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/datapath.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/performance.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/pipeline.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/pipeline_hazard.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/co/cache.html</loc></url>
 </urlset>

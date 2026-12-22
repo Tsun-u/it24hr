@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datapath　處理器怎麼執行一道指令｜計算機組織｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="處理器怎麼執行一道指令（Datapath）：公司健檢有五站：報到、量身高體重、抽血、照 X 光、領報告。每個人要做的項目不一樣，有人不用照 X 光，有人不用抽血。場地只排得出一條動線，要怎麼讓每個人都做完自己的項目？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/co/datapath.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/co/datapath.html">
+<meta property="og:title" content="Datapath　處理器怎麼執行一道指令｜計算機組織｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="處理器怎麼執行一道指令（Datapath）：公司健檢有五站：報到、量身高體重、抽血、照 X 光、領報告。每個人要做的項目不一樣，有人不用照 X 光，有人不用抽血。場地只排得出一條動線，要怎麼讓每個人都做完自己的項目？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Datapath 處理器怎麼執行一道指令","description":"處理器怎麼執行一道指令（Datapath）：公司健檢有五站：報到、量身高體重、抽血、照 X 光、領報告。每個人要做的項目不一樣，有人不用照 X 光，有人不用抽血。場地只排得出一條動線，要怎麼讓每個人都做完自己的項目？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機組織","url":"https://tsun-u.github.io/it24hr/csie/co/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/co/datapath.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機組織</a>
+<h2 class="csie-course-title">計算機組織</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="twos_complement.html"><span class="mono">Two's Complement</span><small>2 的補數</small></a><a class="cr-item" href="floating_point.html"><span class="mono">Floating Point</span><small>浮點數</small></a><a class="cr-item" href="instruction.html"><span class="mono">Instructions</span><small>指令與機器語言</small></a><a class="cr-item on" href="datapath.html"><span class="mono">Datapath</span><small>處理器怎麼執行一道指令</small></a><a class="cr-item" href="performance.html"><span class="mono">Performance</span><small>效能與 Amdahl 定律</small></a><a class="cr-item" href="pipeline.html"><span class="mono">Pipelining</span><small>管線</small></a><a class="cr-item" href="pipeline_hazard.html"><span class="mono">Pipeline Hazards</span><small>管線危障</small></a><a class="cr-item" href="cache.html"><span class="mono">Cache</span><small>快取</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Datapath　處理器怎麼執行一道指令</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">資料路徑（datapath）是處理器裡資料流過的那條固定路線：指令記憶體、暫存器、算術邏輯單元（ALU）、資料記憶體，照順序接在一起。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">公司健檢有五站：報到、量身高體重、抽血、照 X 光、領報告。每個人要做的項目不一樣，有人不用照 X 光，有人不用抽血。場地只排得出一條動線，要怎麼讓每個人都做完自己的項目？</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>處理器規格表上的時脈（例如 3 GHz）：處理器照著一個固定的節拍做事，3 GHz 是每秒 30 億拍。每一拍叫一個時脈週期（clock cycle）。</li><li>同一顆處理器要能做加法、讀記憶體、存記憶體、比較跳躍，硬體的線路卻是固定的。資料路徑就是讓每一種指令都走得通的那一套線路。</li><li>計算機組織課最經典的作業，就是自己用硬體描述語言做出一顆照這五站運作的處理器。</li><li>在電腦上玩舊遊戲主機遊戲的模擬器，做的就是同一件事：用軟體照著擷取、解碼、執行的順序，一道一道做另一種處理器的指令。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>回到健檢：受檢的人是指令，檢查站是硬體元件，手上那張檢查單是控制訊號。處理器執行一道指令分五個步驟，每個步驟用到一個元件。</p><p>第一站擷取（instruction fetch，IF）：照程式計數器的位址，從指令記憶體拿出指令，PC 加 4。第二站解碼（instruction decode，ID）：看運算碼知道這是哪一種指令，同時把 rs1、rs2 兩個暫存器的值讀出來。第三站執行（execute，EX）：算術邏輯單元（arithmetic logic unit，ALU）做運算。第四站記憶體存取（memory access，MEM）：讀或寫資料記憶體。第五站寫回（write back，WB）：把結果寫進 rd 暫存器。</p><p>ALU 一物多用。add 用它算答案；lw 和 sw 用它算位址（暫存器的值加立即值）；beq 用它把兩個數相減，結果是 0 就代表相等。所以五站的順序是先算再碰記憶體：要先有位址，才知道讀寫哪一格。</p><p>不是每道指令五站都有事做。lw 五站都用到；add 不碰記憶體，第四站空著；sw 沒有暫存器要寫，第五站空著；beq 第四、五站都空著。誰決定哪一站動作？控制單元（control unit）看運算碼，送出一組控制訊號：要不要寫暫存器、要不要讀記憶體、要不要寫記憶體、ALU 做哪一種運算、寫回去的值來自 ALU 還是記憶體。</p><p>一道指令在一個時脈週期裡走完五站，這種設計叫單週期（single-cycle）。時脈週期的長度只有一種，所以要照最慢的指令來定，也就是五站都用到的 lw。add 明明少一站，也得等一樣久。讓五站同時各做一道指令，就不用這樣等。 <a class="cr-link cr-see" href="pipeline.html" target="_blank" rel="noopener">→ 管線</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每道指令在五站都有事做</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有 lw 五站都用到。add 的記憶體站空著，sw 的寫回站空著，beq 兩站都空著；空著的站由控制訊號關掉，不讀不寫。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>ALU 只有算術指令才用得到</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>lw 和 sw 用 ALU 算位址，beq 用 ALU 相減來比較。幾乎每道指令都會經過 ALU。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>處理器要先解碼，才知道去哪裡拿指令</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>順序反過來：先照 PC 把指令拿出來，才有東西可以解碼。PC 記的就是下一道指令的位址。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>要等解碼完、知道是哪一種指令，才能去讀暫存器</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>RISC-V 把 rs1、rs2 放在每種指令的固定位置，所以解碼的同時就能把兩個暫存器讀出來，用不到的值丟掉就好。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>單週期處理器裡，簡單的指令比較快做完</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每道指令都是剛好一個時脈週期。週期的長度照最慢的 lw 定，add 做完之後剩下的時間只能空等。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+enum kind { LW, ADD, SW };
+struct instruction { enum kind kind; int a, b, c; };
+/* 控制訊號：這種指令要不要讀記憶體、寫記憶體、寫暫存器 */
+struct control { const char *name; int mem_read, mem_write, reg_write; };
+
+int main(void) {
+    /* 控制單元寫成一張表，用指令的種類去查 */
+    struct control table[] = {{&quot;lw&quot;, 1, 0, 1}, {&quot;add&quot;, 0, 0, 1}, {&quot;sw&quot;, 0, 1, 0}};
+    struct instruction program[] = {{LW, 5, 0, 100}, {LW, 6, 0, 104}, {ADD, 7, 5, 6}, {SW, 7, 0, 108}};
+    int x[32] = {0};
+    int memory[128] = {0};
+    memory[100] = 5;
+    memory[104] = 7;
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {
+        struct instruction now = program[pc / 4];            /* 擷取 */
+        struct control signal = table[now.kind];             /* 解碼：查控制訊號，讀暫存器 */
+        int left = x[now.b], right = now.kind == ADD ? x[now.c] : now.c;
+        int result = left + right;                           /* 執行：ALU 相加（答案或位址） */
+        printf(&quot;%s IF ID EX&quot;, signal.name);
+        if (signal.mem_read) { result = memory[result]; printf(&quot; MEM&quot;); }   /* 記憶體 */
+        if (signal.mem_write) { memory[result] = x[now.a]; printf(&quot; MEM&quot;); }
+        if (signal.reg_write) { x[now.a] = result; printf(&quot; WB&quot;); }         /* 寫回 */
+        printf(&quot; / &quot;);
+    }
+    printf(&quot;a = %d\n&quot;, memory[108]);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    uint32_t program[] = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+    int x[32] = {0};
+    int memory[128] = {0};
+    memory[100] = 5;
+    memory[104] = 7;
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {
+        uint32_t word = program[pc / 4];                     /* 擷取 */
+        /* 解碼：切出欄位，再照運算碼算出控制訊號（控制單元做的事） */
+        int opcode = word &amp; 0x7F;
+        int rd = (word &gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt; 20) &amp; 0x1F;
+        int mem_read = opcode == 0x03, mem_write = opcode == 0x23;
+        int reg_write = opcode == 0x03 || opcode == 0x33;
+        int imm = mem_write ? (int)((word &gt;&gt; 25) &lt;&lt; 5) | rd : (int)(word &gt;&gt; 20);
+        /* 執行：ALU 的第二個輸入，add 用暫存器，其他用立即值 */
+        int result = x[rs1] + (opcode == 0x33 ? x[rs2] : imm);
+        printf(&quot;%s IF ID EX&quot;, mem_read ? &quot;lw&quot; : mem_write ? &quot;sw&quot; : &quot;add&quot;);
+        if (mem_read) { result = memory[result]; printf(&quot; MEM&quot;); }      /* 記憶體 */
+        if (mem_write) { memory[result] = x[rs2]; printf(&quot; MEM&quot;); }
+        if (reg_write) { x[rd] = result; printf(&quot; WB&quot;); }               /* 寫回 */
+        printf(&quot; / &quot;);
+    }
+    printf(&quot;a = %d\n&quot;, memory[108]);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Instruction { std::string name; int a, b, c; };
+// 控制訊號：這種指令要不要讀記憶體、寫記憶體、寫暫存器
+struct Control { bool mem_read, mem_write, reg_write; };
+
+int main() {
+    // 控制單元寫成一張表，用指令的名字去查
+    std::map&lt;std::string, Control&gt; table = {{&quot;lw&quot;, {true, false, true}}, {&quot;add&quot;, {false, false, true}}, {&quot;sw&quot;, {false, true, false}}};
+    std::vector&lt;Instruction&gt; program = {{&quot;lw&quot;, 5, 0, 100}, {&quot;lw&quot;, 6, 0, 104}, {&quot;add&quot;, 7, 5, 6}, {&quot;sw&quot;, 7, 0, 108}};
+    std::vector&lt;int&gt; x(32, 0);
+    std::map&lt;int, int&gt; memory = {{100, 5}, {104, 7}, {108, 0}};
+
+    for (int pc = 0; pc &lt; static_cast&lt;int&gt;(program.size()) * 4; pc += 4) {
+        const Instruction &amp;now = program[pc / 4];           // 擷取
+        Control signal = table[now.name];                    // 解碼：查控制訊號，讀暫存器
+        int left = x[now.b], right = now.name == &quot;add&quot; ? x[now.c] : now.c;
+        int result = left + right;                           // 執行：ALU 相加（答案或位址）
+        std::cout &lt;&lt; now.name &lt;&lt; &quot; IF ID EX&quot;;
+        if (signal.mem_read) { result = memory[result]; std::cout &lt;&lt; &quot; MEM&quot;; }   // 記憶體
+        if (signal.mem_write) { memory[result] = x[now.a]; std::cout &lt;&lt; &quot; MEM&quot;; }
+        if (signal.reg_write) { x[now.a] = result; std::cout &lt;&lt; &quot; WB&quot;; }         // 寫回
+        std::cout &lt;&lt; &quot; / &quot;;
+    }
+    std::cout &lt;&lt; &quot;a = &quot; &lt;&lt; memory[108] &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::uint32_t program[] = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+    int x[32] = {0};
+    int memory[128] = {0};
+    memory[100] = 5;
+    memory[104] = 7;
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {
+        std::uint32_t word = program[pc / 4];                // 擷取
+        // 解碼：切出欄位，再照運算碼算出控制訊號（控制單元做的事）
+        int opcode = word &amp; 0x7F;
+        int rd = (word &gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt; 20) &amp; 0x1F;
+        bool mem_read = opcode == 0x03, mem_write = opcode == 0x23;
+        bool reg_write = opcode == 0x03 || opcode == 0x33;
+        int imm = mem_write ? static_cast&lt;int&gt;((word &gt;&gt; 25) &lt;&lt; 5) | rd : static_cast&lt;int&gt;(word &gt;&gt; 20);
+        // 執行：ALU 的第二個輸入，add 用暫存器，其他用立即值
+        int result = x[rs1] + (opcode == 0x33 ? x[rs2] : imm);
+        std::cout &lt;&lt; (mem_read ? &quot;lw&quot; : mem_write ? &quot;sw&quot; : &quot;add&quot;) &lt;&lt; &quot; IF ID EX&quot;;
+        if (mem_read) { result = memory[result]; std::cout &lt;&lt; &quot; MEM&quot;; }      // 記憶體
+        if (mem_write) { memory[result] = x[rs2]; std::cout &lt;&lt; &quot; MEM&quot;; }
+        if (reg_write) { x[rd] = result; std::cout &lt;&lt; &quot; WB&quot;; }               // 寫回
+        std::cout &lt;&lt; &quot; / &quot;;
+    }
+    std::cout &lt;&lt; &quot;a = &quot; &lt;&lt; memory[108] &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    record Instruction(String name, int a, int b, int c) {}
+    // 控制訊號：這種指令要不要讀記憶體、寫記憶體、寫暫存器
+    record Control(boolean memRead, boolean memWrite, boolean regWrite) {}
+
+    public static void main(String[] args) {
+        // 控制單元寫成一張表，用指令的名字去查
+        Map&lt;String, Control&gt; table = Map.of(&quot;lw&quot;, new Control(true, false, true), &quot;add&quot;, new Control(false, false, true), &quot;sw&quot;, new Control(false, true, false));
+        List&lt;Instruction&gt; program = List.of(new Instruction(&quot;lw&quot;, 5, 0, 100), new Instruction(&quot;lw&quot;, 6, 0, 104),
+            new Instruction(&quot;add&quot;, 7, 5, 6), new Instruction(&quot;sw&quot;, 7, 0, 108));
+        int[] x = new int[32];
+        Map&lt;Integer, Integer&gt; memory = new HashMap&lt;&gt;(Map.of(100, 5, 104, 7, 108, 0));
+        StringBuilder out = new StringBuilder();
+
+        for (int pc = 0; pc &lt; program.size() * 4; pc += 4) {
+            Instruction now = program.get(pc / 4);               // 擷取
+            Control signal = table.get(now.name());              // 解碼：查控制訊號，讀暫存器
+            int left = x[now.b()], right = now.name().equals(&quot;add&quot;) ? x[now.c()] : now.c();
+            int result = left + right;                           // 執行：ALU 相加（答案或位址）
+            out.append(now.name()).append(&quot; IF ID EX&quot;);
+            if (signal.memRead()) { result = memory.get(result); out.append(&quot; MEM&quot;); }   // 記憶體
+            if (signal.memWrite()) { memory.put(result, x[now.a()]); out.append(&quot; MEM&quot;); }
+            if (signal.regWrite()) { x[now.a()] = result; out.append(&quot; WB&quot;); }           // 寫回
+            out.append(&quot; / &quot;);
+        }
+        System.out.println(out + &quot;a = &quot; + memory.get(108));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        int[] program = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+        int[] x = new int[32];
+        int[] memory = new int[128];
+        memory[100] = 5;
+        memory[104] = 7;
+        StringBuilder out = new StringBuilder();
+
+        for (int pc = 0; pc &lt; 16; pc += 4) {
+            int word = program[pc / 4];                          // 擷取
+            // 解碼：切出欄位，再照運算碼算出控制訊號（控制單元做的事）
+            int opcode = word &amp; 0x7F;
+            int rd = (word &gt;&gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt;&gt; 20) &amp; 0x1F;
+            boolean memRead = opcode == 0x03, memWrite = opcode == 0x23;
+            boolean regWrite = opcode == 0x03 || opcode == 0x33;
+            int imm = memWrite ? ((word &gt;&gt;&gt; 25) &lt;&lt; 5) | rd : word &gt;&gt;&gt; 20;
+            // 執行：ALU 的第二個輸入，add 用暫存器，其他用立即值
+            int result = x[rs1] + (opcode == 0x33 ? x[rs2] : imm);
+            out.append(memRead ? &quot;lw&quot; : memWrite ? &quot;sw&quot; : &quot;add&quot;).append(&quot; IF ID EX&quot;);
+            if (memRead) { result = memory[result]; out.append(&quot; MEM&quot;); }      // 記憶體
+            if (memWrite) { memory[result] = x[rs2]; out.append(&quot; MEM&quot;); }
+            if (regWrite) { x[rd] = result; out.append(&quot; WB&quot;); }               // 寫回
+            out.append(&quot; / &quot;);
+        }
+        System.out.println(out + &quot;a = &quot; + memory[108]);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 控制單元寫成一張表：這種指令要不要讀記憶體、寫記憶體、寫暫存器
+CONTROL = {
+    &quot;lw&quot;: {&quot;mem_read&quot;: True, &quot;mem_write&quot;: False, &quot;reg_write&quot;: True},
+    &quot;add&quot;: {&quot;mem_read&quot;: False, &quot;mem_write&quot;: False, &quot;reg_write&quot;: True},
+    &quot;sw&quot;: {&quot;mem_read&quot;: False, &quot;mem_write&quot;: True, &quot;reg_write&quot;: False},
+}
+PROGRAM = [(&quot;lw&quot;, 5, 0, 100), (&quot;lw&quot;, 6, 0, 104), (&quot;add&quot;, 7, 5, 6), (&quot;sw&quot;, 7, 0, 108)]
+
+x = [0] * 32
+memory = {100: 5, 104: 7, 108: 0}
+trace = []
+
+pc = 0
+while pc &lt; len(PROGRAM) * 4:
+    name, a, b, c = PROGRAM[pc // 4]           # 擷取
+    pc += 4
+    signal = CONTROL[name]                     # 解碼：查控制訊號，讀暫存器
+    left, right = x[b], (x[c] if name == &quot;add&quot; else c)
+    result = left + right                      # 執行：ALU 相加（答案或位址）
+    stations = [&quot;IF&quot;, &quot;ID&quot;, &quot;EX&quot;]
+    if signal[&quot;mem_read&quot;]:                     # 記憶體
+        result = memory[result]
+        stations.append(&quot;MEM&quot;)
+    if signal[&quot;mem_write&quot;]:
+        memory[result] = x[a]
+        stations.append(&quot;MEM&quot;)
+    if signal[&quot;reg_write&quot;]:                    # 寫回
+        x[a] = result
+        stations.append(&quot;WB&quot;)
+    trace.append(f&quot;{name} {' '.join(stations)}&quot;)
+
+print(&quot; / &quot;.join(trace) + f&quot; / a = {memory[108]}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">PROGRAM = [0x06402283, 0x06802303, 0x006283b3, 0x06702623]
+
+x = [0] * 32
+memory = [0] * 128
+memory[100] = 5
+memory[104] = 7
+trace = []
+
+pc = 0
+while pc &lt; len(PROGRAM) * 4:
+    word = PROGRAM[pc // 4]                    # 擷取
+    pc += 4
+    # 解碼：切出欄位，再照運算碼算出控制訊號（控制單元做的事）
+    opcode = word &amp; 0x7F
+    rd, rs1, rs2 = (word &gt;&gt; 7) &amp; 0x1F, (word &gt;&gt; 15) &amp; 0x1F, (word &gt;&gt; 20) &amp; 0x1F
+    mem_read, mem_write = opcode == 0x03, opcode == 0x23
+    reg_write = opcode in (0x03, 0x33)
+    imm = ((word &gt;&gt; 25) &lt;&lt; 5) | rd if mem_write else word &gt;&gt; 20
+    # 執行：ALU 的第二個輸入，add 用暫存器，其他用立即值
+    result = x[rs1] + (x[rs2] if opcode == 0x33 else imm)
+    stations = [&quot;IF&quot;, &quot;ID&quot;, &quot;EX&quot;]
+    if mem_read:                               # 記憶體
+        result = memory[result]
+        stations.append(&quot;MEM&quot;)
+    if mem_write:
+        memory[result] = x[rs2]
+        stations.append(&quot;MEM&quot;)
+    if reg_write:                              # 寫回
+        x[rd] = result
+        stations.append(&quot;WB&quot;)
+    name = &quot;lw&quot; if mem_read else &quot;sw&quot; if mem_write else &quot;add&quot;
+    trace.append(f&quot;{name} {' '.join(stations)}&quot;)
+
+print(&quot; / &quot;.join(trace) + f&quot; / a = {memory[108]}&quot;)</pre><p class="cr-out mono">輸出：lw IF ID EX MEM WB / lw IF ID EX MEM WB / add IF ID EX WB / sw IF ID EX MEM / a = 12</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">所有人走同一條動線、五站都經過，手上的檢查單寫著哪一站要做，不用做的那一站直接走過去。處理器也是這樣：每道指令都走同一條資料路徑，控制單元看運算碼開出「檢查單」，決定哪一站動作。下次在規格表看到時脈 3 GHz，你就知道：那是這條動線每秒打幾次節拍。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/co/cache.js"></script>
+<script src="../../classroom/co/datapath.js"></script>
+<script src="../../classroom/co/floating_point.js"></script>
+<script src="../../classroom/co/instruction.js"></script>
+<script src="../../classroom/co/performance.js"></script>
+<script src="../../classroom/co/pipeline.js"></script>
+<script src="../../classroom/co/pipeline_hazard.js"></script>
+<script src="../../classroom/co/twos_complement.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

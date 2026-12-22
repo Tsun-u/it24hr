@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructions　指令與機器語言｜計算機組織｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="指令與機器語言（Instructions）：處理器像一位只會幾十種固定動作的工人，指令是遞給他的工作單，一張只寫一個動作：做什麼、拿哪幾格的東西、做完放哪一格。暫存器是他手邊的幾個小格子，記憶體是身後的大倉庫。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/co/instruction.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/co/instruction.html">
+<meta property="og:title" content="Instructions　指令與機器語言｜計算機組織｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="指令與機器語言（Instructions）：處理器像一位只會幾十種固定動作的工人，指令是遞給他的工作單，一張只寫一個動作：做什麼、拿哪幾格的東西、做完放哪一格。暫存器是他手邊的幾個小格子，記憶體是身後的大倉庫。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Instructions 指令與機器語言","description":"指令與機器語言（Instructions）：處理器像一位只會幾十種固定動作的工人，指令是遞給他的工作單，一張只寫一個動作：做什麼、拿哪幾格的東西、做完放哪一格。暫存器是他手邊的幾個小格子，記憶體是身後的大倉庫。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機組織","url":"https://tsun-u.github.io/it24hr/csie/co/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/co/instruction.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機組織</a>
+<h2 class="csie-course-title">計算機組織</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇</p><a class="cr-item" href="twos_complement.html"><span class="mono">Two's Complement</span><small>2 的補數</small></a><a class="cr-item" href="floating_point.html"><span class="mono">Floating Point</span><small>浮點數</small></a><a class="cr-item on" href="instruction.html"><span class="mono">Instructions</span><small>指令與機器語言</small></a><a class="cr-item" href="datapath.html"><span class="mono">Datapath</span><small>處理器怎麼執行一道指令</small></a><a class="cr-item" href="performance.html"><span class="mono">Performance</span><small>效能與 Amdahl 定律</small></a><a class="cr-item" href="pipeline.html"><span class="mono">Pipelining</span><small>管線</small></a><a class="cr-item" href="pipeline_hazard.html"><span class="mono">Pipeline Hazards</span><small>管線危障</small></a><a class="cr-item" href="cache.html"><span class="mono">Cache</span><small>快取</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Instructions　指令與機器語言</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">指令（instruction）是處理器一次做的一個小動作。每道指令存成一串固定格式的 0 和 1，這串 0 和 1 就是機器語言（machine language）。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">處理器像一位只會幾十種固定動作的工人，指令是遞給他的工作單，一張只寫一個動作：做什麼、拿哪幾格的東西、做完放哪一格。暫存器是他手邊的幾個小格子，記憶體是身後的大倉庫。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>下載軟體時要選 x64 版或 ARM64 版：兩種處理器認得的指令不一樣，同一份機器語言換一種處理器就看不懂。</li><li>Mac 在 2020 年把處理器從 Intel 換成自家的 ARM 晶片，舊的 App 要先經過一層轉譯（Rosetta 2），把 Intel 的指令翻成 ARM 的指令才能跑。</li><li>RISC-V 是一套公開的指令集，任何人都可以照著它設計處理器，不用付授權費，所以學校的課和新的晶片都越來越常用它。這門課的例子也用 RISC-V。</li><li>程式當掉時，除錯工具列出來的「停在哪裡」是一道指令的位址。看得懂指令，才追得到是哪一行程式出事。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>處理器認得的動作是固定的一小組，叫指令集（instruction set）。每個動作都很小：把兩個數相加、從記憶體讀一個數、把一個數存回記憶體、比較兩個數決定下一步去哪裡。常見的指令集有 x86、ARM 和 RISC-V。</p><p>暫存器（register）是處理器裡面的小格子，存取比記憶體快得多，但數量很少。RISC-V 有 32 個，叫 x0 到 x31，其中 x0 永遠是 0。運算只在暫存器之間做，所以記憶體裡的資料要先讀進暫存器（load），算完再存回去（store）。</p><p>一行 a = b + c 因此要拆成四道指令：lw x5, 100(x0) 把 b 讀進 x5；lw x6, 104(x0) 把 c 讀進 x6；add x7, x5, x6 相加放進 x7；sw x7, 108(x0) 把 x7 存回 a。100(x0) 的意思是「x0 的值加 100」那個位址。這種一行對一道指令、給人讀的寫法叫組合語言（assembly language），組譯器（assembler）再把它翻成機器語言。</p><p>RISC-V 的每道指令都是 32 個位元，切成幾個欄位。最右邊 7 個位元是運算碼（opcode），說這是哪一類動作；rd 是放結果的暫存器，rs1、rs2 是拿來算的暫存器，各 5 個位元（剛好能編 32 個暫存器的號碼）；指令裡直接寫的常數叫立即值（immediate）；funct3、funct7 用來區分同一類裡的不同動作。指令的種類不同，欄位的排法也不同，但 rs1、rs2、rd 盡量待在同樣的位置，硬體才好做。</p><p>處理器怎麼知道下一道做哪一張？它有一個特別的暫存器叫程式計數器（program counter，PC），記著下一道指令的位址。每做完一道，PC 加 4（一道指令佔 4 個位元組）。分支指令會把 PC 改成別的位址，if 和迴圈就是這樣做出來的。指令和資料都放在同一個記憶體裡，這個做法叫儲存程式（stored program）。 <a class="cr-link cr-see" href="../os/process.html" target="_blank" rel="noopener">→ 行程</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>一行程式就是一道指令</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一行高階語言通常會翻成好幾道指令。a = b + c 在 RISC-V 是四道：讀、讀、加、存。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>組合語言就是機器語言</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>組合語言是給人讀的文字（add x7, x5, x6），機器語言是處理器讀的位元（0x006283b3）。兩者一行對一道，由組譯器翻譯。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>加法指令可以直接把記憶體裡的兩個數加起來</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>RISC-V 的運算只在暫存器之間做，記憶體裡的數要先用 lw 讀進暫存器。能碰記憶體的只有讀和存這兩類指令。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每做完一道指令，程式計數器加 1</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>加 4。PC 記的是位址，每道指令佔 4 個位元組，所以四道指令的位址是 0、4、8、12。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>x0 跟其他暫存器一樣可以拿來存東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>x0 永遠是 0，寫進去的值會被丟掉。常數 0 很常用，所以特地留一個暫存器給它。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>不管哪一家的處理器，機器語言都一樣</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每一套指令集有自己的指令和位元排法。x86 的程式不能直接拿到 ARM 或 RISC-V 的處理器上跑，要重新編譯或轉譯。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 一道指令寫成一筆資料：哪一種動作，和它用到的暫存器號碼或常數 */
+enum kind { LW, ADD, SW };
+struct instruction { enum kind kind; int a, b, c; };
+
+int main(void) {
+    struct instruction program[] = {
+        {LW, 5, 0, 100},  /* lw x5, 100(x0) */
+        {LW, 6, 0, 104},  /* lw x6, 104(x0) */
+        {ADD, 7, 5, 6},   /* add x7, x5, x6 */
+        {SW, 7, 0, 108},  /* sw x7, 108(x0) */
+    };
+    int x[32] = {0};        /* 32 個暫存器 */
+    int memory[128] = {0};  /* 用位址當索引 */
+    memory[100] = 5;        /* b */
+    memory[104] = 7;        /* c */
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {  /* 每做完一道，PC 加 4 */
+        struct instruction now = program[pc / 4];
+        if (now.kind == LW) x[now.a] = memory[x[now.b] + now.c];
+        else if (now.kind == ADD) x[now.a] = x[now.b] + x[now.c];
+        else memory[x[now.b] + now.c] = x[now.a];
+        x[0] = 0;  /* x0 永遠是 0 */
+    }
+    printf(&quot;x5 = %d / x6 = %d / x7 = %d / a = %d\n&quot;, x[5], x[6], x[7], memory[108]);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    /* 同樣四道指令的機器語言：處理器真正讀到的是這四個 32 位元的數 */
+    uint32_t program[] = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+    int x[32] = {0};
+    int memory[128] = {0};
+    memory[100] = 5;  /* b */
+    memory[104] = 7;  /* c */
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {
+        uint32_t word = program[pc / 4];
+        /* 解碼：用位移和遮罩把欄位切出來 */
+        int opcode = word &amp; 0x7F;
+        int rd = (word &gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt; 20) &amp; 0x1F;
+        /* 這個小程式的立即值都是正的；負的立即值還要做符號延伸 */
+        if (opcode == 0x03) {            /* lw：立即值是最左邊 12 個位元 */
+            x[rd] = memory[x[rs1] + (int)(word &gt;&gt; 20)];
+        } else if (opcode == 0x33) {     /* add */
+            x[rd] = x[rs1] + x[rs2];
+        } else if (opcode == 0x23) {     /* sw：立即值拆成前 7 位和後 5 位 */
+            int imm = (int)((word &gt;&gt; 25) &lt;&lt; 5) | rd;
+            memory[x[rs1] + imm] = x[rs2];
+        }
+        x[0] = 0;
+    }
+    printf(&quot;x5 = %d / x6 = %d / x7 = %d / a = %d\n&quot;, x[5], x[6], x[7], memory[108]);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 一道指令寫成一筆資料：動作的名字，和它用到的暫存器號碼或常數
+struct Instruction { std::string name; int a, b, c; };
+
+int main() {
+    std::vector&lt;Instruction&gt; program = {
+        {&quot;lw&quot;, 5, 0, 100},  // lw x5, 100(x0)
+        {&quot;lw&quot;, 6, 0, 104},  // lw x6, 104(x0)
+        {&quot;add&quot;, 7, 5, 6},   // add x7, x5, x6
+        {&quot;sw&quot;, 7, 0, 108},  // sw x7, 108(x0)
+    };
+    std::vector&lt;int&gt; x(32, 0);                            // 32 個暫存器
+    std::map&lt;int, int&gt; memory = {{100, 5}, {104, 7}, {108, 0}};  // 位址 → 值：b、c、a
+
+    for (int pc = 0; pc &lt; static_cast&lt;int&gt;(program.size()) * 4; pc += 4) {  // 每做完一道，PC 加 4
+        const Instruction &amp;now = program[pc / 4];
+        if (now.name == &quot;lw&quot;) x[now.a] = memory[x[now.b] + now.c];
+        else if (now.name == &quot;add&quot;) x[now.a] = x[now.b] + x[now.c];
+        else memory[x[now.b] + now.c] = x[now.a];
+        x[0] = 0;  // x0 永遠是 0
+    }
+    std::cout &lt;&lt; &quot;x5 = &quot; &lt;&lt; x[5] &lt;&lt; &quot; / x6 = &quot; &lt;&lt; x[6] &lt;&lt; &quot; / x7 = &quot; &lt;&lt; x[7] &lt;&lt; &quot; / a = &quot; &lt;&lt; memory[108] &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    // 同樣四道指令的機器語言：處理器真正讀到的是這四個 32 位元的數
+    std::uint32_t program[] = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+    int x[32] = {0};
+    int memory[128] = {0};
+    memory[100] = 5;  // b
+    memory[104] = 7;  // c
+
+    for (int pc = 0; pc &lt; 16; pc += 4) {
+        std::uint32_t word = program[pc / 4];
+        // 解碼：用位移和遮罩把欄位切出來
+        int opcode = word &amp; 0x7F;
+        int rd = (word &gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt; 20) &amp; 0x1F;
+        // 這個小程式的立即值都是正的；負的立即值還要做符號延伸
+        if (opcode == 0x03) {            // lw：立即值是最左邊 12 個位元
+            x[rd] = memory[x[rs1] + static_cast&lt;int&gt;(word &gt;&gt; 20)];
+        } else if (opcode == 0x33) {     // add
+            x[rd] = x[rs1] + x[rs2];
+        } else if (opcode == 0x23) {     // sw：立即值拆成前 7 位和後 5 位
+            int imm = static_cast&lt;int&gt;((word &gt;&gt; 25) &lt;&lt; 5) | rd;
+            memory[x[rs1] + imm] = x[rs2];
+        }
+        x[0] = 0;
+    }
+    std::cout &lt;&lt; &quot;x5 = &quot; &lt;&lt; x[5] &lt;&lt; &quot; / x6 = &quot; &lt;&lt; x[6] &lt;&lt; &quot; / x7 = &quot; &lt;&lt; x[7] &lt;&lt; &quot; / a = &quot; &lt;&lt; memory[108] &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    // 一道指令寫成一筆資料：動作的名字，和它用到的暫存器號碼或常數
+    record Instruction(String name, int a, int b, int c) {}
+
+    public static void main(String[] args) {
+        List&lt;Instruction&gt; program = List.of(
+            new Instruction(&quot;lw&quot;, 5, 0, 100),  // lw x5, 100(x0)
+            new Instruction(&quot;lw&quot;, 6, 0, 104),  // lw x6, 104(x0)
+            new Instruction(&quot;add&quot;, 7, 5, 6),   // add x7, x5, x6
+            new Instruction(&quot;sw&quot;, 7, 0, 108)); // sw x7, 108(x0)
+        int[] x = new int[32];                             // 32 個暫存器
+        Map&lt;Integer, Integer&gt; memory = new HashMap&lt;&gt;(Map.of(100, 5, 104, 7, 108, 0));  // 位址 → 值：b、c、a
+
+        for (int pc = 0; pc &lt; program.size() * 4; pc += 4) {  // 每做完一道，PC 加 4
+            Instruction now = program.get(pc / 4);
+            if (now.name().equals(&quot;lw&quot;)) x[now.a()] = memory.get(x[now.b()] + now.c());
+            else if (now.name().equals(&quot;add&quot;)) x[now.a()] = x[now.b()] + x[now.c()];
+            else memory.put(x[now.b()] + now.c(), x[now.a()]);
+            x[0] = 0;  // x0 永遠是 0
+        }
+        System.out.println(&quot;x5 = &quot; + x[5] + &quot; / x6 = &quot; + x[6] + &quot; / x7 = &quot; + x[7] + &quot; / a = &quot; + memory.get(108));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        // 同樣四道指令的機器語言：處理器真正讀到的是這四個 32 位元的數
+        int[] program = {0x06402283, 0x06802303, 0x006283b3, 0x06702623};
+        int[] x = new int[32];
+        int[] memory = new int[128];
+        memory[100] = 5;  // b
+        memory[104] = 7;  // c
+
+        for (int pc = 0; pc &lt; 16; pc += 4) {
+            int word = program[pc / 4];
+            // 解碼：用位移和遮罩把欄位切出來（&gt;&gt;&gt; 是左邊補 0 的右移）
+            int opcode = word &amp; 0x7F;
+            int rd = (word &gt;&gt;&gt; 7) &amp; 0x1F, rs1 = (word &gt;&gt;&gt; 15) &amp; 0x1F, rs2 = (word &gt;&gt;&gt; 20) &amp; 0x1F;
+            // 這個小程式的立即值都是正的；負的立即值還要做符號延伸
+            if (opcode == 0x03) {            // lw：立即值是最左邊 12 個位元
+                x[rd] = memory[x[rs1] + (word &gt;&gt;&gt; 20)];
+            } else if (opcode == 0x33) {     // add
+                x[rd] = x[rs1] + x[rs2];
+            } else if (opcode == 0x23) {     // sw：立即值拆成前 7 位和後 5 位
+                int imm = ((word &gt;&gt;&gt; 25) &lt;&lt; 5) | rd;
+                memory[x[rs1] + imm] = x[rs2];
+            }
+            x[0] = 0;
+        }
+        System.out.println(&quot;x5 = &quot; + x[5] + &quot; / x6 = &quot; + x[6] + &quot; / x7 = &quot; + x[7] + &quot; / a = &quot; + memory[108]);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 一道指令寫成一筆資料：動作的名字，和它用到的暫存器號碼或常數
+PROGRAM = [
+    (&quot;lw&quot;, 5, 0, 100),  # lw x5, 100(x0)
+    (&quot;lw&quot;, 6, 0, 104),  # lw x6, 104(x0)
+    (&quot;add&quot;, 7, 5, 6),   # add x7, x5, x6
+    (&quot;sw&quot;, 7, 0, 108),  # sw x7, 108(x0)
+]
+
+x = [0] * 32                        # 32 個暫存器
+memory = {100: 5, 104: 7, 108: 0}   # 位址 → 值：b、c、a
+
+pc = 0
+while pc &lt; len(PROGRAM) * 4:
+    name, a, b, c = PROGRAM[pc // 4]
+    if name == &quot;lw&quot;:
+        x[a] = memory[x[b] + c]
+    elif name == &quot;add&quot;:
+        x[a] = x[b] + x[c]
+    else:
+        memory[x[b] + c] = x[a]
+    x[0] = 0  # x0 永遠是 0
+    pc += 4   # 每做完一道，PC 加 4
+
+print(f&quot;x5 = {x[5]} / x6 = {x[6]} / x7 = {x[7]} / a = {memory[108]}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 同樣四道指令的機器語言：處理器真正讀到的是這四個 32 位元的數
+PROGRAM = [0x06402283, 0x06802303, 0x006283b3, 0x06702623]
+
+x = [0] * 32
+memory = [0] * 128
+memory[100] = 5  # b
+memory[104] = 7  # c
+
+pc = 0
+while pc &lt; len(PROGRAM) * 4:
+    word = PROGRAM[pc // 4]
+    # 解碼：用位移和遮罩把欄位切出來
+    opcode = word &amp; 0x7F
+    rd, rs1, rs2 = (word &gt;&gt; 7) &amp; 0x1F, (word &gt;&gt; 15) &amp; 0x1F, (word &gt;&gt; 20) &amp; 0x1F
+    # 這個小程式的立即值都是正的；負的立即值還要做符號延伸
+    if opcode == 0x03:    # lw：立即值是最左邊 12 個位元
+        x[rd] = memory[x[rs1] + (word &gt;&gt; 20)]
+    elif opcode == 0x33:  # add
+        x[rd] = x[rs1] + x[rs2]
+    elif opcode == 0x23:  # sw：立即值拆成前 7 位和後 5 位
+        imm = ((word &gt;&gt; 25) &lt;&lt; 5) | rd
+        memory[x[rs1] + imm] = x[rs2]
+    x[0] = 0
+    pc += 4
+
+print(f&quot;x5 = {x[5]} / x6 = {x[6]} / x7 = {x[7]} / a = {memory[108]}&quot;)</pre><p class="cr-out mono">輸出：x5 = 5 / x6 = 7 / x7 = 12 / a = 12</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">你寫的每一行程式，最後都被翻成一張張這樣的工作單，處理器照著程式計數器一張一張做。下次下載軟體看到 x64 和 ARM64 兩個版本，你就知道：同一支程式，翻成了兩種處理器各自看得懂的工作單。</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>課本的舊版和不少考古題用的是另一套指令集 MIPS，想法一樣，寫法差一點。MIPS 的暫存器名字前面有 $：$zero 永遠是 0，$t0、$t1、$t2 是暫存用的（RISC-V 的 x5、x6、x7 也有別名 t0、t1、t2）。這一頁的四道指令在 MIPS 寫成 lw $t0, 100($zero)、lw $t1, 104($zero)、add $t2, $t0, $t1、sw $t2, 108($zero)。</p><p>MIPS 的指令也是 32 個位元，欄位的順序不同：運算碼在最左邊 6 個位元，接著是 rs、rt、rd 各 5 個位元，最後是 shamt 和 funct；RISC-V 把運算碼放在最右邊 7 個位元。看得懂其中一套，另一套對著欄位表就讀得懂。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/co/cache.js"></script>
+<script src="../../classroom/co/datapath.js"></script>
+<script src="../../classroom/co/floating_point.js"></script>
+<script src="../../classroom/co/instruction.js"></script>
+<script src="../../classroom/co/performance.js"></script>
+<script src="../../classroom/co/pipeline.js"></script>
+<script src="../../classroom/co/pipeline_hazard.js"></script>
+<script src="../../classroom/co/twos_complement.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

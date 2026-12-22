@@ -96,6 +96,7 @@ function lessonBody(course, id, page) {
     code: () => sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
     complexity: () => page.complexity && sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
     summary: () => sec('總結', hook(page.summary)),
+    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),
   };
   return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }

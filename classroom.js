@@ -100,25 +100,40 @@
       { id: 'paging', name: 'Paging', zh: '分頁' },
       { id: 'page_replacement', name: 'Page Replacement', zh: '分頁替換' },
     ] },
+  ],
+  // 計算機組織：數字怎麼存、指令長怎樣、處理器怎麼跑、怎麼跑更快
+  co: [
+    { group: '基礎篇', items: [
+      { id: 'twos_complement', name: "Two's Complement", zh: '2 的補數' },
+      { id: 'floating_point', name: 'Floating Point', zh: '浮點數' },
+      { id: 'instruction', name: 'Instructions', zh: '指令與機器語言' },
+      { id: 'datapath', name: 'Datapath', zh: '處理器怎麼執行一道指令' },
+      { id: 'performance', name: 'Performance', zh: "效能與 Amdahl 定律" },
+      { id: 'pipeline', name: 'Pipelining', zh: '管線' },
+      { id: 'pipeline_hazard', name: 'Pipeline Hazards', zh: '管線危障' },
+      { id: 'cache', name: 'Cache', zh: '快取' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
   // 結算卡上印的是顯示名（例如 Linked List），names 是 verdict.js 的 NAMES
   const pageForStamp = (name, names) => { const kind = Object.keys(names).find(k => names[k].name === name); return kind ? STAMP_PAGE[kind] : null; };
-  // 每門課實作用的語言：資料結構照常用的四種；APCS 程式設計、演算法照程式實作能用的四種（C、C++、Java、Python），作業系統也用這四種（JavaScript 沒有共用記憶體的執行緒）
+  // 每門課實作用的語言：資料結構照常用的四種；APCS 程式設計、演算法照程式實作能用的四種（C、C++、Java、Python），作業系統也用這四種（JavaScript 沒有共用記憶體的執行緒），計算機組織跟著用（考題和系統程式以 C 為主）
   const APCS_LANGS = [['c', 'C'], ['cpp', 'C++'], ['java', 'Java'], ['python', 'Python']];
   const LANGS = {
     ds: [['python', 'Python'], ['js', 'JavaScript'], ['java', 'Java'], ['cpp', 'C++']],
     programming: APCS_LANGS,
     algorithms: APCS_LANGS,
     os: APCS_LANGS,
+    co: APCS_LANGS,
   };
 
-  // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。
-  // 資料結構的圖一看就懂，所以先上圖；作業系統的圖滿是還沒講的名詞，先給定義、講完觀念再看圖
+  // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
+  // 資料結構的圖一看就懂，所以先上圖；作業系統、計算機組織的圖滿是還沒講的名詞，先給定義、講完觀念再看圖
   const LESSON_ORDER = {
     default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
+    co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
   };
   const lessonOrder = (course) => LESSON_ORDER[course] || LESSON_ORDER.default;
 
