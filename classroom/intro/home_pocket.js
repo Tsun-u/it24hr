@@ -38,7 +38,7 @@
       },
       {
         when: '1981 到 1984 年', title: '不愛電腦的人，也開始想要',
-        text: '一向只做公司生意的 IBM，也在 1981 年推出個人電腦，起價 1,565 美元，一開始就附上 VisiCalc。它想讓一般人也覺得電腦跟自己有關，廣告就演一個小老闆：輸送帶上的工作一直湧過來，他手忙腳亂，配樂也慌慌張張；電腦一搬進來，音樂換成了華爾滋，一切又有了秩序。《時代》雜誌每年會選一位「年度風雲人物」，有一年選的不是人，是電腦。但那時候用電腦，大多還是得打字下指令。1984 年，麥金塔把看得到的圖形放上螢幕，用滑鼠指一指、點一點就好。要會用電腦，不必再先學會它的語言。',
+        text: '一向只做公司生意的 IBM，也在 1981 年推出個人電腦，起價 1,565 美元，一開始就附上 VisiCalc。它想讓一般人也覺得電腦跟自己有關，廣告就找來一個大家都認得的角色：默片時代的喜劇大師卓別林演過的小人物，戴圓頂帽、穿一雙過大的鞋。在 1936 年的老電影《摩登時代》裡，他是工廠的工人，被輸送帶追著跑；到了廣告裡，他當上小老闆，工作一樣從輸送帶上湧過來。這次電腦搬了進來，慌張的配樂換成華爾滋，一切又有了秩序。《時代》雜誌每年會選一位「年度風雲人物」，有一年選的不是人，是電腦。但那時候用電腦，大多還是得打字下指令。1984 年，麥金塔把看得到的圖形放上螢幕，用滑鼠指一指、點一點就好。要會用電腦，不必再先學會它的語言。',
       },
       {
         when: '2007 年 1 月', title: '草地上的那台電腦',
@@ -98,6 +98,7 @@
       { title: 'VisiCalc 的點子怎麼來的，丹・布里克林自己寫的（網頁存檔，英文）', url: 'https://web.archive.org/web/20210102231744/http://www.bricklin.com/history/saiidea.htm' },
       { title: 'VisiCalc 與「值得為它買一台電腦」的獎（丹・布里克林，網頁存檔，英文）', url: 'https://web.archive.org/web/2020/http://www.bricklin.com/visicalc.htm' },
       { title: 'IBM 個人電腦（IBM，英文）', url: 'https://www.ibm.com/history/personal-computer' },
+      { title: '卓別林的《摩登時代》（美國國會圖書館，英文 PDF）', url: 'https://www.loc.gov/static/programs/national-film-preservation-board/documents/modern_times.pdf' },
       { title: '用滑鼠點選之前，大家怎麼用電腦（美國電腦歷史博物館，英文）', url: 'https://www.computerhistory.org/revolution/input-output/14/347' },
       { title: '1984 年的麥金塔（美國電腦歷史博物館年表，英文）', url: 'https://www.computerhistory.org/timeline/1984/' },
       { title: 'iPhone 發表的新聞稿，2007 年 1 月 9 日（Apple，英文）', url: 'https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/' },
