@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentiality, Integrity, Availability　資安在保護哪三件事｜資訊安全｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="資安在保護哪三件事（Confidentiality, Integrity, Availability）：考試前一晚，放筆記的雲端硬碟突然打不開。沒有人偷看，檔案也一個字都沒少，只是你今晚用不到。這樣算資安出事嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/security/cia.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/security/cia.html">
+<meta property="og:title" content="Confidentiality, Integrity, Availability　資安在保護哪三件事｜資訊安全｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="資安在保護哪三件事（Confidentiality, Integrity, Availability）：考試前一晚，放筆記的雲端硬碟突然打不開。沒有人偷看，檔案也一個字都沒少，只是你今晚用不到。這樣算資安出事嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Confidentiality, Integrity, Availability 資安在保護哪三件事","description":"資安在保護哪三件事（Confidentiality, Integrity, Availability）：考試前一晚，放筆記的雲端硬碟突然打不開。沒有人偷看，檔案也一個字都沒少，只是你今晚用不到。這樣算資安出事嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資訊安全","url":"https://tsun-u.github.io/it24hr/csie/security/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/security/cia.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資訊安全</a>
+<h2 class="csie-course-title">資訊安全</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">守住帳號</p><a class="cr-item" href="passwords.html"><span class="mono">Passwords</span><small>密碼怎麼設</small></a><a class="cr-item" href="reuse.html"><span class="mono">Password Reuse</span><small>一組密碼用到底</small></a><a class="cr-item" href="two_step.html"><span class="mono">Two-Step Verification</span><small>兩步驟驗證</small></a><a class="cr-item" href="hacked.html"><span class="mono">When an Account Is Hacked</span><small>帳號被盜了，先做什麼</small></a><p class="cr-group">認出假的</p><a class="cr-item" href="phishing.html"><span class="mono">Phishing</span><small>釣魚訊息</small></a><a class="cr-item" href="scams.html"><span class="mono">Why Scams Work</span><small>詐騙為什麼有效</small></a><a class="cr-item" href="public_wifi.html"><span class="mono">Public Wi-Fi</span><small>公共 Wi-Fi 能不能用</small></a><a class="cr-item" href="personal_data.html"><span class="mono">Personal Data</span><small>你的資料怎麼流出去的</small></a><p class="cr-group">守住裝置和資料</p><span class="cr-item soon"><span class="mono">Software Updates</span><small>為什麼一直要更新・準備中</small></span><span class="cr-item soon"><span class="mono">Malware</span><small>惡意程式從哪裡來・準備中</small></span><span class="cr-item soon"><span class="mono">Ransomware &amp; Backup</span><small>勒索軟體和備份・準備中</small></span><span class="cr-item soon"><span class="mono">A Lost Phone</span><small>手機掉了・準備中</small></span><p class="cr-group">背後的道理</p><a class="cr-item on" href="cia.html"><span class="mono">Confidentiality, Integrity, Availability</span><small>資安在保護哪三件事</small></a><a class="cr-item" href="encryption.html"><span class="mono">Encryption</span><small>加密：鑰匙怎麼交給對方</small></a><a class="cr-item" href="hashing.html"><span class="mono">Hashing</span><small>網站不知道你的密碼</small></a><a class="cr-item" href="quantum.html"><span class="mono">Quantum Computers</span><small>量子電腦來了，鎖還鎖得住嗎</small></a><a class="cr-item" href="web_safety.html"><span class="mono">Web Safety</span><small>寫網站的人怎麼防</small></a><a class="cr-item" href="captcha.html"><span class="mono">CAPTCHA</span><small>我不是機器人</small></a><p class="cr-group">故事</p><span class="cr-item soon"><span class="mono">Incidents That Taught Us</span><small>那些讓大家學會防備的事件・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Confidentiality, Integrity, Availability　資安在保護哪三件事</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">考試前一晚，放筆記的雲端硬碟突然打不開。沒有人偷看，檔案也一個字都沒少，只是你今晚用不到。這樣算資安出事嗎？</p></section>
+<section class="cr-sec"><h4>先猜猜看</h4><div class="cr-try cr-guess"><p class="cr-try-q math">你覺得呢？</p><ol class="cr-try-opts"><li>不算，東西又沒有被偷走</li><li>算，要用的時候用不到，也是出事</li><li>不算，明天修好就沒事了</li><li>要看筆記重不重要</li></ol><blockquote class="cr-quote">聽到一則資安新聞，說得出它傷到的是哪一件事。</blockquote></div></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>第一件是機密性（confidentiality）：只有該看的人看得到。成績單、病歷、聊天紀錄被別人看走，傷的就是它。 <span class="cr-cites"><a class="cr-cite" id="cite-law" href="#src-law" aria-label="資料來源 1">[1]</a><a class="cr-cite" id="cite-nist" href="#src-nist" aria-label="資料來源 2">[2]</a></span></p><p>第二件是完整性（integrity）：內容正確，沒有被人偷偷改過。這一件最容易被忽略，因為表面上什麼都還在。公司收到一封信說匯款帳號換了，照著匯出去才發現帳號被改過，錢就到了別人手上。 <span class="cr-cites"><a class="cr-cite" href="#src-law" aria-label="資料來源 1">[1]</a><a class="cr-cite" href="#src-nist" aria-label="資料來源 2">[2]</a></span></p><p>第三件是可用性（availability）：要用的時候用得到。雲端打不開、購票網站被塞爆、醫院系統停擺，都是傷到它。用大量連線把網站塞到別人進不去，叫做分散式阻斷服務攻擊（DDoS）。 <span class="cr-cites"><a class="cr-cite" href="#src-law" aria-label="資料來源 1">[1]</a><a class="cr-cite" href="#src-nist" aria-label="資料來源 2">[2]</a></span></p><p>台灣的《資通安全管理法》解釋「資通安全」的時候，寫的就是這三件：防止各種狀況「影響其機密性、完整性或可用性」。三個英文字的字首合起來是 CIA，剛好跟美國中央情報局的縮寫一樣，很好記。 <span class="cr-cites"><a class="cr-cite" href="#src-law" aria-label="資料來源 1">[1]</a></span></p><p>三件事有時會互相拉扯。鎖上十道鎖，機密性很好，自己要用的時候也很慢；為了方便大家用同一個帳號，好用了，卻查不出是誰改的。所以資安做的是取捨：這份資料，最怕發生哪一件事？</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>資安就是不要讓資料外流</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>外流只是三件事裡的一件。資料被改掉、系統停下來，一樣是資安事件，法律上的定義也把三件都寫進去了。</span><span class="cr-cites"><a class="cr-cite" href="#src-law" aria-label="資料來源 1">[1]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有備份，就不怕勒索軟體</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>備份救得回可用性。但有些攻擊者會先把資料偷走，再威脅公開，美國的資安主管機關 CISA 稱為「雙重勒索」。外流的部分，備份救不回來。</span><span class="cr-cites"><a class="cr-cite" id="cite-cisa" href="#src-cisa" aria-label="資料來源 3">[3]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>保護得愈嚴愈好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>嚴到自己也用不了，就傷到可用性。先想清楚最怕哪一件事，再決定鎖要加在哪裡。</span></p></div></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 隔天雲端修好了，筆記打得開。你讀到一半，發現有一段公式跟上課抄的不一樣，紀錄顯示昨晚有人改過。這次傷到的是哪一件？</p><ol class="cr-try-opts"><li>機密性</li><li>可用性</li><li>完整性</li><li>都沒有，檔案又打得開</li></ol><div class="cr-guess-recall"><p class="cr-sub">回到一開始那題：你覺得呢？</p><p>答案是 (B)「算，要用的時候用不到，也是出事」。</p><p>(A) 沒被偷走，只代表其中一件事沒出問題，還有另外兩件。</p><p>(B) 資料要在需要的時候拿得到，這也是資安在保護的事。</p><p>(C) 明天修好，今晚還是沒得讀。醫院、車站的系統停一晚，影響就更大了。</p><p>(D) 重不重要決定有多嚴重，不影響它算不算。</p></div></div><div class="cr-try"><p class="cr-try-q math">2. 醫院把病歷系統設定成：連續輸入錯誤密碼一次，就鎖住 24 小時。急診醫師打錯一個字，看不到病人的過敏紀錄。這個設定怎麼了？</p><ol class="cr-try-opts"><li>為了機密性，犧牲太多可用性</li><li>為了可用性，犧牲太多機密性</li><li>傷到完整性</li><li>很好，愈嚴愈安全</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 班費的試算表放在共用雲端，全班都能編輯。月底總數不對，沒有人知道是誰改的。最能補上這個洞的是哪一個？</p><ol class="cr-try-opts"><li>把檔案設得更難找到</li><li>多存幾份備份就好</li><li>請大家換更長的密碼</li><li>只讓兩個人能編輯，其他人只能看，並打開修改紀錄</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">算。資安在保護三件事：不該看的人看不到、內容沒有被偷偷改掉、要用的時候用得到。筆記打不開，傷的就是第三件。下次看到「某某系統遭攻擊」的新聞，不用先看懂技術，先問這三句：資料外流了嗎？被改了嗎？還能用嗎？</p></section>
+<section class="cr-sec"><h4>資料來源</h4><ol class="cr-sources"><li id="src-law"><a class="cr-link" href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=A0030297" target="_blank" rel="noopener">《資通安全管理法》第 3 條，2025 年 9 月 24 日修正（全國法規資料庫）</a><a class="cr-cite-back" href="#cite-law" aria-label="回到第一次引用的地方">↩</a></li><li id="src-nist"><a class="cr-link" href="https://csrc.nist.gov/glossary/term/information_security" target="_blank" rel="noopener">美國國家標準與技術研究院（NIST）名詞解釋〈information security〉（英文）</a><a class="cr-cite-back" href="#cite-nist" aria-label="回到第一次引用的地方">↩</a></li><li id="src-cisa"><a class="cr-link" href="https://www.cisa.gov/stopransomware/ransomware-guide" target="_blank" rel="noopener">美國網路安全暨基礎設施安全局（CISA）《#StopRansomware Guide》（英文）</a><a class="cr-cite-back" href="#cite-cisa" aria-label="回到第一次引用的地方">↩</a></li></ol></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/security/captcha.js"></script>
+<script src="../../classroom/security/cia.js"></script>
+<script src="../../classroom/security/encryption.js"></script>
+<script src="../../classroom/security/hacked.js"></script>
+<script src="../../classroom/security/hashing.js"></script>
+<script src="../../classroom/security/passwords.js"></script>
+<script src="../../classroom/security/personal_data.js"></script>
+<script src="../../classroom/security/phishing.js"></script>
+<script src="../../classroom/security/public_wifi.js"></script>
+<script src="../../classroom/security/quantum.js"></script>
+<script src="../../classroom/security/reuse.js"></script>
+<script src="../../classroom/security/scams.js"></script>
+<script src="../../classroom/security/two_step.js"></script>
+<script src="../../classroom/security/web_safety.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>
