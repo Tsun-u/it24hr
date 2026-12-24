@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAPTCHA　我不是機器人｜資訊安全｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="我不是機器人（CAPTCHA）：登入前要先認一串歪七扭八的英文字，你看了三次都打錯。它說這是為了擋機器人。可是，機器人真的比你更不會認嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/security/captcha.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/security/captcha.html">
+<meta property="og:title" content="CAPTCHA　我不是機器人｜資訊安全｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="我不是機器人（CAPTCHA）：登入前要先認一串歪七扭八的英文字，你看了三次都打錯。它說這是為了擋機器人。可是，機器人真的比你更不會認嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"CAPTCHA 我不是機器人","description":"我不是機器人（CAPTCHA）：登入前要先認一串歪七扭八的英文字，你看了三次都打錯。它說這是為了擋機器人。可是，機器人真的比你更不會認嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資訊安全","url":"https://tsun-u.github.io/it24hr/csie/security/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/security/captcha.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資訊安全</a>
+<h2 class="csie-course-title">資訊安全</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">守住帳號</p><a class="cr-item" href="passwords.html"><span class="mono">Passwords</span><small>密碼怎麼設</small></a><a class="cr-item" href="reuse.html"><span class="mono">Password Reuse</span><small>一組密碼用到底</small></a><a class="cr-item" href="two_step.html"><span class="mono">Two-Step Verification</span><small>兩步驟驗證</small></a><a class="cr-item" href="hacked.html"><span class="mono">When an Account Is Hacked</span><small>帳號被盜了，先做什麼</small></a><p class="cr-group">認出假的</p><span class="cr-item soon"><span class="mono">Phishing</span><small>釣魚訊息・準備中</small></span><span class="cr-item soon"><span class="mono">Why Scams Work</span><small>詐騙為什麼有效・準備中</small></span><span class="cr-item soon"><span class="mono">Public Wi-Fi</span><small>公共 Wi-Fi 能不能用・準備中</small></span><span class="cr-item soon"><span class="mono">Personal Data</span><small>你的資料怎麼流出去的・準備中</small></span><p class="cr-group">守住裝置和資料</p><span class="cr-item soon"><span class="mono">Software Updates</span><small>為什麼一直要更新・準備中</small></span><span class="cr-item soon"><span class="mono">Malware</span><small>惡意程式從哪裡來・準備中</small></span><span class="cr-item soon"><span class="mono">Ransomware &amp; Backup</span><small>勒索軟體和備份・準備中</small></span><span class="cr-item soon"><span class="mono">A Lost Phone</span><small>手機掉了・準備中</small></span><p class="cr-group">背後的道理</p><a class="cr-item" href="cia.html"><span class="mono">Confidentiality, Integrity, Availability</span><small>資安在保護哪三件事</small></a><a class="cr-item" href="encryption.html"><span class="mono">Encryption</span><small>加密：鑰匙怎麼交給對方</small></a><a class="cr-item" href="hashing.html"><span class="mono">Hashing</span><small>網站不知道你的密碼</small></a><a class="cr-item" href="quantum.html"><span class="mono">Quantum Computers</span><small>量子電腦來了，鎖還鎖得住嗎</small></a><a class="cr-item" href="web_safety.html"><span class="mono">Web Safety</span><small>寫網站的人怎麼防</small></a><a class="cr-item on" href="captcha.html"><span class="mono">CAPTCHA</span><small>我不是機器人</small></a><p class="cr-group">故事</p><span class="cr-item soon"><span class="mono">Incidents That Taught Us</span><small>那些讓大家學會防備的事件・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">CAPTCHA　我不是機器人</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">登入前要先認一串歪七扭八的英文字，你看了三次都打錯。它說這是為了擋機器人。可是，機器人真的比你更不會認嗎？</p></section>
+<section class="cr-sec"><h4>先猜猜看</h4><div class="cr-try cr-guess"><p class="cr-try-q math">同一批扭曲的字，讓真人和機器人各認一次，現在誰比較準？</p><ol class="cr-try-opts"><li>真人，因為字是給人看的</li><li>差不多</li><li>看字扭得多厲害，愈扭愈對真人有利</li><li>機器人</li></ol><blockquote class="cr-quote">說得出那個框框在擋什麼，還有為什麼不能只靠它。</blockquote></div></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>網站為什麼要擋機器人？因為機器人不會累。它可以一秒試好幾組帳號密碼、搶光所有的票、在留言板貼滿廣告。CAPTCHA（驗證碼）就是出一題人會、機器不會的題目。這個名字來自 2003 年卡內基美隆大學等人的論文，他們說的條件是：多數人能通過，當時的電腦程式過不了。 <span class="cr-cites"><a class="cr-cite" id="cite-cmu" href="#src-cmu" aria-label="資料來源 1">[1]</a></span></p><p>第一代考認字。問題是機器愈學愈會。Google 在 2014 年公布，他們的 AI 解最難的那種扭曲文字，正確率有 99.8%，所以不能再只靠它。同一篇文章推出了「我不是機器人」的打勾框，覺得可疑時，再請你選圖片。 <span class="cr-cites"><a class="cr-cite" id="cite-g2014" href="#src-g2014" aria-label="資料來源 2">[2]</a></span></p><p>選圖片也撐不久。2024 年有研究團隊用影像辨識模型，把 Google 第二版驗證碼的圖片題全部解開，還發現它很看重瀏覽器的 Cookie 和瀏覽紀錄。也就是說，打勾和圖片只是看得到的部分，它同時在看你平常像不像一個真人。 <span class="cr-cites"><a class="cr-cite" id="cite-v2" href="#src-v2" aria-label="資料來源 3">[3]</a></span></p><p>到了第三版，連框框都不見了。它在背後打一個分數，告訴網站這次操作有多可疑，讓網站決定要放行，還是多問一步。Cloudflare（替很多網站擋攻擊的網路公司）的 Turnstile 則是讓你的瀏覽器在背後解幾道小題目，多半不會打擾你。 <span class="cr-cites"><a class="cr-cite" id="cite-v3" href="#src-v3" aria-label="資料來源 4">[4]</a><a class="cr-cite" id="cite-turnstile" href="#src-turnstile" aria-label="資料來源 5">[5]</a></span></p><p>那到底哪一種擋得住？沒有一種能單獨擋住。OWASP（研究網站安全的國際非營利組織）的說法是，把它當成多層防護的其中一層，讓攻擊更花時間、更花錢，不要當成根本的預防。真正盯上某個人的攻擊，要靠兩步驟驗證。 <span class="cr-cites"><a class="cr-cite" id="cite-owasp" href="#src-owasp" aria-label="資料來源 6">[6]</a></span></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>沒有跳出題目，就是網站沒有在擋</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>自動通過，多半是它已經在背後看過了。要你親手打字的那種看起來最認真，反而最容易被機器解開。看起來有在驗證，跟真的比較安全，是兩件事。</span><span class="cr-cites"><a class="cr-cite" href="#src-g2014" aria-label="資料來源 2">[2]</a><a class="cr-cite" href="#src-v3" aria-label="資料來源 4">[4]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有驗證碼，帳號就不會被盜</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它擋的是大量亂試的機器。拿到你密碼的真人，自己打個勾就過去了。守住帳號，要靠不重複的密碼和兩步驟驗證。 <a class="cr-link cr-see" href="two_step.html" target="_blank" rel="noopener">→ 兩步驟驗證</a></span><span class="cr-cites"><a class="cr-cite" href="#src-owasp" aria-label="資料來源 6">[6]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>自己寫一個驗證碼，掌握在自己手上最安全</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>自己掌握，不等於安全。破解的方法一直在進步，自己寫的要有人一直跟著改；沒人維護，它就變成大家以為有鎖、其實推得開的門。</span></p></div></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 有個網站決定把字扭得更厲害，讓機器人認不出來。最可能的結果是什麼？</p><ol class="cr-try-opts"><li>機器人被擋住，真人不受影響</li><li>真人更常打錯，機器人照樣認得出來</li><li>真人和機器人都被擋住</li><li>沒有任何改變</li></ol><div class="cr-guess-recall"><p class="cr-sub">回到一開始那題：同一批扭曲的字，讓真人和機器人各認一次，現在誰比較準？</p><p>答案是 (D)「機器人」。</p><p>(A) 以前是這樣，現在反過來了。</p><p>(B) 差得不少，而且是機器人贏。</p><p>(C) 扭得愈厲害，真人先看不懂。Google 測的正是最難的那一種，機器還是認得出來。</p><p>(D) 2023 年的研究找了 1,400 人實測，扭曲的字真人大約答對五到八成；文獻裡的機器人超過九成九，還不用一秒。</p></div></div><div class="cr-try"><p class="cr-try-q math">2. 你的網站登入頁，半夜一直有機器人拿外洩的帳密來試。除了驗證碼，最該先加上哪一個？</p><ol class="cr-try-opts"><li>把網站的顏色改掉</li><li>規定大家每個月換密碼</li><li>限制同一個來源短時間內能試幾次，並支援兩步驟驗證</li><li>換成更扭曲的驗證碼</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 你按了「我不是機器人」，直接就過了，沒有出圖片。最可能是為什麼？</p><ol class="cr-try-opts"><li>它在背後看過你的動作和瀏覽紀錄，覺得你像真人</li><li>網站的驗證碼壞了</li><li>每個人都會直接過</li><li>你運氣好，抽到不用考的</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">認字這件事，機器人早就贏了，打錯不是你的問題。所以驗證碼一直換樣子：從考你認字、認圖，變成在背後看你的動作像不像人。它擋的是大量、便宜的自動嘗試，擋不住專門盯上你的人。下次看到「我不是機器人」，就知道它是一道減速丘，後面還要有限制次數和兩步驟驗證。</p></section>
+<section class="cr-sec"><h4>資料來源</h4><ol class="cr-sources"><li id="src-cmu"><a class="cr-link" href="https://www.cs.cmu.edu/~biglou/captcha_crypt.pdf" target="_blank" rel="noopener">von Ahn 等人〈CAPTCHA: Using Hard AI Problems for Security〉，2003 年（英文論文）</a><a class="cr-cite-back" href="#cite-cmu" aria-label="回到第一次引用的地方">↩</a></li><li id="src-g2014"><a class="cr-link" href="https://security.googleblog.com/2014/12/are-you-robot-introducing-no-captcha.html" target="_blank" rel="noopener">Google 安全部落格〈Are you a robot? Introducing &quot;No CAPTCHA reCAPTCHA&quot;〉，2014 年 12 月（英文）</a><a class="cr-cite-back" href="#cite-g2014" aria-label="回到第一次引用的地方">↩</a></li><li id="src-v2"><a class="cr-link" href="https://arxiv.org/abs/2409.08831" target="_blank" rel="noopener">Plesner 等人〈Breaking reCAPTCHAv2〉，2024 年（英文論文）</a><a class="cr-cite-back" href="#cite-v2" aria-label="回到第一次引用的地方">↩</a></li><li id="src-v3"><a class="cr-link" href="https://developers.google.com/recaptcha/docs/versions?hl=zh-tw" target="_blank" rel="noopener">Google〈選擇 reCAPTCHA 類型〉</a><a class="cr-cite-back" href="#cite-v3" aria-label="回到第一次引用的地方">↩</a></li><li id="src-turnstile"><a class="cr-link" href="https://developers.cloudflare.com/turnstile/" target="_blank" rel="noopener">Cloudflare〈Turnstile〉說明文件（英文）</a><a class="cr-cite-back" href="#cite-turnstile" aria-label="回到第一次引用的地方">↩</a></li><li id="src-owasp"><a class="cr-link" href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP〈Authentication Cheat Sheet〉（英文）</a><a class="cr-cite-back" href="#cite-owasp" aria-label="回到第一次引用的地方">↩</a></li><li id="src-uci"><a class="cr-link" href="https://www.usenix.org/system/files/usenixsecurity23-searles.pdf" target="_blank" rel="noopener">Searles 等人〈An Empirical Study &amp; Evaluation of Modern CAPTCHAs〉，USENIX Security 2023（英文論文）</a><a class="cr-cite-back" href="#cite-uci" aria-label="回到第一次引用的地方">↩</a></li></ol></section>
+<section class="cr-sec"><h4>課外補充</h4><p>2023 年那份研究比較了好幾種驗證碼：真人的正確率大約 50% 到 85%，機器人 85% 到 100%，而且快得多。要注意的是，真人的數字是研究團隊找人實測的，機器人的數字則整理自其他論文，兩邊不是同一場比賽。 <span class="cr-cites"><a class="cr-cite" id="cite-uci" href="#src-uci" aria-label="資料來源 7">[7]</a></span></p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/security/captcha.js"></script>
+<script src="../../classroom/security/cia.js"></script>
+<script src="../../classroom/security/encryption.js"></script>
+<script src="../../classroom/security/hacked.js"></script>
+<script src="../../classroom/security/hashing.js"></script>
+<script src="../../classroom/security/passwords.js"></script>
+<script src="../../classroom/security/quantum.js"></script>
+<script src="../../classroom/security/reuse.js"></script>
+<script src="../../classroom/security/two_step.js"></script>
+<script src="../../classroom/security/web_safety.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>
