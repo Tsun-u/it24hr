@@ -433,7 +433,9 @@
   };
   // 動手做：一個任務一張卡，上面一排裝置鈕（整段連動，不自動偵測：讀者可能拿手機看、操作的是電腦）
   function handsonNode(tasks) {
-    const devices = root.Classroom.DEVICES; let device = devices[0][0];
+    const devices = root.Classroom.DEVICES;
+    // 一開始停在「第一個任務做得了的第一種裝置」：只有電腦做得了的頁，不會一打開就說這種裝置做不了
+    let device = (devices.find(([v]) => tasks[0].systems[v]) || devices[0])[0];
     const wrap = h('div', 'cr-handson'); const tabs = h('div', 'cr-tabs'); const list = h('div', 'cr-handson-list');
     const show = () => {
       for (const b of tabs.children) b.classList.toggle('on', b.dataset.v === device);
