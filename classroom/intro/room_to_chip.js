@@ -18,7 +18,7 @@
     story: [
       {
         when: '1946 年', title: '一個房間那麼大的計算機',
-        text: '第二次世界大戰時，美國陸軍要替大砲算射表，人手怎麼算都來不及。賓州大學的莫奇利（John Mauchly）和艾克特（J. Presper Eckert）決定不靠齒輪，全部用電來算，做出了 ENIAC。1946 年 2 月對外公布時，新聞稿說它佔了 30 乘 50 英尺的房間，重 30 噸，以前要算好幾年的題目，它幾個小時就能算完。它靠的是真空管：一種玻璃管子，可以當作開關，讓電通過或擋下來。',
+        text: '第二次世界大戰時，美國陸軍要替大砲算射表，也就是告訴士兵角度怎麼調的表，人手怎麼算都來不及。賓州大學的莫奇利（John Mauchly）和艾克特（J. Presper Eckert）決定不靠齒輪，全部用電來算，做出了 ENIAC。1946 年 2 月對外公布時，新聞稿說它佔了 30 乘 50 英尺的房間，重 30 噸，以前要算好幾年的題目，它幾個小時就能算完。它靠的是真空管：一種玻璃管子，可以當作開關，讓電通過或擋下來。',
       },
       {
         when: '1946 到 1955 年', title: '一兩天就壞一支',
@@ -26,19 +26,19 @@
       },
       {
         when: '1947 年 12 月', title: '一份聖誕禮物',
-        text: '同一個時候，貝爾實驗室也在煩惱真空管：電話系統要靠它，它卻不太可靠。巴丁（John Bardeen）和布拉頓（Walter Brattain）把兩個靠得很近的金接點壓在一小塊鍺上面，發現它一樣能控制電流，還能把訊號放大，而且不需要那根玻璃管。12 月 23 日他們展示給主管看，同組的夏克利（William Shockley）說這是「一份很棒的聖誕禮物」。它後來取名叫電晶體。三個人在 1956 年一起拿到諾貝爾物理學獎。',
+        text: '同一個時候，替美國的電話公司做研究的貝爾實驗室，也在煩惱真空管：電話系統要靠它，它卻不太可靠。巴丁（John Bardeen）和布拉頓（Walter Brattain）把兩個靠得很近的金接點壓在一小塊叫做鍺的材料上面，發現它一樣能控制電流，還能把訊號放大，而且不需要那根玻璃管。12 月 23 日他們展示給主管看，同組的夏克利（William Shockley）說這是「一份很棒的聖誕禮物」。它後來取名叫電晶體。三個人在 1956 年一起拿到諾貝爾物理學獎。',
       },
       {
         when: '1958 年 9 月', title: '零件變小了，換成線接不完',
-        text: '電晶體小，也比真空管可靠，電腦就越做越複雜，一台要用上好幾千顆。新的麻煩來了：這幾千顆要怎麼用線接在一起？基爾比（Jack Kilby）那一年剛換工作到德州儀器，因為只有這家公司答應讓他幾乎整天研究怎麼把零件縮小。9 月 12 日，他做出一個電路，電晶體、電容、電阻全部用同一種半導體材料做成，不再是各自買來的零件。這就是積體電路的開始。',
+        text: '電晶體小，也比真空管可靠，電腦就越做越複雜，一台要用上好幾千顆。新的麻煩來了：這幾千顆要怎麼用線接在一起？基爾比（Jack Kilby）那一年剛換工作到美國的電子公司德州儀器，因為只有這家公司答應讓他幾乎整天研究怎麼把零件縮小。9 月 12 日，他做出一個電路，電晶體、電容、電阻全部用同一種半導體材料做成，不再是各自買來的零件。這就是積體電路的開始。',
       },
       {
         when: '1959 到 1960 年', title: '把線印上去',
-        text: '不過基爾比的那一塊，零件之間還是用細細的金線一條一條接的，沒辦法大量生產。隔年，快捷半導體的諾伊斯（Robert Noyce）想到另一個做法：在矽的表面留一層絕緣的膜，再把鋁做成的線路直接鋪在上面，零件和線一次做好。1960 年 5 月，他的同事做出了第一批可以用的成品。兩家公司為專利打了好多年官司，今天兩個人都被當成積體電路的發明人。',
+        text: '不過基爾比的那一塊，零件之間還是用細細的金線一條一條接的，沒辦法大量生產。隔年，諾伊斯（Robert Noyce）想到另一個做法。他在一家才成立兩年、叫快捷半導體的公司工作，用的材料是矽。他的點子是：在矽的表面留一層絕緣的膜，再把鋁做成的線路直接鋪在上面，零件和線一次做好。1960 年 5 月，他的同事做出了第一批可以用的成品。兩家公司為專利打了好多年官司，今天兩個人都被當成積體電路的發明人。',
       },
       {
         when: '1965 到 1971 年', title: '越塞越多，塞進一整個處理器',
-        text: '線不用一條一條接，就可以一直往上加。1965 年，快捷半導體的摩爾（Gordon Moore）把前幾年的數字畫成一條線，大膽猜十年後一片晶片放得下 65,000 個零件。十年後回頭看，還真的做到了。1971 年，英特爾幫一家日本的計算機公司做晶片，把處理器整個放進一片，叫 4004，裡面有 2,300 顆電晶體。在那之前，設計的人還在想辦法把處理器塞進少少的幾片裡。',
+        text: '線不用一條一條接，就可以一直往上加。1965 年，諾伊斯的同事摩爾（Gordon Moore）把前幾年的數字畫成一條線，大膽猜十年後一片晶片放得下 65,000 個零件。十年後回頭看，還真的做到了。1968 年，摩爾和諾伊斯一起創辦了英特爾。三年後，這家公司幫一家日本的計算機公司做晶片，把處理器整個放進一片，叫 4004，裡面有 2,300 顆電晶體。在那之前，設計的人還在想辦法把處理器塞進少少的幾片裡。',
       },
       {
         when: '今天', title: '你手上的那一片',
@@ -98,9 +98,11 @@
       { title: '諾貝爾獎官網：基爾比自傳', url: 'https://www.nobelprize.org/prizes/physics/2000/kilby/biographical/' },
       { title: '電腦歷史博物館 The Silicon Engine：1958 年，基爾比的電路', url: 'https://www.computerhistory.org/siliconengine/all-semiconductor-solid-circuit-is-demonstrated/' },
       { title: '電腦歷史博物館 The Silicon Engine：1959 年，諾伊斯的專利', url: 'https://www.computerhistory.org/siliconengine/practical-monolithic-integrated-circuit-concept-patented/' },
+      { title: '電腦歷史博物館：快捷半導體六十週年', url: 'https://www.computerhistory.org/atchm/fairchild-semiconductor-the-60th-anniversary-of-a-silicon-valley-legend/' },
       { title: '諾伊斯的專利原文（US 2,981,877）', url: 'https://patents.google.com/patent/US2981877A/en' },
       { title: '電腦歷史博物館 The Silicon Engine：1965 年，摩爾的預測', url: 'https://www.computerhistory.org/siliconengine/moores-law-predicts-the-future-of-integrated-circuits/' },
       { title: '電腦歷史博物館 The Silicon Engine：1971 年，微處理器', url: 'https://www.computerhistory.org/siliconengine/microprocessor-integrates-cpu-function-onto-a-single-chip/' },
+      { title: '電腦歷史博物館：摩爾和諾伊斯創辦英特爾', url: 'https://www.computerhistory.org/profile/gordon-moore/' },
       { title: '電腦歷史博物館：英特爾 4004 和 Busicom 計算機', url: 'https://www.computerhistory.org/revolution/digital-logic/12/285' },
       { title: 'Apple 新聞稿：M4 晶片（2024 年）', url: 'https://www.apple.com/newsroom/2024/05/apple-introduces-m4-chip/' },
     ],
