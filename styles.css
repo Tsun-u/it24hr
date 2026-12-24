@@ -1490,6 +1490,12 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-cite-back { display: inline-block; margin-left: 8px; padding: 2px 6px; color: var(--muted); text-decoration: none; }
 .cr-cite-back:hover, .cr-cite-back:focus-visible { color: var(--accent); }
 .cr-sources li:target, .cr-cite:target { background: #fff3c4; border-radius: 4px; }
+/* 跳到引用或來源時，上面留出固定標題列的高度，才不會被蓋住；手機上標題列下面還有一排橫的目錄，要留更多 */
+.cr-sources li, .cr-cite { scroll-margin-top: 90px; }
+@media (max-width: 699px) {
+  .cr-sources li, .cr-cite { scroll-margin-top: 150px; }
+  .cr-cite { padding: 6px 7px; margin-left: 2px; }   /* 手指按得到的大小 */
+}
 /* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
 .cr-board { width: 320px; max-width: 100%; aspect-ratio: 1 / 1; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; pointer-events: none; }
 .cr-board.live { pointer-events: auto; }
