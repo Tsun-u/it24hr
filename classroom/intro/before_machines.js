@@ -84,6 +84,11 @@
       },
     ],
     summary: '她每天在算砲彈的路線，一條要花二十分鐘到好幾天，兩百個人一起算都來不及，所以才有人做出機器來接手，連名字也一起接了過去。下次聽到「computer」，你可以想起它原本是一份工作的名字。你手機裡的每一個 App，走的還是同一條路：有人受夠了一再重複、又容易出錯的事，把步驟想清楚，再交給機器做。',
+    extra: [
+      '想多看一點這樣的故事，可以找電影《關鍵少數》（Hidden Figures）。它講的是另一群 computer：在美國太空總署工作的三位非裔女性，凱薩琳・強森、桃樂絲・范恩和瑪麗・傑克森。1962 年，太空人葛倫要繞地球飛行，軌道已經交給 IBM 的電腦算了，他還是請人去找凱薩琳・強森，把同樣的數字再用手算一遍。她記得葛倫說：如果她說沒問題，我就準備好出發了。電影有改編的地方，這一段在太空總署的傳記裡查得到。',
+      '電腦搬進來之後，她們去了哪裡？桃樂絲・范恩原本帶著一整組 computer，後來成了寫 FORTRAN 程式的高手；瑪麗・傑克森下班後去上課，1958 年當上太空總署第一位非裔女性工程師。這條路不一定公平：范恩後來想再當主管，一直沒有等到。',
+      '現在，很多人也在問差不多的問題：AI 來了，我的工作會變成什麼樣子？沒有人能先告訴你答案。不過六十幾年前，有一群人也站在這樣的路口。要是換成你，你會放心把哪一件事交給機器，又有哪一件事，你想親手再算一遍？',
+    ],
     sources: [
       { title: '馬斯基林與《航海曆》、瑪麗・愛德華茲（英國皇家格林威治博物館，英文）', url: 'https://www.rmg.co.uk/stories/time/longitude-found-nevil-maskelyne-lunar-method' },
       { title: '在家上班的 computer：馬斯基林寫給亨利・安德魯斯的信（劍橋大學數位圖書館，網頁存檔，英文）', url: 'https://web.archive.org/web/2022/https://cudl.lib.cam.ac.uk/view/MS-RGO-00004-00149' },
@@ -97,6 +102,10 @@
       { title: 'ENIAC 的新聞稿，1946 年 2 月 16 日（美國戰爭部，史密森尼學會收藏，英文）', url: 'https://americanhistory.si.edu/comphist/pr1.pdf' },
       { title: 'ENIAC 的另一份新聞稿，提到兩百位受過訓練的 computer（同上，英文）', url: 'https://americanhistory.si.edu/comphist/pr2.pdf' },
       { title: '〈當 computer 是女性〉，珍妮佛・萊特，1999 年（論文，英文）', url: 'https://cs.brown.edu/courses/cs1951i/lightWhenComputersWereWomen.pdf' },
+      { title: '凱薩琳・強森傳記（美國太空總署，英文）', url: 'https://www.nasa.gov/centers-and-facilities/langley/katherine-johnson-biography/' },
+      { title: '桃樂絲・范恩傳記（美國太空總署，英文）', url: 'https://www.nasa.gov/people/dorothy-vaughan/' },
+      { title: '瑪麗・傑克森傳記（美國太空總署，英文）', url: 'https://www.nasa.gov/people/mary-w-jackson-biography/' },
+      { title: '電影《關鍵少數》與三位主角（美國太空總署，英文）', url: 'https://www.nasa.gov/from-hidden-to-modern-figures/' },
     ],
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('intro', 'before_machines', page);
