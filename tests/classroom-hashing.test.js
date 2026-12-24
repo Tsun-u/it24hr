@@ -1,43 +1,39 @@
-// tests/classroom-hashing.test.js（node --test）：小教室 Hashing 頁的沙盒與分格圖
-const test = require('node:test'); const assert = require('node:assert');
+// tests/classroom-hashing.test.js（node --test）：資訊安全小教室「網站不知道你的密碼」頁的沙盒規則、分格圖與先猜的延伸
+const test = require('node:test'); const assert = require('node:assert'); const crypto = require('node:crypto');
 const CR = require('../classroom.js');
-const page = CR.PAGES.ds.hashing;
+const page = CR.PAGES.security.hashing;
+const box = page.sandbox;
+const run = (ops) => ops.reduce((s, op) => box.apply(s, op), box.init());
+const label = (ops) => box.label(ops.at(-1), run(ops));
 
-const press = (s, op, times) => { for (let i = 0; i < times; i++) s = page.sandbox.apply(s, op); return s; };
+const sha = (text) => crypto.createHash('sha256').update(text).digest('hex').slice(0, 8);
 
-test('雜湊的沙盒：k % 7 放進那一格、碰撞接在串列後面；8 比 3 次找到、4 號格空的找不到、找完一輪從頭；插完再按是錯誤、狀態不變', () => {
-  const box = page.sandbox;
-  const labels = []; let s = box.init();
-  for (let i = 0; i < 7; i++) { s = box.apply(s, 'insert'); labels.push(box.label('insert', s)); }
-  assert.deepStrictEqual(s.table, [[], [15, 22, 8], [30], [10, 3, 17], [], [], []], '餘數決定格子，撞在同一格的照放進來的順序接在後面');
-  assert.strictEqual(labels[4], 'insert(10)：10 % 7 = 3', '3 號格原本空的，不算碰撞');
-  assert.strictEqual(labels[6], 'insert(17)：17 % 7 = 3，碰撞，接在後面');
-
-  const notYet = box.apply(press(box.init(), 'insert', 2), 'find');
-  assert.strictEqual(box.label('find', notYet), 'find(8)：1 號格，比了 2 次，找不到', '8 還沒放進去：比完 15、22 就到串列底');
-
-  const found = box.apply(s, 'find');
-  assert.deepStrictEqual([found.slot, found.compared, found.found], [1, 3, true]);
-  const missing = box.apply(found, 'find');
-  assert.deepStrictEqual([missing.slot, missing.compared, missing.found], [4, 0, false]);
-  assert.strictEqual(box.label('find', missing), 'find(4)：4 號格是空的，找不到');
-  assert.strictEqual(box.apply(missing, 'find').key, 8, '找完 8、4 一輪，再按從 8 開始');
-  assert.deepStrictEqual(missing.table, s.table, '搜尋不改表');
-
-  const again = box.apply(found, 'insert');
-  assert.strictEqual(again.error, 'allInserted');
-  for (const k of ['table', 'nextFind']) assert.deepStrictEqual(again[k], found[k], `插完再按，${k} 不變`);
-  assert.ok(box.errors.allInserted.startsWith('七個數都插完了'));
+test('雜湊沙盒：頁上的雜湊值跟真的 SHA-256 算出來的一樣', () => {
+  assert.match(label(['login']), new RegExp(sha('mango2026')));
+  assert.match(label(['typo']), new RegExp(`${sha('mango2027')}[^]*${sha('mango2026')}`));
+  assert.match(label(['salt', 'login']), new RegExp(sha('k3f8mango2026')));
+  assert.match(label(['salt', 'typo']), new RegExp(`${sha('k3f8mango2027')}[^]*${sha('k3f8mango2026')}`));
 });
 
-test('分格靜態圖照操作重播：插入 15、22、30、8，再找 8', () => {
-  const frames = CR.replay('ds', 'hashing', page.frames);
-  assert.deepStrictEqual(frames.map(f => f.label), [
-    'insert(15)：15 % 7 = 1',
-    'insert(22)：22 % 7 = 1，碰撞，接在後面',
-    'insert(30)：30 % 7 = 2',
-    'insert(8)：8 % 7 = 1，碰撞，接在後面',
-    'find(8)：1 號格，比了 3 次找到',
-  ]);
-  assert.ok(frames.every(f => !f.state.error));
+test('雜湊沙盒：沒加鹽時兩個人用同一組會一模一樣，加了鹽就看不出來', () => {
+  assert.match(label(['change', 'same']), /一模一樣/);
+  assert.match(label(['salt', 'change', 'same']), /看不出/);
+  assert.notStrictEqual(sha('k3f8mango2026'), sha('x9d2mango2026'));
+});
+
+test('雜湊沙盒：重複按有各自的說明', () => {
+  assert.strictEqual(run(['salt', 'salt']).error, 'salted');
+  assert.strictEqual(run(['same']).error, 'same');
+  assert.strictEqual(run(['change', 'change']).error, 'changed');
+  for (const error of ['salted', 'same', 'changed']) assert.ok(box.errors[error]);
+});
+
+test('雜湊分格圖：五格沒有一格是錯誤', () => {
+  assert.ok(CR.replay('security', 'hashing', page.frames).every(f => f.state.error === null));
+});
+
+test('先猜猜看：答案、四句說明都在；試試看有一題是它的延伸', () => {
+  assert.strictEqual(page.guess.options[page.guess.answer], '它也不知道你的密碼是什麼');
+  assert.ok(page.guess.why.length === 4 && page.guess.why.every(Boolean));
+  assert.ok(page.tryit.some(q => q.extends === 'guess'));
 });
