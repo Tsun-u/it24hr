@@ -101,9 +101,11 @@
       { title: 'VisiCalc 與「值得為它買一台電腦」的獎（丹・布里克林，網頁存檔，英文）', url: 'https://web.archive.org/web/2020/http://www.bricklin.com/visicalc.htm' },
       { title: 'IBM 個人電腦（IBM，英文）', url: 'https://www.ibm.com/history/personal-computer' },
       { title: '卓別林的《摩登時代》（美國國會圖書館，英文 PDF）', url: 'https://www.loc.gov/static/programs/national-film-preservation-board/documents/modern_times.pdf' },
+      { title: '《摩登時代》，1936 年（卓別林官方網站，網頁存檔，英文）', url: 'https://web.archive.org/web/2023/https://www.charliechaplin.com/en/films/6-Modern-Times' },
       { title: '用滑鼠點選之前，大家怎麼用電腦（美國電腦歷史博物館，英文）', url: 'https://www.computerhistory.org/revolution/input-output/14/347' },
       { title: '1984 年的麥金塔（美國電腦歷史博物館年表，英文）', url: 'https://www.computerhistory.org/timeline/1984/' },
       { title: 'iPhone 發表的新聞稿，2007 年 1 月 9 日（Apple，英文）', url: 'https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/' },
+      { title: 'iPod 音樂播放器的新聞稿，2001 年（Apple，英文）', url: 'https://www.apple.com/newsroom/2001/10/23Apple-Presents-iPod/' },
       { title: '「沒有理由在家裡放一台電腦」這句話的查證（Quote Investigator，英文）', url: 'https://quoteinvestigator.com/2017/09/14/home-computer/' },
     ],
   };

@@ -93,11 +93,13 @@
     sources: [
       { title: '程德炎〈中華民國第一部電腦〉，2011 年（當年接船、協助安裝的 IBM 工程師）', url: 'https://ying.forex.ntu.edu.tw/detail/40/534' },
       { title: '自由時報：資訊先鋒牛車雕塑揭幕，2023 年', url: 'https://art.ltn.com.tw/article/breakingnews/4268088' },
+      { title: '中央社：交通大學與陽明大學 2 月 1 日合校，2021 年', url: 'https://www.cna.com.tw/news/ahel/202101200029.aspx' },
       { title: '台灣事實查核中心：老照片「牛車拉電腦」在哪拍？', url: 'https://tfc-taiwan.org.tw/osint-old-taipei-bull-cart-computer-photo/' },
       { title: 'Hong-Hong Tinn 的博士論文，康乃爾大學，2012 年（IBM 650、IBM 1620、自製計算機、光華商場）', url: 'https://ecommons.cornell.edu/server/api/core/bitstreams/21e2a256-6baf-40e1-9df9-e52982740880/content' },
       { title: '蔡中川〈計算機史〉：IBM 650', url: 'https://people.cs.nycu.edu.tw/~jctsay/historyc_HP.files/slide0092.htm' },
       { title: '蔡中川〈計算機史〉：國內首製成功之小型電子計算機', url: 'https://people.cs.nycu.edu.tw/~jctsay/historyc_HP.files/slide0183.htm' },
       { title: '聯合新聞網：南陽街早餐會紀念牌揭幕', url: 'https://udn.com/news/story/7240/9524785' },
+      { title: '工業技術研究院：關於工研院（1973 年成立，英文）', url: 'https://www.itri.org/english/ListStyle.aspx?DisplayStyle=20&SiteID=1&MmmID=617731521661672477' },
       { title: '科技新報：台灣半導體產業的起源（早餐會的出席者）', url: 'https://technews.tw/2021/04/13/taiwan-magnificent-semiconductor-industry/' },
       { title: '電腦歷史博物館：史欽泰口述訪談（2011 年）', url: 'https://archive.computerhistory.org/resources/access/text/2012/02/102745999-05-01-acc.pdf' },
       { title: '電腦歷史博物館：曹興誠口述訪談（2011 年）', url: 'https://archive.computerhistory.org/resources/access/text/2012/02/102746012-05-01-acc.pdf' },
