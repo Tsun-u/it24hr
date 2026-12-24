@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "315fa70",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程開設計算機概論小教室（十五頁）"
+  },
+  {
     "hash": "7311670",
     "date": "2026-12-25",
     "subject": "CSIE 課程目錄多了「從這裡開始」，再列出四門籌備中的新課"
