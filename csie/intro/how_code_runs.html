@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Code Runs　程式怎麼變成電腦懂的｜計算機概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="程式怎麼變成電腦懂的（How Code Runs）：你請 AI 幫你寫一小段程式，它給你好幾行夾著英文單字的文字。電腦裡明明只有 0 和 1，按下執行，螢幕上卻真的跳出了結果。那些英文字，電腦到底是怎麼看懂的？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/intro/how_code_runs.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/intro/how_code_runs.html">
+<meta property="og:title" content="How Code Runs　程式怎麼變成電腦懂的｜計算機概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="程式怎麼變成電腦懂的（How Code Runs）：你請 AI 幫你寫一小段程式，它給你好幾行夾著英文單字的文字。電腦裡明明只有 0 和 1，按下執行，螢幕上卻真的跳出了結果。那些英文字，電腦到底是怎麼看懂的？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How Code Runs 程式怎麼變成電腦懂的","description":"程式怎麼變成電腦懂的（How Code Runs）：你請 AI 幫你寫一小段程式，它給你好幾行夾著英文單字的文字。電腦裡明明只有 0 和 1，按下執行，螢幕上卻真的跳出了結果。那些英文字，電腦到底是怎麼看懂的？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機概論","url":"https://tsun-u.github.io/it24hr/csie/intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/intro/how_code_runs.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機概論</a>
+<h2 class="csie-course-title">計算機概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">電腦裡面有什麼</p><a class="cr-item" href="basics.html"><span class="mono">Input, Process, Store, Output</span><small>電腦怎麼做一件事</small></a><a class="cr-item" href="memory_storage.html"><span class="mono">Memory &amp; Storage</span><small>記憶體和儲存空間</small></a><a class="cr-item" href="specs.html"><span class="mono">Reading the Specs</span><small>看懂規格表</small></a><a class="cr-item" href="build_pc.html"><span class="mono">Building a PC</span><small>打開主機</small></a><a class="cr-item" href="ports.html"><span class="mono">Ports &amp; Peripherals</span><small>接頭和周邊</small></a><p class="cr-group">0 和 1 怎麼表示東西</p><a class="cr-item" href="binary.html"><span class="mono">Binary</span><small>二進位</small></a><a class="cr-item" href="text_encoding.html"><span class="mono">Text &amp; Encoding</span><small>文字和亂碼</small></a><a class="cr-item" href="image_audio.html"><span class="mono">Images &amp; Sound</span><small>圖片和聲音</small></a><p class="cr-group">軟體和網路</p><a class="cr-item" href="os_apps.html"><span class="mono">Operating System &amp; Apps</span><small>作業系統和 App</small></a><a class="cr-item on" href="how_code_runs.html"><span class="mono">How Code Runs</span><small>程式怎麼變成電腦懂的</small></a><a class="cr-item" href="open_url.html"><span class="mono">Opening a Web Page</span><small>按下網址之後</small></a><p class="cr-group">故事</p><a class="cr-item" href="before_machines.html"><span class="mono">Before Computers</span><small>機器出現以前</small></a><a class="cr-item" href="room_to_chip.html"><span class="mono">From Rooms to Chips</span><small>從一整間到一片晶片</small></a><a class="cr-item" href="home_pocket.html"><span class="mono">Into Homes &amp; Pockets</span><small>走進家裡和口袋</small></a><a class="cr-item" href="taiwan.html"><span class="mono">Taiwan &amp; Computing</span><small>台灣和電腦</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">How Code Runs　程式怎麼變成電腦懂的</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">你請 AI 幫你寫一小段程式，它給你好幾行夾著英文單字的文字。電腦裡明明只有 0 和 1，按下執行，螢幕上卻真的跳出了結果。那些英文字，電腦到底是怎麼看懂的？</p></section>
+<section class="cr-sec"><h4>先猜猜看</h4><div class="cr-try cr-guess"><p class="cr-try-q math">朋友在 Windows 電腦上做好一個小遊戲，把 game.exe 傳給你，你用的是 Mac。點兩下會怎樣？</p><ol class="cr-try-opts"><li>照樣能玩，程式到哪裡都一樣</li><li>打不開，要另外拿到給 Mac 的版本</li><li>會自動變成 Mac 的版本</li><li>打得開，只是裡面的字會變成亂碼</li></ol><blockquote class="cr-quote">寫給人看的程式，都要翻譯過電腦才做得了。分得出是誰翻、什麼時候翻，就知道它換一台電腦還動不動得了。</blockquote></div></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>寫程式的人打的那些字叫原始碼（source code），它就是一份普通的文字檔。print、if 這些英文單字是給人看的，方便人記、方便人改。處理器像一位只會幾十種固定動作的工人，它只看得懂自己的工作單，也就是用 0 和 1 寫成的機器語言（machine language）。所以中間一定要有人翻譯，常見的翻法有兩種。</p><p>第一種是先翻好整份，叫編譯（compile），負責翻的程式叫編譯器（compiler）。它像翻譯一本書：從頭到尾翻完，印成一份新的檔案，Windows 上常見的 .exe 就是這種。之後打開的人不需要原始碼，也不需要編譯器。C 和 C++ 通常這樣做。</p><p>不過，這本書是翻給某一種讀者看的。各家處理器的工作單寫法不一樣，每個作業系統也有自己的規矩，所以同一份原始碼要替 Windows 和 Mac 各翻一份。軟體的下載頁要你選版本，就是這個原因。 <a class="cr-link cr-see" href="os_apps.html" target="_blank" rel="noopener">→ 作業系統和 App</a></p><p>第二種是請翻譯跟在旁邊，叫直譯（interpret），負責翻的程式叫直譯器（interpreter）。它像現場口譯：拿著你的原始碼，一步一步帶著電腦做。Python 就是這樣，所以同一份 Python 原始碼，拿到 Windows、Mac 或 Linux（另一種作業系統）通常都能跑，條件是那台電腦要先裝好 Python 的直譯器。翻譯一直跟在旁邊，通常也會跑得慢一點。</p><p>來看一眼真的工作單。飲料一杯 30 元，再加 5 元袋子，寫成 cups * 30 + 5，cups 是杯數、* 是乘。我們用編譯器替一顆 Intel 處理器翻，得到 6B C1 1E 和 83 C0 05 兩道指令：前一道是乘以 30，後一道是加 5。這是十六進位的寫法，裡面的 1E 就是 30、05 就是 5。換成替 Mac 的 Apple 晶片翻，同樣的算式開頭變成 C8 03 80 52，完全是另一套寫法。 <a class="cr-link cr-see" href="../co/instruction.html" target="_blank" rel="noopener">→ 指令與機器語言</a><a class="cr-link cr-see" href="text_encoding.html" target="_blank" rel="noopener">→ 文字和亂碼</a></p></section>
+<section class="cr-sec"><h4>動手做</h4><div class="cr-handson-task"><p class="cr-sub">1. 查一查你的電腦用的是哪一種處理器。下次下載頁問你要哪個版本，就知道怎麼選。</p><p class="cr-handson-device">Windows</p><p>怎麼做：開始 → 設定 → 系統 → 關於（或系統資訊）→ 裝置規格的「系統類型」</p><p>會看到：寫著 x64 就選 x64 版，寫著 ARM 就選 ARM64 版。</p><p class="cr-handson-device">Mac</p><p>怎麼做：蘋果選單 → 關於這台 Mac</p><p>會看到：看到「晶片」，就是 Apple 晶片，選 Apple Silicon 或 ARM64 版；看到「處理器」，後面寫著 Intel，就選 Intel 版。</p><p class="cr-hint">這一件在電腦上做。手機的 App 商店會自己幫你挑好版本，不用選。</p></div></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>程式用英文寫，是因為電腦看得懂英文</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>電腦不懂英文。print 這些字是跟翻譯約好的暗號，寫錯一個字母，翻譯就不認得了。用英文單字，是為了讓人好讀。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>把檔名改成 .exe，就會變成可以打開的程式</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>改名字不會動到裡面的內容。要先經過編譯器翻譯，才會有處理器做得了的東西。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>Python 不用翻譯，處理器直接就看得懂</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>有翻，只是你沒看到。最常用的那一版 Python 會先把原始碼整理成比較好做的中間步驟，叫位元組碼（bytecode），再由直譯器照著一步一步做。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>一種程式語言，天生就只能編譯或只能直譯</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>編譯和直譯是做法，不是語言的血型，很多時候兩種混著用。例如 Chrome 裡跑網頁程式的 V8，會把 JavaScript 編譯之後再執行。</span></p></div></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 飲料程式的原始碼本來寫一杯 30 元，你昨天編譯好一個檔案。今天漲價，你把原始碼改成 35 元、存檔，然後打開昨天那個檔案，算 2 杯加 5 元袋子。會算出多少？</p><ol class="cr-try-opts"><li>65 元</li><li>75 元</li><li>打不開，會出現錯誤</li><li>每次打開都不一樣</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 朋友這次改寄 game.py，是他用 Python 寫的原始碼，沒有編譯過。他在 Windows 上寫的，你還是用 Mac。要怎樣才玩得到？</p><ol class="cr-try-opts"><li>沒辦法，在 Windows 上寫的只能在 Windows 跑</li><li>把檔名改成 game.app</li><li>請他先編譯成 game.exe 再傳一次</li><li>先在 Mac 上裝好 Python，再用它來跑這份原始碼</li></ol><div class="cr-guess-recall"><p class="cr-sub">回到一開始那題：朋友在 Windows 電腦上做好一個小遊戲，把 game.exe 傳給你，你用的是 Mac。點兩下會怎樣？</p><p>答案是 (B)「打不開，要另外拿到給 Mac 的版本」。</p><p>(A) 遊戲的玩法到哪裡都一樣，但 game.exe 裡面裝的已經是翻好的結果，而且是翻給 Windows 用的。</p><p>(B) game.exe 是照 Windows 的規矩翻好的檔案，Mac 認不得。請朋友再翻一份給 Mac 的，或另外安裝相容軟體，才有機會打開。</p><p>(C) 翻譯要從原始碼開始，還要有人去做這件事，點兩下不會自己重翻一次。</p><p>(D) 亂碼是文字對照錯了。這裡是整個檔案都不認得，連第一步都開始不了。</p></div></div><div class="cr-try"><p class="cr-try-q math">3. AI 幫你寫了一份 Python 程式，在你的電腦上跑得很順。你把同一份檔案傳給同學，他打開來，看到的卻是一整頁文字，沒有結果。最可能少了什麼？</p><ol class="cr-try-opts"><li>他的網路太慢，檔案沒有傳完</li><li>檔案太大，他的電腦裝不下</li><li>他的電腦沒有裝 Python 的直譯器</li><li>他的電腦不支援中文</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">電腦沒有看懂英文，是中間有人翻譯：編譯器先把整份翻好，或是直譯器在旁邊一步一步帶著做。下次在下載頁看到 Windows 版和 Mac 版，你就知道那是翻給不同電腦的兩份；有人只傳給你一份程式碼，先問它需要哪一位翻譯，裝好了才跑得起來。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/intro/basics.js"></script>
+<script src="../../classroom/intro/before_machines.js"></script>
+<script src="../../classroom/intro/binary.js"></script>
+<script src="../../classroom/intro/build_pc.js"></script>
+<script src="../../classroom/intro/home_pocket.js"></script>
+<script src="../../classroom/intro/how_code_runs.js"></script>
+<script src="../../classroom/intro/image_audio.js"></script>
+<script src="../../classroom/intro/memory_storage.js"></script>
+<script src="../../classroom/intro/open_url.js"></script>
+<script src="../../classroom/intro/os_apps.js"></script>
+<script src="../../classroom/intro/ports.js"></script>
+<script src="../../classroom/intro/room_to_chip.js"></script>
+<script src="../../classroom/intro/specs.js"></script>
+<script src="../../classroom/intro/taiwan.js"></script>
+<script src="../../classroom/intro/text_encoding.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

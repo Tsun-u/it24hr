@@ -82,7 +82,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'intro'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -354,6 +354,7 @@
   // ── 數學課（layout: 'math'）：式子、例題、不帶程式的試試看；段落順序照那門課的 lessonOrder ──
   // 一段可以夾式子的文字：$…$ 的部分用 KaTeX 排（那門課有載才排，沒載就照原樣顯示）
   function rich(tag, cls, s) {
+    if (!mathOn) return h(tag, cls, s);   // 不是數學課的頁：文字照原樣，$ 就是錢字號
     const el = h(tag, cls);
     for (const part of root.Classroom.mathParts(s)) {
       if (part.text !== undefined) { el.append(part.text); continue; }
@@ -378,8 +379,8 @@
     wrap.append(rich('p', 'cr-sub', title), list, ...(answer ? [rich('p', 'cr-example-answer', answer)] : []));
     return wrap;
   }
-  // 數學課的試試看：選了就標出答案，先講你選的那一項、再講答案，其他選項收在下面
-  function mathTryNode(q, n) {
+  // 不帶程式的試試看（數學課，以及一般講義頁有寫 tryit 的）：選了就標出答案，先講你選的那一項、再講答案，其他選項收在下面
+  function mathTryNode(q, n, recall) {   // recall()：這一題是「先猜猜看」的延伸時，答完之後接的那一行（沒猜過就沒有）
     const card = h('div', 'cr-try');
     const [first, ...rest] = root.Classroom.linesOf(q.prompt);
     const opts = h('div', 'cr-try-opts'); const why = h('div', 'cr-try-why'); why.hidden = true;
@@ -394,39 +395,132 @@
           else if (j === k) { o.classList.add('picked'); o.prepend(root.Icons.el('circle-x', 'cr-trap-icon')); }
         });
         const others = h('details', 'cr-try-others'); others.append(h('summary', '', '其他選項為什麼不對'), ...q.options.map((_, j) => j).filter(j => j !== k && j !== q.answer).map(reason));
-        why.replaceChildren(h('p', 'cr-try-answer', `答案是 ${letter(q.answer)}。`), ...(k === q.answer ? [] : [reason(k)]), reason(q.answer), others); why.hidden = false;
+        const back = q.extends === 'guess' && recall ? recall() : null;
+        why.replaceChildren(h('p', 'cr-try-answer', `答案是 ${letter(q.answer)}。`), ...(k === q.answer ? [] : [reason(k)]), reason(q.answer), others, ...(back ? [back] : [])); why.hidden = false;
       });
       opts.append(b);
     });
     card.append(rich('p', 'cr-try-q math', `${n}. ${first}`), ...(rest.length ? [linesNode(rest)] : []), ...(q.lines ? [linesNode(q.lines, q.mono)] : []), opts, why);
     return card;
   }
+  // 先猜猜看（前測）：選一個，頁面記住、先不說對錯，接著標出這一頁要學會的事；答案等做到試試看的延伸題（第 revealAt 題）才揭曉。
+  // memo 是這一頁的小筆記，延伸題會回來拿
+  function guessNode(guess, memo, revealAt) {
+    const card = h('div', 'cr-try cr-guess'); const opts = h('div', 'cr-try-opts'); const after = h('div', 'cr-guess-after'); after.hidden = true;
+    guess.options.forEach((text, k) => {
+      const b = h('button', 'cr-try-opt'); b.type = 'button'; b.append(h('span', 'mono', `(${'ABCD'[k]})`), rich('span', '', text));
+      b.addEventListener('click', () => {
+        memo.guess = k;
+        [...opts.children].forEach((o, j) => { o.disabled = true; o.classList.toggle('chosen', j === k); });
+        after.hidden = false;
+      });
+      opts.append(b);
+    });
+    after.append(h('p', 'cr-hint', `答案先賣個關子，做到「試試看」第 ${revealAt} 題就會揭曉。`), rich('blockquote', 'cr-quote', guess.goal));
+    card.append(rich('p', 'cr-try-q math', guess.prompt), opts, after);
+    return card;
+  }
+  // 試試看裡「先猜猜看」的延伸題答完之後：回到一開始那題，揭曉猜得對不對（沒猜過就沒有這一塊）
+  const recallNode = (guess, memo) => () => {
+    if (memo.guess === null) return null;
+    const option = (k) => `(${'ABCD'[k]})「${guess.options[k]}」`;
+    const right = memo.guess === guess.answer;
+    const box = h('div', 'cr-guess-recall');
+    box.append(rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`),
+      rich('p', '', right ? `你選了 ${option(memo.guess)}，猜對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
+      rich('p', '', guess.why[memo.guess]), ...(right ? [] : [rich('p', '', guess.why[guess.answer])]));
+    return box;
+  };
+  // 動手做：一個任務一張卡，上面一排裝置鈕（整段連動，不自動偵測：讀者可能拿手機看、操作的是電腦）
+  function handsonNode(tasks) {
+    const devices = root.Classroom.DEVICES;
+    // 一開始停在「第一個任務做得了的第一種裝置」：只有電腦做得了的頁，不會一打開就說這種裝置做不了
+    let device = (devices.find(([v]) => tasks[0].systems[v]) || devices[0])[0];
+    const wrap = h('div', 'cr-handson'); const tabs = h('div', 'cr-tabs'); const list = h('div', 'cr-handson-list');
+    const show = () => {
+      for (const b of tabs.children) b.classList.toggle('on', b.dataset.v === device);
+      list.replaceChildren(...tasks.map(({ task, note, systems }, k) => {
+        const card = h('div', 'cr-handson-task'); const way = systems[device];
+        card.append(rich('p', 'cr-sub', `${k + 1}. ${task}`));
+        if (way) card.append(rich('p', '', `怎麼做：${way.do}`), rich('p', '', `會看到：${way.see}`), ...(way.stuck ? [rich('p', 'cr-hint', `卡住了：${way.stuck}`)] : []));
+        else card.append(h('p', 'cr-hint', '這種裝置做不了這一題，可以換一種裝置看看。'));
+        if (note) card.append(rich('p', 'cr-hint', note));
+        return card;
+      }));
+    };
+    for (const [v, label] of devices) { const b = h('button', 'cr-tab', label); b.type = 'button'; b.dataset.v = v; b.addEventListener('click', () => { device = v; show(); }); tabs.append(b); }
+    show(); wrap.append(tabs, list);
+    return wrap;
+  }
+  // 故事頁的引用編號：一段文字最後的一組 [1][3]，按了跳到頁尾那一條；每個來源第一次被引用的那一個編號留一個錨點，頁尾的「↩」跳回來。
+  // cites 是這一頁的編號表（Classroom.citations），seen 記哪些來源已經出現過
+  function citeNode(ids, cites, seen) {
+    const group = h('span', 'cr-cites');
+    for (const id of ids || []) {
+      const a = h('a', 'cr-cite', `[${cites.numberOf[id]}]`); a.href = `#src-${id}`; a.setAttribute('aria-label', `資料來源 ${cites.numberOf[id]}`);
+      if (!seen.has(id)) { seen.add(id); a.id = `cite-${id}`; }
+      group.append(a);
+    }
+    return group;
+  }
+  // 故事頁的故事：一段一個時間點
+  function storyNode(story, cites, seen) {
+    const list = h('ol', 'cr-story');
+    for (const { when, title, text, cite } of story) {
+      const li = h('li'); const body = rich('p', '', text); body.append(citeNode(cite, cites, seen));
+      li.append(h('span', 'cr-story-when mono', when), h('strong', '', title), body); list.append(li);
+    }
+    return list;
+  }
+  // 故事頁的資料來源：照引用編號排；標題連到站外、開新分頁，「↩」跳回第一次引用的地方
+  function sourcesNode(cites) {
+    const list = h('ol', 'cr-sources');
+    for (const { id, title, url } of cites.ordered) {
+      const li = h('li'); li.id = `src-${id}`;
+      const a = h('a', 'cr-link', title); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      const back = h('a', 'cr-cite-back', '↩'); back.href = `#cite-${id}`; back.setAttribute('aria-label', '回到第一次引用的地方');
+      li.append(a, back); list.append(li);
+    }
+    return list;
+  }
   function mathSections(id, page) {
-    const ui = langSwitch(); const hook = (s) => rich('p', 'cr-hook', s);
+    const { sectionTitle, lessonOrder } = root.Classroom;
+    const ui = root.Classroom.LANGS[course].length ? langSwitch() : null;   // 不放程式的課（計算機概論）沒有語言可以切
+    const memo = { guess: null }; const recall = page.guess && recallNode(page.guess, memo);
+    // 故事頁的引用編號：照畫面的順序（故事 → 常見誤解 → 課外補充）走，seen 才會把錨點放在第一次出現的地方
+    const cites = root.Classroom.citations(page); const seen = new Set();
+    const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
+    const hook = (s) => rich('p', 'cr-hook', s);
     const list = (arr) => { const l = h('ul'); for (const t of arr) l.append(mathProse('li', t)); return l; };
     const build = {
       definition: () => page.definition && section('一句話定義', hook(page.definition)),
-      analogy: () => section('生活比喻', hook(page.analogy)),
+      analogy: () => section(sectionTitle(course, 'analogy', '生活比喻'), hook(page.analogy)),
+      guess: () => page.guess && section('先猜猜看', guessNode(page.guess, memo, page.tryit.findIndex(q => q.extends === 'guess') + 1)),
       review: () => page.review && section('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : mathProse('p', t)))),
       frames: () => section('圖解', framesNode(id, page)),
-      uses: () => section('什麼時候會用到', list(page.uses)),
+      handson: () => page.handson && section('動手做', handsonNode(page.handson)),
+      story: () => section('故事', storyNode(page.story, cites, seen)),
+      sources: () => section('資料來源', sourcesNode(cites)),
+      uses: () => page.uses && section('什麼時候會用到', list(page.uses)),
       concept: () => section('核心觀念', ...page.concept.map(t => mathProse('p', t))),
-      examples: () => section('例題', ...page.examples.map(exampleNode)),
+      examples: () => page.examples && section('例題', ...page.examples.map(exampleNode)),
       sandbox: () => section('自己按按看', sandboxNode(page)),
-      traps: () => section('常見誤解', trapsNode(page.traps, mathProse)),
-      code: () => page.code && section(root.Classroom.codeTitle(course), ui.tabs(), programCodeNode(page.code, ui)),
-      tryit: () => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1))),
+      traps: () => { const node = trapsNode(page.traps, mathProse); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
+      code: () => page.code && ui && section(root.Classroom.codeTitle(course), ui.tabs(), programCodeNode(page.code, ui)),
+      tryit: () => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1, recall))),
       summary: () => section('總結', hook(page.summary)),
-      extra: () => page.extra && section('課外補充', ...page.extra.map(t => mathProse('p', t))),
+      extra: () => page.extra && section('課外補充', ...page.extra.map(t => cited(mathProse('p', t), t))),
     };
-    return root.Classroom.lessonOrder(course).map(key => build[key]()).filter(Boolean);
+    return lessonOrder(course, page.layout).map(key => build[key]()).filter(Boolean);
   }
 
   function pageNode(id) {
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
     const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
-    if (page.layout === 'math') { art.append(...mathSections(id, page)); return art; }
+    const mathLike = page.layout === 'math' || page.layout === 'story';   // 故事頁共用數學課那一套段落元件
+    mathOn = mathLike && !!root.katex;   // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排
+    if (mathLike) { art.append(...mathSections(id, page)); return art; }
     if (page.layout === 'reference') { art.append(...referenceSections(id, page)); return art; }
     if (page.layout === 'program') { art.append(...programSections(page)); return art; }
     if (page.layout === 'concept') { art.append(...conceptSections(id, page)); return art; }
@@ -437,6 +531,8 @@
     const build = {
       definition: () => page.definition && section('一句話定義', h('p', 'cr-hook', page.definition)),
       analogy: () => section('生活比喻', h('p', 'cr-hook', page.analogy)),
+      review: () => reviewSection(page)[0],
+      tryit: () => page.tryit && section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1))),
       frames: () => section('圖解', framesNode(id, page)),
       uses: () => section('什麼時候會用到', ul(page.uses)),
       concept: () => section('核心觀念', ...page.concept.map(t => prose('p', t))),
@@ -454,6 +550,8 @@
 
   // 這一頁是哪門課：render 時設定，連結和語言清單靠它
   let course = 'ds';
+  // 這一頁是不是數學課的版面：是的話文字裡 $…$ 當成式子排
+  let mathOn = false;
   // 程式設計課選的語言：換頁也留著（每頁是一個網址，所以存在 sessionStorage；沒選過就是那門課的第一種）。
   // 關掉分頁就忘的暫存，不是存檔，所以不用 it24hr. 開頭（那是存檔備份會帶走的 key）
   const LANG_KEY = 'csie-lang';

@@ -199,6 +199,32 @@
       { id: 'firewall_vpn', name: 'Firewall & VPN', zh: '防火牆與 VPN' },
       { id: 'network_management', name: 'Network Management', zh: '網路管理' },
     ] },
+  ],
+  // 計算機概論：先看電腦裡面有什麼、0 和 1 怎麼表示東西、軟體和網路，最後是這個領域的故事
+  intro: [
+    { group: '電腦裡面有什麼', items: [
+      { id: 'basics', name: 'Input, Process, Store, Output', zh: '電腦怎麼做一件事' },
+      { id: 'memory_storage', name: 'Memory & Storage', zh: '記憶體和儲存空間' },
+      { id: 'specs', name: 'Reading the Specs', zh: '看懂規格表' },
+      { id: 'build_pc', name: 'Building a PC', zh: '打開主機' },
+      { id: 'ports', name: 'Ports & Peripherals', zh: '接頭和周邊' },
+    ] },
+    { group: '0 和 1 怎麼表示東西', items: [
+      { id: 'binary', name: 'Binary', zh: '二進位' },
+      { id: 'text_encoding', name: 'Text & Encoding', zh: '文字和亂碼' },
+      { id: 'image_audio', name: 'Images & Sound', zh: '圖片和聲音' },
+    ] },
+    { group: '軟體和網路', items: [
+      { id: 'os_apps', name: 'Operating System & Apps', zh: '作業系統和 App' },
+      { id: 'how_code_runs', name: 'How Code Runs', zh: '程式怎麼變成電腦懂的' },
+      { id: 'open_url', name: 'Opening a Web Page', zh: '按下網址之後' },
+    ] },
+    { group: '故事', items: [
+      { id: 'before_machines', name: 'Before Computers', zh: '機器出現以前' },
+      { id: 'room_to_chip', name: 'From Rooms to Chips', zh: '從一整間到一片晶片' },
+      { id: 'home_pocket', name: 'Into Homes & Pockets', zh: '走進家裡和口袋' },
+      { id: 'taiwan', name: 'Taiwan & Computing', zh: '台灣和電腦' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -215,22 +241,46 @@
     discrete: APCS_LANGS,
     network: APCS_LANGS,
     linear: APCS_LANGS,
+    intro: [],   // 計算機概論不放程式
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
+  // review（複習：前測和這一頁的目標）、tryit（試試看：不帶程式的四選一）也是有寫才出現，計算機網路先用
   // 資料結構的圖一看就懂，所以先上圖；作業系統、計算機組織的圖滿是還沒講的名詞，先給定義、講完觀念再看圖
   const LESSON_ORDER = {
     default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
-    network: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
+    network: ['definition', 'analogy', 'review', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'tryit', 'complexity', 'summary', 'extra'],
     // 數學課（layout: 'math'）：多了例題（examples）和試試看（tryit），實作每種語言一份、有才放。
     // 兩門都照教學怪物數學教案的排法：先有畫面（圖解、觀念、動手）再進手算，常見誤解在例題前面，生活應用是收尾、放後段。
     // 離散數學的圖本身就是符號（真值表的欄名、文氏圖的 ∪∩），所以先給定義、觀念在圖解前面；線性代數的圖是平面上的箭頭，先上圖
     discrete: ['definition', 'analogy', 'concept', 'frames', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
   };
-  const lessonOrder = (course) => LESSON_ORDER[course] || LESSON_ORDER.default;
+  // 計算機概論（童童定：照 BOPPPS 編排）：先猜猜看（guess）是前測，選了先不說對錯、接著標出這一頁的目標；試試看有一題是它的延伸，答完那一題才揭曉一開始猜得對不對。
+  // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
+  LESSON_ORDER.intro = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra'];
+  LESSON_ORDER['intro/story'] = ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra'];
+  // 那一頁的段落順序：那門課的那種版面有自己的順序就用它（鍵是「課程/版面」），沒有就用那門課的，再沒有用預設的
+  const lessonOrder = (course, layout) => LESSON_ORDER[`${course}/${layout}`] || LESSON_ORDER[course] || LESSON_ORDER.default;
+  // 段落的標題：那門課有自己的叫法就用它
+  const SECTION_TITLE = { intro: { analogy: '生活應用' } };
+  const sectionTitle = (course, key, usual) => (SECTION_TITLE[course] || {})[key] || usual;
+  // 故事頁的引用編號：頁檔裡只寫來源的代號（story、traps、extra 的一條可以帶 cite: ['id', …]），
+  // 編號照畫面上第一次出現的順序排（故事 → 常見誤解 → 課外補充），同一個來源用同一個號碼。
+  // 回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
+  function citations(page) {
+    const numberOf = {};
+    for (const part of [...(page.story || []), ...(page.traps || []), ...(page.extra || [])]) {
+      for (const id of (part && part.cite) || []) if (!numberOf[id]) numberOf[id] = Object.keys(numberOf).length + 1;
+    }
+    for (const src of page.sources || []) if (!numberOf[src.id]) numberOf[src.id] = Object.keys(numberOf).length + 1;
+    const ordered = [...(page.sources || [])].sort((a, b) => numberOf[a.id] - numberOf[b.id]);
+    return { numberOf, ordered };
+  }
+  // 動手做（handson）的裝置：鍵固定這四個，畫面上照這個順序排
+  const DEVICES = [['ios', 'iPhone／iPad'], ['android', 'Android'], ['windows', 'Windows'], ['mac', 'Mac']];
   // 數學課「實作」那段的標題：離散數學的程式是拿來檢查結論的
   const CODE_TITLE = { discrete: '用程式驗算' };
   const codeTitle = (course) => CODE_TITLE[course] || '實作';
@@ -344,7 +394,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

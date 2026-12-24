@@ -82,7 +82,7 @@ function lessonBody(course, id, page) {
       ...(page.extra ? [sec('課外補充', ...page.extra.map(t => prose('p', t) + (t.code ? program(t.code) : '')))] : []),
     ];
   }
-  if (page.layout === 'math') return mathBody(course, page, { sec, langs, pre, stdin, output });
+  if (page.layout === 'math' || page.layout === 'story') return mathBody(course, page, { sec, langs, pre, stdin, output });
   const stamp = page.stamp && NAMES[page.stamp];
   const code = langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
     + text('p', 'cr-sub', `${label}：自己刻（考試要手寫）`) + pre(page.code[v].handmade)).join('');
@@ -90,6 +90,14 @@ function lessonBody(course, id, page) {
   const build = {
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
     analogy: () => sec('生活比喻', hook(page.analogy)),
+    review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? text('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
+    // 試試看只放題目和選項：答案和說明留給互動版
+    tryit: () => page.tryit && sec('試試看', ...page.tryit.map((q, k) => {
+      const [first, ...rest] = Classroom.linesOf(q.prompt);
+      const lines = (x, mono) => text('div', `cr-lines${mono ? ' mono' : ''}`, Classroom.linesOf(x).join('\n'));
+      return tag('div', 'cr-try', text('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
+        + tag('ol', 'cr-try-opts', q.options.map(o => text('li', '', o)).join('')));
+    })),
     uses: () => sec('什麼時候會用到', ul(page.uses)),
     concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
     game: () => page.game && sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game)),
@@ -105,8 +113,9 @@ function lessonBody(course, id, page) {
 // 數學課（layout: 'math'）的內文：$…$ 的式子在建置時用 KaTeX 排好（vendor 裡有才排，沒有就照原樣）；圖解和沙盒只有互動版
 const katex = fs.existsSync(path.join(__dirname, 'vendor', 'katex', 'katex.min.js')) ? require('./vendor/katex/katex.min.js') : null;
 function mathBody(course, page, { sec, langs, pre, stdin, output }) {
-  const rich = (name, cls, s) => tag(name, cls, Classroom.mathParts(s).map(part => (part.text !== undefined ? esc(part.text)
-    : katex ? katex.renderToString(part.tex, { throwOnError: false }) : text('span', 'cr-tex', part.tex))).join(''));
+  // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排；其他課（計算機概論）照原樣
+  const useTex = katex && Classroom.vendorOf(course).scripts.some(file => file.includes('katex'));
+  const rich = (name, cls, s) => (useTex ? tag(name, cls, Classroom.mathParts(s).map(part => (part.text !== undefined ? esc(part.text) : katex.renderToString(part.tex, { throwOnError: false }))).join('')) : text(name, cls, s));
   const prose = (name, t) => {
     if (typeof t === 'string') return rich(name, '', t);
     const links = [].concat(t.see || []).map((to) => {
@@ -116,30 +125,54 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
     return rich(name, '', `${t.text} `).replace(/<\/[a-z]+>$/, end => links.join('') + end);
   };
   const hook = (s) => rich('p', 'cr-hook', s);
+  // 故事頁的引用編號（同互動版）：一段文字最後接一組 [1][3]，第一次出現的那一個帶錨點
+  const cites = Classroom.citations(page); const seen = new Set();
+  const cited = (html, ids) => {
+    if (!ids || !ids.length) return html;
+    const group = tag('span', 'cr-cites', ids.map((id) => {
+      const anchor = seen.has(id) ? '' : ` id="cite-${esc(id)}"`; seen.add(id);
+      return `<a class="cr-cite"${anchor} href="#src-${esc(id)}" aria-label="資料來源 ${cites.numberOf[id]}">[${cites.numberOf[id]}]</a>`;
+    }).join(''));
+    return html.replace(/<\/[a-z]+>$/, end => group + end);
+  };
   const lines = (x, mono) => rich('div', `cr-lines${mono ? ' mono' : ''}`, Classroom.linesOf(x).join('\n'));
   const build = {
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
-    analogy: () => sec('生活比喻', hook(page.analogy)),
+    analogy: () => sec(Classroom.sectionTitle(course, 'analogy', '生活比喻'), hook(page.analogy)),
+    // 先猜猜看只放題目、選項和這一頁的目標；答案和每個選項的說明印在試試看的延伸題下面，不跟題目放一起
+    guess: () => page.guess && sec('先猜猜看', tag('div', 'cr-try cr-guess', rich('p', 'cr-try-q math', page.guess.prompt)
+      + tag('ol', 'cr-try-opts', page.guess.options.map(o => rich('li', '', o)).join('')) + rich('blockquote', 'cr-quote', page.guess.goal))),
     review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
-    uses: () => sec('什麼時候會用到', tag('ul', '', page.uses.map(t => prose('li', t)).join(''))),
+    // 動手做：每種裝置的做法都列出來（互動版才有切換裝置的鈕）
+    handson: () => page.handson && sec('動手做', ...page.handson.map(({ task, note, systems }, k) => tag('div', 'cr-handson-task', rich('p', 'cr-sub', `${k + 1}. ${task}`)
+      + Classroom.DEVICES.filter(([v]) => systems[v]).map(([v, label]) => text('p', 'cr-handson-device', label) + rich('p', '', `怎麼做：${systems[v].do}`) + rich('p', '', `會看到：${systems[v].see}`)
+        + (systems[v].stuck ? rich('p', 'cr-hint', `卡住了：${systems[v].stuck}`) : '')).join('') + (note ? rich('p', 'cr-hint', note) : '')))),
+    story: () => sec('故事', tag('ol', 'cr-story', page.story.map(({ when, title, text: body, cite }) => tag('li', '', text('span', 'cr-story-when mono', when) + text('strong', '', title) + cited(rich('p', '', body), cite))).join(''))),
+    sources: () => sec('資料來源', tag('ol', 'cr-sources', cites.ordered.map(({ id, title, url }) => `<li id="src-${esc(id)}"><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a><a class="cr-cite-back" href="#cite-${esc(id)}" aria-label="回到第一次引用的地方">↩</a></li>`).join(''))),
+    uses: () => page.uses && sec('什麼時候會用到', tag('ul', '', page.uses.map(t => prose('li', t)).join(''))),
     concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
-    examples: () => sec('例題', ...page.examples.map(({ title, steps, answer }) => tag('div', 'cr-example', rich('p', 'cr-sub', title)
+    examples: () => page.examples && sec('例題', ...page.examples.map(({ title, steps, answer }) => tag('div', 'cr-example', rich('p', 'cr-sub', title)
       + tag('ol', 'cr-steps', steps.map(({ line, why, mono }) => tag('li', '', lines(line, mono) + rich('p', 'cr-step-why', why))).join(''))
       + (answer ? rich('p', 'cr-example-answer', answer) : '')))),
-    traps: () => sec('常見誤解', tag('div', 'cr-traps', page.traps.map(({ wrong, right, see }) => tag('div', 'cr-trap',
+    traps: () => sec('常見誤解', tag('div', 'cr-traps', page.traps.map(({ wrong, right, see, cite }) => tag('div', 'cr-trap',
       tag('p', 'cr-trap-line wrong', `${text('span', 'cr-sr', '誤解：')}${rich('span', '', wrong)}`)
-      + tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`))).join(''))),
+      + cited(tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`), cite))).join(''))),
     code: () => page.code && sec(Classroom.codeTitle(course), tag('div', 'cr-code', langs.map(([v, label]) => text('p', 'cr-sub', label) + pre(page.code[v])).join('') + stdin(page.code.stdin) + output(page.code.output))),
     // 試試看只放題目和選項：答案和說明留給互動版
     tryit: () => sec('試試看', ...page.tryit.map((q, k) => {
       const [first, ...rest] = Classroom.linesOf(q.prompt);
+      const guess = q.extends === 'guess' && page.guess;
+      // 先猜猜看的延伸題下面：回到一開始那題，印出答案和四個選項各自的說明
+      const back = guess ? tag('div', 'cr-guess-recall', rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`)
+        + rich('p', '', `答案是 (${'ABCD'[guess.answer]})「${guess.options[guess.answer]}」。`)
+        + guess.why.map((why, j) => rich('p', '', `(${'ABCD'[j]}) ${why}`)).join('')) : '';
       return tag('div', 'cr-try', rich('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
-        + tag('ol', 'cr-try-opts', q.options.map(o => rich('li', '', o)).join('')));
+        + tag('ol', 'cr-try-opts', q.options.map(o => rich('li', '', o)).join('')) + back);
     })),
     summary: () => sec('總結', hook(page.summary)),
-    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),
+    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => cited(prose('p', t), t.cite))),
   };
-  return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
+  return Classroom.lessonOrder(course, page.layout).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
 
 // 講義頁左欄的目錄：寫好的是連結，準備中的不是

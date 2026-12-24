@@ -1472,6 +1472,30 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-try-others { margin-top: 6px; font-size: 14px; } .cr-try-others summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 .cr-sec p.cr-try-q.math { display: block; }
 .cr-tex { font-family: var(--mono); }
+/* 計算機概論：先猜猜看（選了只標記、不說對錯）、動手做（一個任務一張卡）、故事（一段一個時間點）、資料來源 */
+.cr-try-opt.chosen { border-color: var(--accent); color: var(--ink); font-weight: 700; }
+.cr-guess-after { display: grid; gap: 4px; } .cr-guess-after .cr-quote { margin: 4px 0 0; }
+.cr-guess-recall { display: grid; gap: 4px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed #b8d3c2; } .cr-sec .cr-guess-recall p { margin: 0; }
+.cr-handson { display: grid; gap: 10px; } .cr-handson-list { display: grid; gap: 10px; }
+.cr-handson-task { display: grid; gap: 4px; padding: 12px; border: 1px solid #d9d2c4; border-radius: 8px; background: rgba(255, 255, 255, .55); } .cr-sec .cr-handson-task p { margin: 0; }
+.cr-sec p.cr-handson-device { margin-top: 6px; font-weight: 700; color: var(--accent); }
+.cr-story { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
+.cr-story li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid #d8cfbd; } .cr-sec .cr-story p { margin: 4px 0 0; }
+.cr-story-when { font-size: 13px; color: var(--muted); }
+.cr-sources { margin: 0; padding-left: 1.8em; display: grid; gap: 6px; font-size: 14px; }
+/* 引用編號：小的上標、淡色，不搶內文；左右留白讓手機上按得到、相鄰兩個不黏在一起 */
+.cr-cites { white-space: nowrap; }
+.cr-cite { display: inline-block; margin-left: 4px; padding: 2px 4px; font-size: 12px; line-height: 1; vertical-align: super; color: var(--muted); text-decoration: none; border-radius: 4px; }
+.cr-cite:hover, .cr-cite:focus-visible { color: var(--accent); background: #e6edf9; }
+.cr-cite-back { display: inline-block; margin-left: 8px; padding: 2px 6px; color: var(--muted); text-decoration: none; }
+.cr-cite-back:hover, .cr-cite-back:focus-visible { color: var(--accent); }
+.cr-sources li:target, .cr-cite:target { background: #fff3c4; border-radius: 4px; }
+/* 跳到引用或來源時，上面留出固定標題列的高度，才不會被蓋住；手機上標題列下面還有一排橫的目錄，要留更多 */
+.cr-sources li, .cr-cite { scroll-margin-top: 90px; }
+@media (max-width: 699px) {
+  .cr-sources li, .cr-cite { scroll-margin-top: 150px; }
+  .cr-cite { padding: 6px 7px; margin-left: 2px; }   /* 手指按得到的大小 */
+}
 /* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
 .cr-board { width: 320px; max-width: 100%; aspect-ratio: 1 / 1; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; pointer-events: none; }
 .cr-board.live { pointer-events: auto; }

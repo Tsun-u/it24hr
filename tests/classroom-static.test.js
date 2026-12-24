@@ -18,9 +18,10 @@ test('開了的課，每一頁寫好的講義都有自己的靜態頁；沒開�
   assert.ok(paths.has('csie/index.html'));
 });
 
-test('頁內每個連結都指到有產生的頁（準備中的頁不會被連到）', () => {
+test('頁內每個站內連結都指到有產生的頁（準備中的頁不會被連到）；連到站外的只有故事頁的資料來源', () => {
   for (const p of pages) {
     for (const [, href] of p.html.matchAll(/href="([^"]+)"/g)) {
+      if (/^https:\/\//.test(href) || href.startsWith('#')) continue;   // 站外連結（故事頁的資料來源）和頁內的錨點（引用編號）不是這個站產生的頁
       const target = path.posix.normalize(path.posix.join(path.posix.dirname(p.path), href));
       assert.ok(paths.has(target), `${p.path} 連到 ${href}，沒有這頁`);
     }
