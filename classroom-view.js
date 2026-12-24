@@ -452,22 +452,44 @@
     show(); wrap.append(tabs, list);
     return wrap;
   }
+  // 故事頁的引用編號：一段文字最後的一組 [1][3]，按了跳到頁尾那一條；每個來源第一次被引用的那一個編號留一個錨點，頁尾的「↩」跳回來。
+  // cites 是這一頁的編號表（Classroom.citations），seen 記哪些來源已經出現過
+  function citeNode(ids, cites, seen) {
+    const group = h('span', 'cr-cites');
+    for (const id of ids || []) {
+      const a = h('a', 'cr-cite', `[${cites.numberOf[id]}]`); a.href = `#src-${id}`; a.setAttribute('aria-label', `資料來源 ${cites.numberOf[id]}`);
+      if (!seen.has(id)) { seen.add(id); a.id = `cite-${id}`; }
+      group.append(a);
+    }
+    return group;
+  }
   // 故事頁的故事：一段一個時間點
-  function storyNode(story) {
+  function storyNode(story, cites, seen) {
     const list = h('ol', 'cr-story');
-    for (const { when, title, text } of story) { const li = h('li'); li.append(h('span', 'cr-story-when mono', when), h('strong', '', title), rich('p', '', text)); list.append(li); }
+    for (const { when, title, text, cite } of story) {
+      const li = h('li'); const body = rich('p', '', text); body.append(citeNode(cite, cites, seen));
+      li.append(h('span', 'cr-story-when mono', when), h('strong', '', title), body); list.append(li);
+    }
     return list;
   }
-  // 故事頁的資料來源：連到站外，開新分頁
-  function sourcesNode(sources) {
-    const list = h('ul', 'cr-sources');
-    for (const { title, url } of sources) { const li = h('li'); const a = h('a', 'cr-link', title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); list.append(li); }
+  // 故事頁的資料來源：照引用編號排；標題連到站外、開新分頁，「↩」跳回第一次引用的地方
+  function sourcesNode(cites) {
+    const list = h('ol', 'cr-sources');
+    for (const { id, title, url } of cites.ordered) {
+      const li = h('li'); li.id = `src-${id}`;
+      const a = h('a', 'cr-link', title); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+      const back = h('a', 'cr-cite-back', '↩'); back.href = `#cite-${id}`; back.setAttribute('aria-label', '回到第一次引用的地方');
+      li.append(a, back); list.append(li);
+    }
     return list;
   }
   function mathSections(id, page) {
     const { sectionTitle, lessonOrder } = root.Classroom;
     const ui = root.Classroom.LANGS[course].length ? langSwitch() : null;   // 不放程式的課（計算機概論）沒有語言可以切
     const memo = { guess: null }; const recall = page.guess && recallNode(page.guess, memo);
+    // 故事頁的引用編號：照畫面的順序（故事 → 常見誤解 → 課外補充）走，seen 才會把錨點放在第一次出現的地方
+    const cites = root.Classroom.citations(page); const seen = new Set();
+    const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
     const hook = (s) => rich('p', 'cr-hook', s);
     const list = (arr) => { const l = h('ul'); for (const t of arr) l.append(mathProse('li', t)); return l; };
     const build = {
@@ -477,17 +499,17 @@
       review: () => page.review && section('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : mathProse('p', t)))),
       frames: () => section('圖解', framesNode(id, page)),
       handson: () => page.handson && section('動手做', handsonNode(page.handson)),
-      story: () => section('故事', storyNode(page.story)),
-      sources: () => section('資料來源', sourcesNode(page.sources)),
+      story: () => section('故事', storyNode(page.story, cites, seen)),
+      sources: () => section('資料來源', sourcesNode(cites)),
       uses: () => page.uses && section('什麼時候會用到', list(page.uses)),
       concept: () => section('核心觀念', ...page.concept.map(t => mathProse('p', t))),
       examples: () => page.examples && section('例題', ...page.examples.map(exampleNode)),
       sandbox: () => section('自己按按看', sandboxNode(page)),
-      traps: () => section('常見誤解', trapsNode(page.traps, mathProse)),
+      traps: () => { const node = trapsNode(page.traps, mathProse); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
       code: () => page.code && ui && section(root.Classroom.codeTitle(course), ui.tabs(), programCodeNode(page.code, ui)),
       tryit: () => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1, recall))),
       summary: () => section('總結', hook(page.summary)),
-      extra: () => page.extra && section('課外補充', ...page.extra.map(t => mathProse('p', t))),
+      extra: () => page.extra && section('課外補充', ...page.extra.map(t => cited(mathProse('p', t), t))),
     };
     return lessonOrder(course, page.layout).map(key => build[key]()).filter(Boolean);
   }
