@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input, Process, Store, Output　電腦怎麼做一件事｜計算機概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="電腦怎麼做一件事（Input, Process, Store, Output）：你投了一枚 50 元，按下 25 元的紅茶。販賣機掉出飲料，又叮叮噹噹吐出 25 元。裡面沒有坐著店員，它怎麼知道你投了多少、該找多少？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/intro/basics.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/intro/basics.html">
+<meta property="og:title" content="Input, Process, Store, Output　電腦怎麼做一件事｜計算機概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="電腦怎麼做一件事（Input, Process, Store, Output）：你投了一枚 50 元，按下 25 元的紅茶。販賣機掉出飲料，又叮叮噹噹吐出 25 元。裡面沒有坐著店員，它怎麼知道你投了多少、該找多少？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Input, Process, Store, Output 電腦怎麼做一件事","description":"電腦怎麼做一件事（Input, Process, Store, Output）：你投了一枚 50 元，按下 25 元的紅茶。販賣機掉出飲料，又叮叮噹噹吐出 25 元。裡面沒有坐著店員，它怎麼知道你投了多少、該找多少？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機概論","url":"https://tsun-u.github.io/it24hr/csie/intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/intro/basics.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機概論</a>
+<h2 class="csie-course-title">計算機概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">電腦裡面有什麼</p><a class="cr-item on" href="basics.html"><span class="mono">Input, Process, Store, Output</span><small>電腦怎麼做一件事</small></a><a class="cr-item" href="memory_storage.html"><span class="mono">Memory &amp; Storage</span><small>記憶體和儲存空間</small></a><a class="cr-item" href="specs.html"><span class="mono">Reading the Specs</span><small>看懂規格表</small></a><a class="cr-item" href="build_pc.html"><span class="mono">Building a PC</span><small>打開主機</small></a><a class="cr-item" href="ports.html"><span class="mono">Ports &amp; Peripherals</span><small>接頭和周邊</small></a><p class="cr-group">0 和 1 怎麼表示東西</p><span class="cr-item soon"><span class="mono">Binary</span><small>二進位・準備中</small></span><span class="cr-item soon"><span class="mono">Text &amp; Encoding</span><small>文字和亂碼・準備中</small></span><span class="cr-item soon"><span class="mono">Images &amp; Sound</span><small>圖片和聲音・準備中</small></span><p class="cr-group">軟體和網路</p><span class="cr-item soon"><span class="mono">Operating System &amp; Apps</span><small>作業系統和 App・準備中</small></span><span class="cr-item soon"><span class="mono">How Code Runs</span><small>程式怎麼變成電腦懂的・準備中</small></span><span class="cr-item soon"><span class="mono">Opening a Web Page</span><small>按下網址之後・準備中</small></span><p class="cr-group">故事</p><span class="cr-item soon"><span class="mono">Before Computers</span><small>機器出現以前・準備中</small></span><span class="cr-item soon"><span class="mono">From Rooms to Chips</span><small>從一整間到一片晶片・準備中</small></span><span class="cr-item soon"><span class="mono">Into Homes &amp; Pockets</span><small>走進家裡和口袋・準備中</small></span><span class="cr-item soon"><span class="mono">Taiwan &amp; Computing</span><small>台灣和電腦・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Input, Process, Store, Output　電腦怎麼做一件事</h3>
+<section class="cr-sec"><h4>生活應用</h4><p class="cr-hook">你投了一枚 50 元，按下 25 元的紅茶。販賣機掉出飲料，又叮叮噹噹吐出 25 元。裡面沒有坐著店員，它怎麼知道你投了多少、該找多少？</p></section>
+<section class="cr-sec"><h4>先猜猜看</h4><div class="cr-try cr-guess"><p class="cr-try-q math">下面哪一樣東西做事的方法，跟這台販賣機最像？</p><ol class="cr-try-opts"><li>轉開就有水的水龍頭</li><li>按一下就亮的手電筒</li><li>踩了就會走的腳踏車</li><li>按了樓層就會來接你的電梯</li></ol><blockquote class="cr-quote">一台機器從哪裡收、記著什麼、算了什麼、送出什麼。看得出這四件事，就看得懂一台電腦在忙什麼。</blockquote></div></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>從外面收東西進來，叫輸入（input）。販賣機的輸入是硬幣和你按的按鈕；手機的輸入是你的手指、麥克風聽到的聲音、鏡頭看到的畫面。</p><p>把東西送到外面，叫輸出（output）。飲料、零錢和螢幕上的數字都是販賣機的輸出；手機的輸出是畫面、聲音和震動。</p><p>收進來的東西要先記著，叫儲存（storage）。你投第一枚硬幣的時候，販賣機還不知道你要買什麼，得先記住「已經投了 50 元」；飲料賣多少錢，也是早就記在裡面的。手機和電腦記東西的地方有兩種，下一頁再來分。 <a class="cr-link cr-see" href="memory_storage.html" target="_blank" rel="noopener">→ 記憶體和儲存空間</a></p><p>最後是處理（processing）：拿記住的東西來比一比、算一算。50 比 25 大，可以賣；50 減 25，找 25。電腦裡負責處理的零件叫處理器（CPU，中央處理器）。 <a class="cr-link cr-see" href="../co/datapath.html" target="_blank" rel="noopener">→ 處理器怎麼執行一道指令</a></p><p>那它怎麼知道要先比、再減？因為有人把步驟一條一條寫好，也存在裡面，這份步驟叫程式。所以店家想調整價錢，或是換一種賣法，機器不用重做，改掉裡面記住的東西就行。手機也是這樣：裝一個地圖，它會帶路；裝一個遊戲，它陪你玩，手機還是同一支。</p><p>今天很多家電裡面都有一顆負責控制的小電腦，叫微控制器（microcontroller），微波爐和洗衣機常常就是。等一下經過家裡的微波爐，可以試試看：它的輸入是哪幾顆按鈕？要記住什麼？在算什麼？輸出又是什麼？</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>要有螢幕和鍵盤，才算電腦</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>看它做的事：會收、會記、會照寫好的步驟處理、再送出結果。微波爐、洗衣機裡負責控制的那一小顆，做的就是這些。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>觸控螢幕是輸出，因為它會顯示畫面</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它兩種都是。顯示畫面的時候是輸出，你用手指點它的時候是輸入。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>販賣機會自己判斷要不要賣給你</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>「錢夠才賣」這條規則是人寫進程式的，它只是照著比大小。規則寫錯了，它也會照著錯的做。</span></p></div></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 你在 1 樓進電梯，按了 7 樓，旁邊的人按了 3 樓。電梯在 3 樓放下那個人，門關上之後就停住不動了，要你再按一次 7 樓才肯走。它的哪一件事沒做好？</p><ol class="cr-try-opts"><li>輸入：按鈕沒有反應</li><li>輸出：馬達不會動</li><li>儲存：忘了還有人要去 7 樓</li><li>處理：不知道 7 樓比 3 樓高</li></ol><div class="cr-guess-recall"><p class="cr-sub">回到一開始那題：下面哪一樣東西做事的方法，跟這台販賣機最像？</p><p>答案是 (D)「按了樓層就會來接你的電梯」。</p><p>(A) 水龍頭轉多少就流多少，不用記得什麼，也不用算。</p><p>(B) 這種手電筒只是把電路接通，按了就亮，沒有要記的事。</p><p>(C) 你踩多少，它就走多少。它不會記得你要去哪裡。</p><p>(D) 電梯收到你按的樓層，要先記著，再決定先停哪一樓，然後才開過去。收、記、算、送出去，跟販賣機一樣。</p></div></div><div class="cr-try"><p class="cr-try-q math">2. 你用手機跟朋友視訊。對你的手機來說，下面哪一組都是輸入？</p><ol class="cr-try-opts"><li>喇叭放出的朋友聲音、螢幕上的朋友</li><li>麥克風收到你的聲音、鏡頭拍到你的臉</li><li>麥克風收到你的聲音、螢幕上的朋友</li><li>鏡頭拍到你的臉、喇叭放出的朋友聲音</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 店家把紅茶從 25 元調成 30 元。投幣口、按鈕和掉飲料的馬達都沒有換，之後買紅茶卻真的變成 30 元。改掉的是什麼？</p><ol class="cr-try-opts"><li>存在機器裡的價錢</li><li>按鈕的位置</li><li>投幣口認得的硬幣</li><li>什麼都沒改，是它自己學會的</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">它把你投的錢記著，等你按下按鈕，拿記住的金額減掉價錢，再把剩下的吐出來。收進來、記著、算一算、送出去，販賣機做的就是這四件事；你口袋裡的手機也是，只是一秒鐘做的次數多得多。下次碰到一台沒看過的機器，先找找它從哪裡收、往哪裡送，你就已經看懂一半了。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/intro/basics.js"></script>
+<script src="../../classroom/intro/build_pc.js"></script>
+<script src="../../classroom/intro/memory_storage.js"></script>
+<script src="../../classroom/intro/ports.js"></script>
+<script src="../../classroom/intro/specs.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>
