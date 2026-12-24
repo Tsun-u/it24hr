@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const Classroom = require('./classroom.js');
-const { COURSES } = require('./csie.js');
+const { COURSES, grouped } = require('./csie.js');
 const { NAMES } = require('./verdict.js');
 
 const SITE = 'https://tsun-u.github.io/it24hr/';
@@ -193,14 +193,15 @@ function coursePage(c) {
   };
 }
 
-// 課程目錄：七門課，開了的連到那門課
+// 課程目錄：四區，每一區底下是那一區的課，開了的連到那門課
 function indexPage() {
   const html = [
-    text('p', 'csie-intro', '寫給想認識資訊工程的人：從高中生、準備 APCS 和大學申請，到準備證照、研究所考試的學生。'),
-    tag('div', 'csie-courses', COURSES.map((c) => {
+    text('p', 'csie-intro', '寫給想認識資訊工程的人：從高中生、準備 APCS 和大學申請，到準備證照、研究所考試的學生，和想補基礎的上班族。課程分成四區，同一區裡由淺到深排。'),
+    // 一區一個標題，底下是那一區的課；還沒開的課也列出來，標籌備中
+    ...grouped().map(g => text('h3', 'csie-group', g.name) + tag('div', 'csie-courses', g.courses.map((c) => {
       const inner = text('strong', '', c.name) + text('span', '', c.note) + text('small', '', c.ready ? '開始讀' : '籌備中');
       return c.ready ? `<a class="csie-course" href="${c.id}/index.html">${inner}</a>` : tag('div', 'csie-course soon', inner);
-    }).join('')),
+    }).join(''))),
   ].join('\n');
   return {
     path: 'csie/index.html', title: 'CSIE 課程｜IT24hr', type: 'website', html,
