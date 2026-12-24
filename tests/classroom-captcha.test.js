@@ -6,18 +6,18 @@ const box = page.sandbox;
 const run = (ops) => ops.reduce((s, op) => box.apply(s, op), box.init());
 const label = (ops) => box.label(ops.at(-1), run(ops));
 
-test('驗證碼沙盒：四代各有一句靠什麼分辨', () => {
+test('圖形驗證沙盒：四代各有一句靠什麼分辨', () => {
   for (const gen of ['text', 'image', 'check', 'score']) assert.match(label([gen]), /^靠什麼分辨：.+\n.+/);
 });
 
-test('驗證碼沙盒：兩個搭檔可以加在任何一代上面，換一代不會消失', () => {
+test('圖形驗證沙盒：兩個搭檔可以加在任何一代上面，換一代不會消失', () => {
   const s = run(['limit', 'two', 'score']);
   assert.deepStrictEqual([s.gen, s.help], ['score', ['limit', 'two']]);
   assert.strictEqual(run(['limit', 'limit']).error, 'on');
   assert.ok(box.errors.on);
 });
 
-test('驗證碼分格圖：照四代的順序，再加上兩個搭檔', () => {
+test('圖形驗證分格圖：照四代的順序，再加上兩個搭檔', () => {
   assert.deepStrictEqual(CR.replay('security', 'captcha', page.frames).map(f => f.op), ['text', 'image', 'check', 'score', 'limit', 'two']);
 });
 
