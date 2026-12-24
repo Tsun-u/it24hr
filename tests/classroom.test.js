@@ -58,12 +58,18 @@ const CONCEPT = ['analogy', 'review', 'frames', 'concept', 'uses', 'howto', 'san
 // 數學課：多了例題（examples）和試試看（tryit）；複習、實作、課外補充有才放
 const MATH = ['analogy', 'frames', 'uses', 'concept', 'sandbox', 'examples', 'traps', 'tryit', 'summary'];
 const mathPages = () => allPages().filter(([, , p]) => p.layout === 'math');
+// 計算機概論：照 BOPPPS 編排，前測是先猜猜看（guess），不放例題、用途和程式；一般頁用 math 版面，講歷史的故事頁用 story 版面
+const INTRO = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'traps', 'tryit', 'summary'];
+const STORY = ['analogy', 'guess', 'story', 'sources', 'traps', 'tryit', 'summary'];
+const mathFields = (course) => (course === 'intro' ? INTRO : MATH);
+// 不帶程式的試試看：數學課、故事頁、一般講義頁有寫的
+const plainTryit = () => allPages().filter(([, , p]) => p.tryit && (p.layout === 'math' || p.layout === 'story' || !p.layout));
 
 test('每頁的段落都在；資料結構的頁四種語言各有內建和自己刻兩份、有沙盒會畫圖', () => {
   for (const [course, id, p] of allPages()) {
-    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: MATH }[p.layout] || LESSON;
+    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: mathFields(course), story: STORY }[p.layout] || LESSON;
     for (const k of fields) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
-    if (p.layout === 'program') continue;
+    if (p.layout === 'program' || p.layout === 'story') continue;   // 這兩種版面沒有沙盒的圖
     if (course === 'ds' && !p.layout) assert.ok(p.complexity, `${course}/${id} 少了 complexity`);   // 資料結構每頁都有可以估的操作；其他課有才放
     if ((!p.layout || p.layout === 'math') && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
     assert.strictEqual(typeof p.draw, 'function', `${course}/${id} 少了 draw`);
@@ -114,7 +120,7 @@ test('試試看：四個選項、答案在選項裡；題目上的程式片段�
 });
 
 test('數學課：例題每題至少兩步、每步有式子和為什麼', () => {
-  for (const [course, id, p] of mathPages()) {
+  for (const [course, id, p] of mathPages().filter(([, , page]) => page.examples)) {
     p.examples.forEach((ex, k) => {
       const where = `${course}/${id} 例題第 ${k + 1} 題`;
       assert.ok(ex.title && ex.steps.length >= 2, where);
@@ -124,7 +130,7 @@ test('數學課：例題每題至少兩步、每步有式子和為什麼', () =>
 });
 
 test('不帶程式的試試看（數學課、一般講義頁）：四個選項各有一句說明', () => {
-  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit && (page.layout === 'math' || !page.layout))) {
+  for (const [course, id, p] of plainTryit()) {
     p.tryit.forEach((q, k) => {
       const where = `${course}/${id} 試試看第 ${k + 1} 題`;
       assert.ok(CR.linesOf(q.prompt).every(Boolean), where);
@@ -148,4 +154,52 @@ test('數學頁的文字切成一般文字和式子：$…$ 是式子，\\$ 是�
   assert.deepStrictEqual(CR.mathParts('一杯 \\$30'), [{ text: '一杯 $30' }]);
   assert.deepStrictEqual(CR.mathParts('$a$$b$'), [{ tex: 'a' }, { tex: 'b' }]);
   assert.deepStrictEqual(CR.mathParts('落單的 $ 照原樣'), [{ text: '落單的 $ 照原樣' }]);
+});
+
+test('先猜猜看（前測）：題目、四個選項、這一頁的目標、回頭對照的那一句都有；試試看有一題標明是它的延伸', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.guess)) {
+    const where = `${course}/${id} 的先猜猜看`;
+    assert.ok(p.guess.prompt && p.guess.goal && p.guess.recall, where);
+    assert.strictEqual(p.guess.options.length, 4, where);
+    assert.ok(p.guess.options.every(Boolean), where);
+    assert.ok(p.tryit.some(q => q.extends === 'guess'), `${course}/${id} 的試試看沒有先猜猜看的延伸題（extends: 'guess'）`);
+  }
+});
+
+test('試試看的延伸題：extends 只能是 guess 或 review，而且那一頁要有那一段', () => {
+  for (const [course, id, p] of plainTryit()) for (const q of p.tryit.filter(x => x.extends)) {
+    assert.ok(['guess', 'review'].includes(q.extends), `${course}/${id}：extends 寫了 ${q.extends}`);
+    assert.ok(p[q.extends], `${course}/${id} 的試試看標了 ${q.extends} 的延伸，但這一頁沒有那一段`);
+  }
+});
+
+test('動手做（有才放）：每個任務至少一種裝置做得到，裝置的鍵是固定的四個，各有怎麼做和會看到什麼', () => {
+  const devices = CR.DEVICES.map(([v]) => v);
+  assert.deepStrictEqual(devices, ['ios', 'android', 'windows', 'mac']);
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.handson)) p.handson.forEach((t, k) => {
+    const where = `${course}/${id} 動手做第 ${k + 1} 題`;
+    assert.ok(t.task, where);
+    const keys = Object.keys(t.systems);
+    assert.ok(keys.length >= 1 && keys.every(v => devices.includes(v)), where);
+    for (const v of keys) assert.ok(t.systems[v].do && t.systems[v].see, `${where}（${v}）`);
+    if (keys.length < devices.length) assert.ok(t.note, `${where} 有裝置做不到，要在 note 寫原因`);
+  });
+});
+
+test('故事頁：故事每一段有時間、標題和內文；資料來源每一筆有標題和 https 的網址', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.layout === 'story')) {
+    assert.ok(p.story.length >= 2, `${course}/${id} 的故事太短`);
+    for (const part of p.story) assert.ok(part.when && part.title && part.text, `${course}/${id} 的故事有一段不完整`);
+    assert.ok(p.sources.length >= 1, `${course}/${id} 沒有資料來源`);
+    for (const src of p.sources) assert.ok(src.title && /^https:\/\//.test(src.url), `${course}/${id} 的資料來源：${src.title}`);
+  }
+});
+
+test('段落順序和標題：計算機概論的一般頁和故事頁各有一套；沒有特別指定的課照原本的', () => {
+  assert.deepStrictEqual(CR.lessonOrder('intro', 'math'), ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra']);
+  assert.deepStrictEqual(CR.lessonOrder('intro', 'story'), ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra']);
+  assert.deepStrictEqual(CR.lessonOrder('linear', 'math'), CR.LESSON_ORDER.linear);
+  assert.deepStrictEqual(CR.lessonOrder('ds'), CR.LESSON_ORDER.default);
+  assert.strictEqual(CR.sectionTitle('intro', 'analogy', '生活比喻'), '生活應用');
+  assert.strictEqual(CR.sectionTitle('linear', 'analogy', '生活比喻'), '生活比喻');
 });

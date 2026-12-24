@@ -215,6 +215,7 @@
     discrete: APCS_LANGS,
     network: APCS_LANGS,
     linear: APCS_LANGS,
+    intro: [],   // 計算機概論不放程式
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
@@ -231,7 +232,17 @@
     discrete: ['definition', 'analogy', 'concept', 'frames', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
   };
-  const lessonOrder = (course) => LESSON_ORDER[course] || LESSON_ORDER.default;
+  // 計算機概論（童童定：照 BOPPPS 編排）：先猜猜看（guess）是前測，選了不說對錯、接著標出這一頁的目標；試試看有一題是它的延伸。
+  // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
+  LESSON_ORDER.intro = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra'];
+  LESSON_ORDER['intro/story'] = ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra'];
+  // 那一頁的段落順序：那門課的那種版面有自己的順序就用它（鍵是「課程/版面」），沒有就用那門課的，再沒有用預設的
+  const lessonOrder = (course, layout) => LESSON_ORDER[`${course}/${layout}`] || LESSON_ORDER[course] || LESSON_ORDER.default;
+  // 段落的標題：那門課有自己的叫法就用它
+  const SECTION_TITLE = { intro: { analogy: '生活應用' } };
+  const sectionTitle = (course, key, usual) => (SECTION_TITLE[course] || {})[key] || usual;
+  // 動手做（handson）的裝置：鍵固定這四個，畫面上照這個順序排
+  const DEVICES = [['ios', 'iPhone／iPad'], ['android', 'Android'], ['windows', 'Windows'], ['mac', 'Mac']];
   // 數學課「實作」那段的標題：離散數學的程式是拿來檢查結論的
   const CODE_TITLE = { discrete: '用程式驗算' };
   const codeTitle = (course) => CODE_TITLE[course] || '實作';
@@ -345,7 +356,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

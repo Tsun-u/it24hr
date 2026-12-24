@@ -1472,6 +1472,17 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-try-others { margin-top: 6px; font-size: 14px; } .cr-try-others summary { cursor: pointer; color: var(--accent); font-weight: 700; }
 .cr-sec p.cr-try-q.math { display: block; }
 .cr-tex { font-family: var(--mono); }
+/* 計算機概論：先猜猜看（選了只標記、不說對錯）、動手做（一個任務一張卡）、故事（一段一個時間點）、資料來源 */
+.cr-try-opt.chosen { border-color: var(--accent); color: var(--ink); font-weight: 700; }
+.cr-guess-after { display: grid; gap: 4px; } .cr-guess-after .cr-quote { margin: 4px 0 0; }
+.cr-sec p.cr-guess-recall { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed #b8d3c2; }
+.cr-handson { display: grid; gap: 10px; } .cr-handson-list { display: grid; gap: 10px; }
+.cr-handson-task { display: grid; gap: 4px; padding: 12px; border: 1px solid #d9d2c4; border-radius: 8px; background: rgba(255, 255, 255, .55); } .cr-sec .cr-handson-task p { margin: 0; }
+.cr-sec p.cr-handson-device { margin-top: 6px; font-weight: 700; color: var(--accent); }
+.cr-story { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
+.cr-story li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid #d8cfbd; } .cr-sec .cr-story p { margin: 4px 0 0; }
+.cr-story-when { font-size: 13px; color: var(--muted); }
+.cr-sources { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; font-size: 14px; }
 /* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
 .cr-board { width: 320px; max-width: 100%; aspect-ratio: 1 / 1; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; pointer-events: none; }
 .cr-board.live { pointer-events: auto; }
