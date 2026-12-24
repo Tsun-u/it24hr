@@ -129,7 +129,7 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
   const build = {
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
     analogy: () => sec(Classroom.sectionTitle(course, 'analogy', '生活比喻'), hook(page.analogy)),
-    // 先猜猜看只放題目、選項和這一頁的目標；選了之後的對照留給互動版
+    // 先猜猜看只放題目、選項和這一頁的目標；答案和每個選項的說明印在試試看的延伸題下面，不跟題目放一起
     guess: () => page.guess && sec('先猜猜看', tag('div', 'cr-try cr-guess', rich('p', 'cr-try-q math', page.guess.prompt)
       + tag('ol', 'cr-try-opts', page.guess.options.map(o => rich('li', '', o)).join('')) + rich('blockquote', 'cr-quote', page.guess.goal))),
     review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
@@ -151,8 +151,13 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
     // 試試看只放題目和選項：答案和說明留給互動版
     tryit: () => sec('試試看', ...page.tryit.map((q, k) => {
       const [first, ...rest] = Classroom.linesOf(q.prompt);
+      const guess = q.extends === 'guess' && page.guess;
+      // 先猜猜看的延伸題下面：回到一開始那題，印出答案和四個選項各自的說明
+      const back = guess ? tag('div', 'cr-guess-recall', rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`)
+        + rich('p', '', `答案是 (${'ABCD'[guess.answer]})「${guess.options[guess.answer]}」。`)
+        + guess.why.map((why, j) => rich('p', '', `(${'ABCD'[j]}) ${why}`)).join('')) : '';
       return tag('div', 'cr-try', rich('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
-        + tag('ol', 'cr-try-opts', q.options.map(o => rich('li', '', o)).join('')));
+        + tag('ol', 'cr-try-opts', q.options.map(o => rich('li', '', o)).join('')) + back);
     })),
     summary: () => sec('總結', hook(page.summary)),
     extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),

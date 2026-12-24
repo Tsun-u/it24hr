@@ -1475,7 +1475,7 @@ a.cr-item, a.cr-link { text-decoration: none; }
 /* 計算機概論：先猜猜看（選了只標記、不說對錯）、動手做（一個任務一張卡）、故事（一段一個時間點）、資料來源 */
 .cr-try-opt.chosen { border-color: var(--accent); color: var(--ink); font-weight: 700; }
 .cr-guess-after { display: grid; gap: 4px; } .cr-guess-after .cr-quote { margin: 4px 0 0; }
-.cr-sec p.cr-guess-recall { margin: 6px 0 0; padding-top: 6px; border-top: 1px dashed #b8d3c2; }
+.cr-guess-recall { display: grid; gap: 4px; margin-top: 6px; padding-top: 8px; border-top: 1px dashed #b8d3c2; } .cr-sec .cr-guess-recall p { margin: 0; }
 .cr-handson { display: grid; gap: 10px; } .cr-handson-list { display: grid; gap: 10px; }
 .cr-handson-task { display: grid; gap: 4px; padding: 12px; border: 1px solid #d9d2c4; border-radius: 8px; background: rgba(255, 255, 255, .55); } .cr-sec .cr-handson-task p { margin: 0; }
 .cr-sec p.cr-handson-device { margin-top: 6px; font-weight: 700; color: var(--accent); }

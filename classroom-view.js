@@ -403,8 +403,9 @@
     card.append(rich('p', 'cr-try-q math', `${n}. ${first}`), ...(rest.length ? [linesNode(rest)] : []), ...(q.lines ? [linesNode(q.lines, q.mono)] : []), opts, why);
     return card;
   }
-  // 先猜猜看（前測）：選一個，頁面記住、不說對錯，接著標出這一頁要學會的事。memo 是這一頁的小筆記，試試看的延伸題會回來拿
-  function guessNode(guess, memo) {
+  // 先猜猜看（前測）：選一個，頁面記住、先不說對錯，接著標出這一頁要學會的事；答案等做到試試看的延伸題（第 revealAt 題）才揭曉。
+  // memo 是這一頁的小筆記，延伸題會回來拿
+  function guessNode(guess, memo, revealAt) {
     const card = h('div', 'cr-try cr-guess'); const opts = h('div', 'cr-try-opts'); const after = h('div', 'cr-guess-after'); after.hidden = true;
     guess.options.forEach((text, k) => {
       const b = h('button', 'cr-try-opt'); b.type = 'button'; b.append(h('span', 'mono', `(${'ABCD'[k]})`), rich('span', '', text));
@@ -415,13 +416,21 @@
       });
       opts.append(b);
     });
-    after.append(h('p', 'cr-hint', '記住你選的，先不說對不對。這一頁讀完，最後會回來看。'), rich('blockquote', 'cr-quote', guess.goal));
+    after.append(h('p', 'cr-hint', `答案先賣個關子，做到「試試看」第 ${revealAt} 題就會揭曉。`), rich('blockquote', 'cr-quote', guess.goal));
     card.append(rich('p', 'cr-try-q math', guess.prompt), opts, after);
     return card;
   }
-  // 試試看裡「先猜猜看」的延伸題答完之後：把一開始選的拿回來對照
-  const recallNode = (guess, memo) => () => (memo.guess === null ? null
-    : rich('p', 'cr-guess-recall', `一開始你選的是 (${'ABCD'[memo.guess]}) ${guess.options[memo.guess]}。${guess.recall}`));
+  // 試試看裡「先猜猜看」的延伸題答完之後：回到一開始那題，揭曉猜得對不對（沒猜過就沒有這一塊）
+  const recallNode = (guess, memo) => () => {
+    if (memo.guess === null) return null;
+    const option = (k) => `(${'ABCD'[k]})「${guess.options[k]}」`;
+    const right = memo.guess === guess.answer;
+    const box = h('div', 'cr-guess-recall');
+    box.append(rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`),
+      rich('p', '', right ? `你選了 ${option(memo.guess)}，猜對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
+      rich('p', '', guess.why[memo.guess]), ...(right ? [] : [rich('p', '', guess.why[guess.answer])]));
+    return box;
+  };
   // 動手做：一個任務一張卡，上面一排裝置鈕（整段連動，不自動偵測：讀者可能拿手機看、操作的是電腦）
   function handsonNode(tasks) {
     const devices = root.Classroom.DEVICES; let device = devices[0][0];
@@ -462,7 +471,7 @@
     const build = {
       definition: () => page.definition && section('一句話定義', hook(page.definition)),
       analogy: () => section(sectionTitle(course, 'analogy', '生活比喻'), hook(page.analogy)),
-      guess: () => page.guess && section('先猜猜看', guessNode(page.guess, memo)),
+      guess: () => page.guess && section('先猜猜看', guessNode(page.guess, memo, page.tryit.findIndex(q => q.extends === 'guess') + 1)),
       review: () => page.review && section('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : mathProse('p', t)))),
       frames: () => section('圖解', framesNode(id, page)),
       handson: () => page.handson && section('動手做', handsonNode(page.handson)),

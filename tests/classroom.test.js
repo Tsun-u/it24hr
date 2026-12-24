@@ -156,10 +156,12 @@ test('數學頁的文字切成一般文字和式子：$…$ 是式子，\\$ 是�
   assert.deepStrictEqual(CR.mathParts('落單的 $ 照原樣'), [{ text: '落單的 $ 照原樣' }]);
 });
 
-test('先猜猜看（前測）：題目、四個選項、這一頁的目標、回頭對照的那一句都有；試試看有一題標明是它的延伸', () => {
+test('先猜猜看（前測）：題目、四個選項、這一頁的目標、答案和每個選項的說明都有；試試看有一題標明是它的延伸', () => {
   for (const [course, id, p] of allPages().filter(([, , page]) => page.guess)) {
     const where = `${course}/${id} 的先猜猜看`;
-    assert.ok(p.guess.prompt && p.guess.goal && p.guess.recall, where);
+    assert.ok(p.guess.prompt && p.guess.goal, where);
+    assert.ok(Number.isInteger(p.guess.answer) && p.guess.options[p.guess.answer] !== undefined, `${where}：answer 要是選項的索引`);
+    assert.ok(Array.isArray(p.guess.why) && p.guess.why.length === 4 && p.guess.why.every(Boolean), `${where}：why 要四句`);
     assert.strictEqual(p.guess.options.length, 4, where);
     assert.ok(p.guess.options.every(Boolean), where);
     assert.ok(p.tryit.some(q => q.extends === 'guess'), `${course}/${id} 的試試看沒有先猜猜看的延伸題（extends: 'guess'）`);
