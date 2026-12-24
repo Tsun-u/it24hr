@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "e28945e",
+    "date": "2026-12-24",
+    "subject": "正式上班第四關「清官難斷家務事」上線：一家三廠的成衣公司，第二階段換你接手"
+  },
+  {
     "hash": "d72cbba",
     "date": "2026-12-22",
     "subject": "CSIE 課程開設計算機組織小教室（八頁）"
