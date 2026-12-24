@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent　代理人｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="代理人（Agent）：掃地機器人看到牆就轉彎，看到髒就多掃兩圈，快沒電就自己回去充電。你出門的時候，沒有人在旁邊按按鈕。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/agent.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/agent.html">
+<meta property="og:title" content="Agent　代理人｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="代理人（Agent）：掃地機器人看到牆就轉彎，看到髒就多掃兩圈，快沒電就自己回去充電。你出門的時候，沒有人在旁邊按按鈕。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Agent 代理人","description":"代理人（Agent）：掃地機器人看到牆就轉彎，看到髒就多掃兩圈，快沒電就自己回去充電。你出門的時候，沒有人在旁邊按按鈕。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/agent.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item on" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Agent　代理人</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">代理人（agent）是一個會感測環境、照看到的情況做決定、再動手改變環境的東西。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">掃地機器人看到牆就轉彎，看到髒就多掃兩圈，快沒電就自己回去充電。你出門的時候，沒有人在旁邊按按鈕。</p></section>
+<section class="cr-sec"><h4>複習</h4><p>家裡只有 A、B 兩個房間，都髒了。機器人只看得到自己站的這一間髒不髒，會做的事只有三件：吸、往左、往右。換你來當機器人，你會照什麼規則動？先想一想。</p><p>最直覺的一條是：髒就吸，乾淨就去另一間。照著走，兩間很快就乾淨了。可是接下來呢？它在 A，看到乾淨，去 B；在 B，看到乾淨，去 A。它不知道自己已經做完了，會一直走到沒電。</p><blockquote class="cr-quote">只看眼前，做得完事情，卻不知道做完了；要記得看過什麼，才知道什麼時候可以停。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>冷氣的恆溫控制：看溫度，決定開或關壓縮機，屋子變涼。</li><li>遊戲裡的對手：看你站在哪裡，決定追過來、躲起來還是補血。</li><li>倉庫的搬貨機器人：看前面有沒有障礙、貨架在哪裡，決定走哪一條路。</li><li>會替你操作電腦的 AI 助理：看畫面或檔案的內容，決定點哪裡、改哪一行，做完再看一次結果。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>代理人活在一個環境（environment）裡。它用感測器（sensor）知道環境現在的樣子，用致動器（actuator）做出動作。掃地機器人的感測器是碰撞開關和灰塵偵測，致動器是輪子和吸嘴；一支程式的感測器可以是讀進來的檔案，致動器是它送出去的指令。</p><p>怎樣算做得好，要由人先講清楚，例如「地板乾淨，而且少用電」。照著目前知道的事，選出最可能把這件事做好的動作，這種代理人叫理性代理人（rational agent）。理性不代表每次都對：你帶了傘結果沒下雨，照出門前知道的降雨機率，帶傘仍然是合理的決定。</p><p>最簡單的一種只看眼前：看到什麼就做什麼，叫反射型代理人（simple reflex agent）。它的規則短、反應快，可是記不得剛才看過什麼。</p><p>加上記憶，它就能記住看不到的地方是什麼樣子；再加上目標，它會先想「做了這個動作，離目標會不會近一點」。下一頁開始的搜尋，就是在幫有目標的代理人往前想好幾步。再往後，會從結果調整自己做法的，就是會學習的代理人。</p><p>同一個代理人，換一個環境可能就不行了，所以要先看環境：全部都看得到嗎（下棋看得到整個棋盤，打撲克牌看不到別人的牌）？做了動作，結果一定嗎？有沒有別人在跟你搶？這幾個答案，決定了該用後面哪一頁的方法。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>代理人一定是機器人，要有身體</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只要會感測、會決定、會動手就算。一支只在電腦裡跑的程式，讀進資料、送出指令，也是代理人。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>理性代理人每次都會選到最好的結果</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它選的是照目前知道的事，看起來最好的那一個。它不知道的事發生了，結果還是可能不好。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>規則寫得越多，代理人就越聰明</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>沙盒裡的機器人缺的是記憶，再多寫幾條「看到乾淨就換一間」，它還是不知道自己做完了。先看它少了什麼資訊。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>目標隨便講一下，它自己會懂</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只會照你講的那個去做。只說「吸到越多灰塵越好」，把灰塵倒出來再吸一次，分數也會變高。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+/* 兩個房間的掃地機器人走 steps 步，回傳有用的動作（吸，或去還沒掃過的那一間）有幾次 */
+int run(bool has_memory, int steps, int *wasted) {
+    bool dirty[2] = {true, true};
+    bool known_clean[2] = {false, false};   /* 記得哪幾間是乾淨的 */
+    int at = 0, useful = 0;
+    *wasted = 0;
+    for (int i = 0; i &lt; steps; i++) {
+        if (dirty[at]) {                    /* 看到髒：吸 */
+            dirty[at] = false;
+            useful++;
+            continue;
+        }
+        known_clean[at] = true;
+        if (has_memory &amp;&amp; known_clean[0] &amp;&amp; known_clean[1]) break;   /* 都記得是乾淨的：停 */
+        at = 1 - at;                        /* 看到乾淨：去另一間 */
+        if (dirty[at]) useful++;
+        else (*wasted)++;
+    }
+    return useful;
+}
+
+int main(void) {
+    int wasted;
+    int useful = run(false, 8, &amp;wasted);
+    printf(&quot;reflex: %d useful, %d wasted\n&quot;, useful, wasted);
+    useful = run(true, 8, &amp;wasted);
+    printf(&quot;memory: %d useful, %d wasted\n&quot;, useful, wasted);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 用一個整數的兩個位元記兩個房間：第 0 位是 A、第 1 位是 B，1 代表髒（或記得是乾淨的） */
+int run(int has_memory, int steps, int *wasted) {
+    unsigned dirty = 3, known_clean = 0;    /* 3 的二進位是 11：兩間都髒 */
+    int at = 0, useful = 0;
+    *wasted = 0;
+    for (int i = 0; i &lt; steps; i++) {
+        unsigned here = 1u &lt;&lt; at;
+        if (dirty &amp; here) {
+            dirty &amp;= ~here;                 /* 吸：把這一位清成 0 */
+            useful++;
+            continue;
+        }
+        known_clean |= here;                /* 記住：把這一位設成 1 */
+        if (has_memory &amp;&amp; known_clean == 3) break;
+        at ^= 1;                            /* 0 變 1、1 變 0：去另一間 */
+        if (dirty &amp; (1u &lt;&lt; at)) useful++;
+        else (*wasted)++;
+    }
+    return useful;
+}
+
+int main(void) {
+    int wasted;
+    int useful = run(0, 8, &amp;wasted);
+    printf(&quot;reflex: %d useful, %d wasted\n&quot;, useful, wasted);
+    useful = run(1, 8, &amp;wasted);
+    printf(&quot;memory: %d useful, %d wasted\n&quot;, useful, wasted);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+
+// 兩個房間的掃地機器人走 steps 步，印出有用和白走的動作各幾次
+void run(const std::string &amp;name, bool has_memory, int steps) {
+    std::set&lt;char&gt; dirty = {'A', 'B'};
+    std::set&lt;char&gt; known_clean;  // 記得哪幾間是乾淨的
+    char at = 'A';
+    int useful = 0, wasted = 0;
+    for (int i = 0; i &lt; steps; i++) {
+        if (dirty.count(at)) {  // 看到髒：吸
+            dirty.erase(at);
+            useful++;
+            continue;
+        }
+        known_clean.insert(at);
+        if (has_memory &amp;&amp; known_clean.size() == 2) break;  // 都記得是乾淨的：停
+        at = at == 'A' ? 'B' : 'A';                        // 看到乾淨：去另一間
+        if (dirty.count(at)) useful++;
+        else wasted++;
+    }
+    std::cout &lt;&lt; name &lt;&lt; &quot;: &quot; &lt;&lt; useful &lt;&lt; &quot; useful, &quot; &lt;&lt; wasted &lt;&lt; &quot; wasted\n&quot;;
+}
+
+int main() {
+    run(&quot;reflex&quot;, false, 8);
+    run(&quot;memory&quot;, true, 8);
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 用一個整數的兩個位元記兩個房間：第 0 位是 A、第 1 位是 B，1 代表髒（或記得是乾淨的）
+void run(const char *name, bool has_memory, int steps) {
+    unsigned dirty = 0b11, known_clean = 0;
+    int at = 0, useful = 0, wasted = 0;
+    for (int i = 0; i &lt; steps; i++) {
+        unsigned here = 1u &lt;&lt; at;
+        if (dirty &amp; here) {
+            dirty &amp;= ~here;  // 吸：把這一位清成 0
+            useful++;
+            continue;
+        }
+        known_clean |= here;  // 記住：把這一位設成 1
+        if (has_memory &amp;&amp; known_clean == 0b11) break;
+        at ^= 1;              // 0 變 1、1 變 0：去另一間
+        if (dirty &amp; (1u &lt;&lt; at)) useful++;
+        else wasted++;
+    }
+    std::cout &lt;&lt; name &lt;&lt; &quot;: &quot; &lt;&lt; useful &lt;&lt; &quot; useful, &quot; &lt;&lt; wasted &lt;&lt; &quot; wasted\n&quot;;
+}
+
+int main() {
+    run(&quot;reflex&quot;, false, 8);
+    run(&quot;memory&quot;, true, 8);
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Main {
+    // 兩個房間的掃地機器人走 steps 步，印出有用和白走的動作各幾次
+    static void run(String name, boolean hasMemory, int steps) {
+        Set&lt;Character&gt; dirty = new HashSet&lt;&gt;(List.of('A', 'B'));
+        Set&lt;Character&gt; knownClean = new HashSet&lt;&gt;();  // 記得哪幾間是乾淨的
+        char at = 'A';
+        int useful = 0, wasted = 0;
+        for (int i = 0; i &lt; steps; i++) {
+            if (dirty.remove(at)) {  // 看到髒：吸
+                useful++;
+                continue;
+            }
+            knownClean.add(at);
+            if (hasMemory &amp;&amp; knownClean.size() == 2) break;  // 都記得是乾淨的：停
+            at = at == 'A' ? 'B' : 'A';                      // 看到乾淨：去另一間
+            if (dirty.contains(at)) useful++;
+            else wasted++;
+        }
+        System.out.println(name + &quot;: &quot; + useful + &quot; useful, &quot; + wasted + &quot; wasted&quot;);
+    }
+
+    public static void main(String[] args) {
+        run(&quot;reflex&quot;, false, 8);
+        run(&quot;memory&quot;, true, 8);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 用一個整數的兩個位元記兩個房間：第 0 位是 A、第 1 位是 B，1 代表髒（或記得是乾淨的）
+    static void run(String name, boolean hasMemory, int steps) {
+        int dirty = 0b11, knownClean = 0;
+        int at = 0, useful = 0, wasted = 0;
+        for (int i = 0; i &lt; steps; i++) {
+            int here = 1 &lt;&lt; at;
+            if ((dirty &amp; here) != 0) {
+                dirty &amp;= ~here;  // 吸：把這一位清成 0
+                useful++;
+                continue;
+            }
+            knownClean |= here;  // 記住：把這一位設成 1
+            if (hasMemory &amp;&amp; knownClean == 0b11) break;
+            at ^= 1;             // 0 變 1、1 變 0：去另一間
+            if ((dirty &amp; (1 &lt;&lt; at)) != 0) useful++;
+            else wasted++;
+        }
+        System.out.println(name + &quot;: &quot; + useful + &quot; useful, &quot; + wasted + &quot; wasted&quot;);
+    }
+
+    public static void main(String[] args) {
+        run(&quot;reflex&quot;, false, 8);
+        run(&quot;memory&quot;, true, 8);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">def run(name, has_memory, steps):
+    &quot;&quot;&quot;兩個房間的掃地機器人走 steps 步，印出有用和白走的動作各幾次&quot;&quot;&quot;
+    dirty = {&quot;A&quot;, &quot;B&quot;}
+    known_clean = set()  # 記得哪幾間是乾淨的
+    at = &quot;A&quot;
+    useful = wasted = 0
+    for _ in range(steps):
+        if at in dirty:  # 看到髒：吸
+            dirty.remove(at)
+            useful += 1
+            continue
+        known_clean.add(at)
+        if has_memory and known_clean == {&quot;A&quot;, &quot;B&quot;}:
+            break        # 都記得是乾淨的：停
+        at = &quot;B&quot; if at == &quot;A&quot; else &quot;A&quot;  # 看到乾淨：去另一間
+        if at in dirty:
+            useful += 1
+        else:
+            wasted += 1
+    print(f&quot;{name}: {useful} useful, {wasted} wasted&quot;)
+
+
+run(&quot;reflex&quot;, False, 8)
+run(&quot;memory&quot;, True, 8)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">def run(name, has_memory, steps):
+    &quot;&quot;&quot;用一個整數的兩個位元記兩個房間：第 0 位是 A、第 1 位是 B，1 代表髒（或記得是乾淨的）&quot;&quot;&quot;
+    dirty, known_clean = 0b11, 0
+    at = useful = wasted = 0
+    for _ in range(steps):
+        here = 1 &lt;&lt; at
+        if dirty &amp; here:
+            dirty &amp;= ~here   # 吸：把這一位清成 0
+            useful += 1
+            continue
+        known_clean |= here  # 記住：把這一位設成 1
+        if has_memory and known_clean == 0b11:
+            break
+        at ^= 1              # 0 變 1、1 變 0：去另一間
+        if dirty &amp; (1 &lt;&lt; at):
+            useful += 1
+        else:
+            wasted += 1
+    print(f&quot;{name}: {useful} useful, {wasted} wasted&quot;)
+
+
+run(&quot;reflex&quot;, False, 8)
+run(&quot;memory&quot;, True, 8)</pre><p class="cr-out mono">輸出：reflex: 3 useful, 5 wasted
+memory: 3 useful, 0 wasted</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 換成三個房間排成一排：A、B、C，全部都髒，機器人從 A 開始，一次只能走到隔壁。它記得看過的每一間，三間都記得是乾淨的就停。照「髒就吸，乾淨就往還沒看過的那邊走」，一共做幾個動作會停？</p><ol class="cr-try-opts"><li>3 個</li><li>5 個</li><li>6 個</li><li>不會停</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 下面哪一個最適合只看眼前、不用記憶的反射型代理人？</p><ol class="cr-try-opts"><li>溫度高於 28 度就開、低於 26 度就關的冷氣</li><li>打撲克牌的程式</li><li>幫你規劃三天行程的助理</li><li>在陌生大樓裡找出口的機器人</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 氣象說降雨機率 90%，你帶了傘，結果整天出太陽。照這一頁的說法，這個決定理性嗎？</p><ol class="cr-try-opts"><li>不理性，因為結果用不到傘</li><li>理性，照出門時知道的事，帶傘是合理的選擇</li><li>要等明天的天氣才知道</li><li>理性只能拿來說機器，不能說人</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">沒有人按按鈕，它也能把家裡掃乾淨，因為它一直在做同樣的三件事：看、決定、動手。這門課後面的每一支程式都可以這樣看：它看得到什麼、它能做什麼、它想達成什麼。下次有人說「讓 AI 代理人幫你處理」，你也可以先問這三件事，就知道它會在哪裡卡住。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

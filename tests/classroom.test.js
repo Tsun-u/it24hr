@@ -49,6 +49,8 @@ test('常見誤解：每條都分成誤解和正解，誤解不帶引號', () =>
 
 // 一般的講義頁十段；觀念頁（附錄 Big-O）沒有實作和自己的複雜度表，換成「怎麼算」
 const LESSON = ['analogy', 'frames', 'uses', 'concept', 'traps', 'code', 'summary', 'sandbox'];
+// 一般講義頁的實作可以不放的課：人工智慧概論有講全貌、沒有適合的程式的頁
+const CODE_OPTIONAL = ['ai_intro'];
 const REFERENCE = ['analogy', 'frames', 'uses', 'concept', 'howto', 'traps', 'summary', 'sandbox'];
 // 程式設計課：沙盒換成程式追蹤器（trace），多了試試看（tryit）；跑幾步（cost）只有可以估的頁才有
 const PROGRAM = ['analogy', 'figure', 'uses', 'concept', 'trace', 'traps', 'code', 'tryit', 'summary'];
@@ -68,7 +70,7 @@ const plainTryit = () => allPages().filter(([, , p]) => p.tryit && (p.layout ===
 test('每頁的段落都在；資料結構的頁四種語言各有內建和自己刻兩份、有沙盒會畫圖', () => {
   for (const [course, id, p] of allPages()) {
     const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: mathFields(course), story: STORY }[p.layout] || LESSON;
-    for (const k of fields) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
+    for (const k of fields.filter(key => !(key === 'code' && !p.layout && CODE_OPTIONAL.includes(course)))) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
     if (p.layout === 'program' || p.layout === 'story') continue;   // 這兩種版面沒有沙盒的圖
     if (course === 'ds' && !p.layout) assert.ok(p.complexity, `${course}/${id} 少了 complexity`);   // 資料結構每頁都有可以估的操作；其他課有才放
     if ((!p.layout || p.layout === 'math') && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
@@ -209,6 +211,11 @@ test('段落順序和標題：計算機概論的一般頁和故事頁各有一�
   assert.strictEqual(CR.sectionTitle('linear', 'analogy', '生活比喻'), '生活比喻');
 });
 
+test('只在瀏覽器裡跑的畫面程式語法正確（node 的測試不會載入它，壞了也不會有別的測試擋）', () => {
+  const vm = require('vm');
+  for (const file of ['classroom-view.js']) assert.doesNotThrow(() => new vm.Script(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), { filename: file }), `${file} 語法有錯`);
+});
+
 test('故事頁的引用編號：照第一次出現的順序編（故事 → 常見誤解 → 課外補充），同一個來源同一個號碼，頁尾照編號排', () => {
   const page = {
     story: [{ cite: ['b'] }, { cite: ['a', 'b'] }], traps: [{ cite: ['c'] }, {}], extra: ['沒有引用的一段', { text: '有引用的一段', cite: ['a', 'd'] }],
@@ -220,7 +227,8 @@ test('故事頁的引用編號：照第一次出現的順序編（故事 → 常
   assert.deepStrictEqual(CR.citations({ traps: [] }), { numberOf: {}, ordered: [] });   // 不是故事頁、沒有來源的頁
   // 一般講義頁照自己的段落順序：用途 → 核心觀念 → 常見誤解 → 課外補充
   const lesson = { uses: [{ text: 'u', cite: ['x'] }], concept: ['c', { text: 'c2', cite: ['y', 'x'] }], traps: [{ cite: ['z'] }], sources: [{ id: 'z' }, { id: 'y' }, { id: 'x' }] };
-  assert.deepStrictEqual(CR.citations(lesson, ['definition', 'uses', 'concept', 'traps', 'extra', 'sources']).numberOf, { x: 1, y: 2, z: 3 });
+  assert.deepStrictEqual(CR.citations(lesson, CR.lessonOrder('ai_intro')).numberOf, { x: 1, y: 2, z: 3 });
+  assert.strictEqual(CR.lessonOrder('ai_intro').at(-1), 'sources');
   assert.deepStrictEqual(CR.citations(lesson, CR.lessonOrder('security', 'math')).numberOf, { y: 1, x: 2, z: 3 });   // 資訊安全的一般頁沒有用途那一段，從核心觀念開始編
 });
 
@@ -254,5 +262,15 @@ test('沒寫資料來源的頁不能帶引用（cite 要有來源可以對）', 
   for (const [course, id, p] of allPages().filter(([, , page]) => !page.sources)) {
     const cited = CR.CITED.flatMap(key => p[key] || []).some(part => part && part.cite);
     assert.ok(!cited, `${course}/${id} 有 cite 但沒有 sources`);
+  }
+});
+
+test('頁首的提醒（notice）：日期寫成 YYYY-MM-DD 才認，畫面上是「2026 年 12 月 25 日」；有寫的頁文字不是空的、日期是真的', () => {
+  assert.strictEqual(CR.dateText('2026-12-25'), '2026 年 12 月 25 日');
+  assert.strictEqual(CR.dateText('2027-01-05'), '2027 年 1 月 5 日');
+  for (const bad of ['2026-02-30', '2026-13-01', '2026/12/25', '2026-1-5', '', undefined]) assert.strictEqual(CR.dateText(bad), null, String(bad));
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.notice)) {
+    assert.ok(typeof p.notice.text === 'string' && p.notice.text.trim(), `${course}/${id} 的提醒沒有文字`);
+    assert.ok(CR.dateText(p.notice.updated), `${course}/${id} 的最後更新日期 ${p.notice.updated} 不是 YYYY-MM-DD 的日期`);
   }
 });

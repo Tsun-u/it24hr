@@ -39,6 +39,13 @@ function citer(page, order) {
 }
 
 // ── 講義頁的內文，段落和 classroom-view.js 的 pageNode 一樣；圖、沙盒、追蹤器只有互動版 ──
+// 頁首的提醒和最後更新日期（頁有寫 notice 才有），跟互動版同一個樣子
+function noticeBlock(page) {
+  if (!page.notice) return [];
+  const { text: body, updated } = page.notice;
+  return [`<aside class="cr-notice" role="note">${text('span', '', body)}<span class="cr-notice-date">最後更新：<time datetime="${esc(updated)}">${esc(Classroom.dateText(updated))}</time></span></aside>`];
+}
+
 function lessonBody(course, id, page) {
   const langs = Classroom.LANGS[course];
   const sec = (title, ...inner) => tag('section', 'cr-sec', [text('h4', '', title), ...inner].join(''));
@@ -100,7 +107,7 @@ function lessonBody(course, id, page) {
   }
   if (page.layout === 'math' || page.layout === 'story') return mathBody(course, page, { sec, langs, pre, stdin, output });
   const stamp = page.stamp && NAMES[page.stamp];
-  const code = langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
+  const code = () => langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
     + text('p', 'cr-sub', `${label}：自己刻（考試要手寫）`) + pre(page.code[v].handmade)).join('');
   // 引用編號（有寫 sources 的頁才有）
   const { cited, sources: sourceList } = citer(page, Classroom.lessonOrder(course));
@@ -124,7 +131,7 @@ function lessonBody(course, id, page) {
     concept: () => sec('核心觀念', ...page.concept.map(t => cited(prose('p', t), t.cite))),
     game: () => page.game && sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game)),
     traps: () => sec('常見誤解', citedTraps()),
-    code: () => sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
+    code: () => page.code && sec('實作', tag('div', 'cr-code', code() + output(page.code.output))),   // 沒有程式的頁不放這一段
     complexity: () => page.complexity && sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
     summary: () => sec('總結', hook(page.summary)),
     extra: () => page.extra && sec('課外補充', ...page.extra.map(t => cited(prose('p', t), t.cite))),
@@ -211,7 +218,7 @@ function lessonPage(c, it) {
     `<a class="csie-back" href="index.html">‹ ${esc(c.name)}</a>`,
     text('h2', 'csie-course-title', c.name),
     tag('div', 'csie-room', tag('div', 'cr-main', nav(c.id, it.id)
-      + tag('div', 'cr-body', tag('article', 'cr-page', [text('h3', 'cr-title', `${it.name}　${it.zh}`), ...lessonBody(c.id, it.id, page)].join('\n'))))),
+      + tag('div', 'cr-body', tag('article', 'cr-page', [text('h3', 'cr-title', `${it.name}　${it.zh}`), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
   ].join('\n');
   return {
     path: `csie/${c.id}/${it.id}.html`, title: `${it.name}　${it.zh}｜${c.name}｜CSIE 課程｜IT24hr`, description, html,

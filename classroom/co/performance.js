@@ -17,7 +17,7 @@
   const speedup = (key) => { const now = minutes(key); return TOTAL / (now.ride + now.walk); };
 
   const page = {
-    definition: 'Amdahl 定律（Amdahl\'s law）是一條算式：只改善系統的其中一部分時，用它算整體會快多少。',
+    definition: 'Amdahl 定律（Amdahl\'s law，以提出它的電腦架構師 Gene Amdahl 命名）是一條算式：只改善系統的其中一部分時，用它算整體會快多少。',
     analogy: '你每天通勤一小時：搭車 40 分鐘，走路 20 分鐘。最近開了一條新的快線，搭車的速度快了一倍。通勤時間會變成半小時嗎？',
     summary: '不會。搭車從 40 分變成 20 分，走路的 20 分還在，一共 40 分，只快了 1.5 倍；就算搭車完全不花時間，也還有 20 分要走，最多快 3 倍。下次聽到「處理器快兩倍」或「換上八核心」，你可以先問：變快的那一段，原本佔了多少時間？',
     frames: ['ride2', 'ride4', 'ride0', 'walk2', 'walk0'],

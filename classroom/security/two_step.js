@@ -118,7 +118,7 @@
       },
     ],
     extra: [
-      { text: '你可能看過「密碼金鑰」這個選項，Apple 叫它「通行密鑰」，英文是 passkey。它不用記密碼，登入時用指紋、臉部或手機的解鎖方式就好。每個網站的金鑰都不一樣，也沒有數字可以唸給別人聽，所以 Google 和 Apple 都說它能防範網路釣魚。背後用到的公開金鑰，之後的「加密」那一頁會講。', cite: ['gpasskey', 'apasskey'] },
+      { text: '你可能看過「密碼金鑰」這個選項，Apple 叫它「通行密鑰」，英文是 passkey。它不用記密碼，登入時用指紋、臉部或手機的解鎖方式就好。每個網站的金鑰都不一樣，也沒有數字可以唸給別人聽，所以 Google 和 Apple 都說它能防範網路釣魚。背後用到的公開金鑰，在「加密」那一頁講。', cite: ['gpasskey', 'apasskey'], see: 'security/encryption' },
     ],
     sources: [
       { id: 'google', title: 'Google 帳戶說明〈開啟兩步驟驗證功能〉', url: 'https://support.google.com/accounts/answer/185839?hl=zh-Hant' },
