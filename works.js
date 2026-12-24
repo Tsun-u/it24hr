@@ -36,14 +36,14 @@
   };
 
   // 卡片介面的核心操作列：有 children 的是子選單
-  // 驗收文件也是文件；檢閱程式碼分前端、後端（第三天才有）；手動測試獨立一顆；
+  // 驗收文件也是文件；檢閱程式碼分前端、後端（接手別人做好的東西的卡才有），檢閱挑出來的才改得到，所以排在開發前面；手動測試獨立一顆；
   // 接手或重來（別人做過一版的卡，選了才知道接下來要做哪些）排最前面；開發分測試程式、前端程式（ui_design，畫面）、後端程式（code）
   const MENU = [
     { id: 'route' },
     { id: 'read_req' }, { id: 'discuss' }, { id: 'estimate' },
     { id: 'docs', label: '文件', children: [{ id: 'doc_plan', short: '計畫' }, { id: 'doc_spec', short: '規格' }, { id: 'doc_accept', short: '驗收' }] },   // short：手機版的按鈕字，上層已經寫了文件
-    { id: 'dev', label: '開發', children: [{ id: 'test', label: '測試程式' }, { id: 'ui_design', label: '前端程式' }, { id: 'code', label: '後端程式' }] },
     { id: 'reviews', label: '檢閱程式碼', children: [{ id: 'review_front', label: '前端' }, { id: 'review_back', label: '後端' }] },
+    { id: 'dev', label: '開發', children: [{ id: 'test', label: '測試程式' }, { id: 'ui_design', label: '前端程式' }, { id: 'code', label: '後端程式' }] },
     { id: 'manual_test' },
     { id: 'deploy' },
   ];
@@ -111,7 +111,7 @@
       const same = Array.isArray(pick) ? pick.length === want.length && pick.every(v => want.includes(v)) : hidden.includes(pick) || pick === answer;
       ai = same ? undefined : { ...ai, pick };
     }
-    return { ...item, answer, ai };
+    return { ...item, answer, ai, ...(item.accept && { accept: item.accept.filter(x => !hidden.includes(x)) }) };
   }
   // f.onlyIf：前面某題選了某個選項才有這個 function（例如前端程式勾了報表頁，開發多三個 function）
   const activeFunction = (f, picks) => !f.onlyIf || met(picks, f.onlyIf);
@@ -526,30 +526,35 @@
     : spot.type === 'palette' ? Palette.describe(spot, v)
     : Array.isArray(v) ? v.map(j => spot.options[j]).join(spot.type === 'order' ? ' → ' : '、') : spot.options[v]);
   // 劇本沒寫補充說明的題目，自動給一句精準的：「應該是：正解」；筆記照正解的 tags 推（取第一個做法；這主題正解沒標的做法就是 no）
-  function autoFix(spot) {
+  function autoFix(spot, pick = spot.answer) {
     const set = {};
     for (const { opt, topic, stances } of allTags(spot)) {
-      if ([].concat(spot.answer).includes(opt)) set[topic] = stances[0];
+      if ([].concat(pick).includes(opt)) set[topic] = stances[0];
       else if (!(topic in set)) set[topic] = 'no';
     }
-    return { say: `應該是：${optText(spot, spot.answer)}`, pick: spot.answer, set, auto: true };
+    return { say: `應該是：${optText(spot, pick)}`, pick, set, auto: true };
   }
+  // 好幾個答案都算對的單選題（accept）：每個算對的答案各給一句，玩家挑要它照哪一個改
+  const autoFixes = (spot) => [spot.answer, ...(Array.isArray(spot.answer) ? [] : (spot.accept || []).filter(v => v !== spot.answer))].map(pick => autoFix(spot, pick));
   // 劇本的 fixes 可以寫 'auto' 把自動那句放在指定位置
-  const fixesOf = (spot) => (spot.fixes && spot.fixes.length ? spot.fixes.map(f => (f === 'auto' ? autoFix(spot) : f)) : [autoFix(spot)]);
+  const fixesOf = (spot) => (spot.fixes && spot.fixes.length ? spot.fixes.map(f => (f === 'auto' ? autoFix(spot) : f)) : autoFixes(spot));
+  // 自動那句跟它已經填的一模一樣就不列（叫它改成它本來填的沒有意義）；只剩「只說這題不對」
+  const sameAnswer = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const saysNew = (fixes, filled) => fixes.filter(f => !(f.auto && sameAnswer(f.pick, filled)));
   // 答案卡上能圈的每一題：key、題目、它填的、補充說明
   function aiSpots(question, answers, { covered = 'all', picks = null } = {}) {
     if (!question || ['manual', 'device', 'terminal', 'entry', 'spot', 'diff'].includes(question.kind)) return [];
     if (question.kind === 'functions') {
       const toFill = functionsToFill(question, covered, picks);
       return question.functions.flatMap((f, i) => (toFill.includes(i) ? Object.entries(f.fields || {}).map(([key, field]) => (
-        { key: `f${i}.${key}`, label: `${f.name}：${field.label || key}`, shown: optText(field, (answers[i] || {})[key]), fixes: fixesOf(field) })) : []));
+        { key: `f${i}.${key}`, label: `${f.name}：${field.label || key}`, shown: optText(field, (answers[i] || {})[key]), fixes: saysNew(fixesOf(field), (answers[i] || {})[key]) })) : []));
     }
     if (question.kind === 'discuss') {
       return ((answers && answers.circled) || []).flatMap(seg => askList(question, seg).map((ask, k) => (
-        { key: `d${seg}.${k}`, label: question.segments[seg], shown: optText(ask, ((answers.asks || {})[seg] || [])[k]), fixes: fixesOf(ask) })));
+        { key: `d${seg}.${k}`, label: question.segments[seg], shown: optText(ask, ((answers.asks || {})[seg] || [])[k]), fixes: saysNew(fixesOf(ask), ((answers.asks || {})[seg] || [])[k]) })));
     }
     // 沒有對錯的題（free）沒得圈：不對就自己在答案卡上改；照原本那版、鎖住的題也不能圈
-    return question.items.flatMap((item, i) => (item.free || !activeItem(item, picks) ? [] : [{ key: `i${i}`, label: item.text, shown: optText(item, answers[i]), fixes: fixesOf(visibleItem(item, picks)) }]));
+    return question.items.flatMap((item, i) => (item.free || !activeItem(item, picks) ? [] : [{ key: `i${i}`, label: item.text, shown: optText(item, answers[i]), fixes: saysNew(fixesOf(visibleItem(item, picks)), answers[i]) }]));
   }
   // 講的話寫成筆記：劇本有 AI 口吻（ai.topics[主題][做法]）就用，沒有就用講的那句（自動那句寫成「記住：正解」）
   // 做法寫 null 的主題不是筆記，是要劃掉的舊筆記（fixDrops）；沒有 set 的補充說明不留筆記，那題照正確率重做

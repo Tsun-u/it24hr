@@ -316,8 +316,11 @@
       if (scroll) panel.scrollIntoView({ block: 'start' });
     };
     NARROW.addEventListener('change', () => show(selected));
-    show(1);
+    // se.html#station-3：直接打開那一站，頁面排好之後捲過去
+    const linked = SE.walk.stations[Number((/^#station-(\d+)$/.exec(root.location.hash) || [])[1]) - 1];
+    show(linked ? linked.no : 1);
     wrap.append(flow, panel);
+    if (linked) root.requestAnimationFrame(() => panel.scrollIntoView({ block: 'start' }));
     return wrap;
   }
 

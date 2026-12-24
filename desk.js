@@ -240,6 +240,7 @@
     }
     // 整個螢幕的燈箱：上面一條標題和關閉鈕，內容可以上下捲。fill(close) 回傳內容，close＝收起燈箱、什麼都不送出。
     // 配色跟著電腦的深色／淺色；術語照視窗層一樣自動標
+    // fill(close, dock)：dock 是面板最下面、不跟著內容捲的那一條，沒放東西就不佔位置
     lightbox({ title, icon, fill }) {
       this.root.querySelectorAll('.lightbox').forEach(b => b.remove());
       const box = h('div', 'lightbox'); box.dataset.theme = this.desktop.dataset.theme;
@@ -248,12 +249,13 @@
       const shut = h('button', 'lightbox-close', '×'); shut.title = '關閉'; shut.setAttribute('aria-label', '關閉');
       const bar = h('header', 'lightbox-bar'); bar.append(name, shut);
       const body = h('div', 'lightbox-body');
-      panel.append(bar, body); box.append(panel);
+      const dock = h('div', 'lightbox-dock');
+      panel.append(bar, body, dock); box.append(panel);
       this.root.querySelector('.desk').append(box);
       const terms = Handbook.watch(body);
       const close = () => { terms.disconnect(); box.remove(); };
       shut.addEventListener('click', close);
-      body.append(fill(close));
+      body.append(fill(close, dock));
     }
     // 點電腦螢幕跳出來的 devtools：選要模擬哪個尺寸
     devtools(pick) {
@@ -1365,7 +1367,7 @@
     }
 
     // ── 看板 ──
-    // LINE、信有新訊息：私人手機震一下，螢幕右下角冒通知氣泡（點了開對應的視窗，幾秒後自己消失）
+    // LINE、信有新訊息：私人手機震一下，螢幕右上角冒通知氣泡（點了開對應的視窗，幾秒後自己消失）
     notify(doc) {
       const phone = this.root.querySelector('.device.private');
       phone.classList.remove('buzz'); void phone.offsetWidth; phone.classList.add('buzz');
@@ -1382,7 +1384,7 @@
       } else {
         // 點哪則通知就選到哪則：信箱選那封信，LIME 選那個聯絡人或群組
         n.addEventListener('click', () => { this.openDocs(app, app === 'line' ? (doc.group || doc.from) : doc.id); n.remove(); });
-        n.style.bottom = `${44 + 72 * this.desktop.querySelectorAll('.notif').length}px`;   // 幾則一起來就往上堆
+        n.style.top = `${34 + 72 * this.desktop.querySelectorAll('.notif').length}px`;   // 頂欄底下；幾則一起來就往下堆
         this.desktop.append(n);
       }
       setTimeout(() => n.classList.add('show'), 10); setTimeout(() => n.remove(), 6500);
@@ -1443,6 +1445,7 @@
             mine.append(Works.chatText(entry.mine)); log.append(mine); continue;
           }
           const m = entry.msg;
+          if (m.kind === 'system') { log.append(h('span', 'chat-system', m.text)); continue; }   // 「某某已加入」
           if (m.group && m.kind !== 'sent') log.append(h('span', 'chat-who', m.from));
           if (m.kind === 'sticker') { const s = h('p', 'them sticker'); s.innerHTML = Stickers.html(m.sticker); log.append(s); continue; }
           if (m.kind === 'photo') { const p = h('p', 'them chat-photo'); p.innerHTML = Photos.html(m.photo); p.addEventListener('click', () => p.classList.toggle('big')); log.append(p); continue; }
@@ -1504,11 +1507,22 @@
       const show = (doc) => {
         this.docsSelected[kind] = doc.id;
         for (const b of list.children) b.classList.toggle('active', b.dataset.id === doc.id);
-        pane.replaceChildren(h('h3', '', doc.title), h('p', 'doc-from', `${doc.from}${doc.carded ? ' ・ 已開卡' : ''}`), h('pre', 'doc-text', doc.text));
+        // 怡君接洽的信（doc.viaSA）：收件人是她、玩家是副本；原信底下接著她回對方的那封、她轉給玩家的那一句
+        const thread = this.engine.mailThread(doc);
+        const to = doc.viaSA ? ` ・ 收件人：${thread[0].who} ・ 副本：你` : '';
+        pane.replaceChildren(h('h3', '', doc.title), h('p', 'doc-from', `${doc.from}${to}${doc.carded ? ' ・ 已開卡' : ''}`), h('pre', 'doc-text', doc.text));
+        for (const m of thread) {
+          const re = h('div', 'doc-thread'); re.append(h('p', 'doc-from', `${m.who} ・ 收件人：${m.to === this.engine.player.name ? '你' : m.to}`), h('pre', 'doc-text', m.text)); pane.append(re);
+        }
         if (doc.replied && !doc.replied.seen) pane.append(h('p', 'doc-replied', doc.replied.text));
         else if (doc.reply) {   // 這則訊息可以回
           const reply = h('button', 'btn', '回訊息'); reply.addEventListener('click', () => Quiz.openReply(this, this.engine, doc));
           const actions = h('div', 'doc-actions'); actions.append(reply); pane.append(actions);
+        }
+        if (doc.viaSA && doc.cardSpec && this.engine.board.get(doc.cardSpec.id)) {
+          const go = h('button', 'btn', '打開卡片'); go.addEventListener('click', this.company(() => this.openCardFromChat(doc.cardSpec.id)));
+          let actions = pane.querySelector('.doc-actions'); if (!actions) { actions = h('div', 'doc-actions'); pane.append(actions); }
+          actions.append(go);
         }
         if (doc.kind === 'source_request') {   // SA 在 LINE 要原始來源
           const give = h('button', 'btn primary', '把原文轉給他'); give.addEventListener('click', () => { this.engine.attachSource(doc.cardId); doc.carded = true; this.refreshDocs(); });
@@ -1534,12 +1548,18 @@
       const form = h('form', 'newcard');
       const field = (label, node) => { const row = h('label', 'nc-row'); row.append(h('span', '', label), node); return row; };
       const radios = (name, opts) => { const g = h('div', 'seg'); opts.forEach(([v, t], i) => { const l = h('label'); const r = h('input'); r.type = 'radio'; r.name = name; r.value = v; r.checked = i === 0; l.append(r, h('span', '', t)); g.append(l); }); return g; };
-      form.append(field('類型', radios('type', [['feature', '需求'], ['addon', '追加需求'], ['bug', 'bug']])));
+      const types = radios('type', [['feature', '需求'], ['addon', '追加需求'], ['bug', 'bug']]);
+      form.append(field('類型', types));
       const parent = h('select'); parent.name = 'parent'; parent.append(new Option('—', ''));
       // 結案的卡也能掛：追加需求本來就常是東西上線了才冒出來
       for (const k of e.board.cards) parent.append(new Option(`#${k.no} ${k.title}${k.status === 'archived' ? '（已完成）' : ''}`, k.id));
+      // 固定的卡已經定好類型、掛哪張母議題（cardSpec.type、cardSpec.parent）：那一格直接顯示定好的、不能改
+      const fixed = doc.cardSpec || {};
+      const fixedType = [...types.querySelectorAll('input')].find(r => r.value === fixed.type);
+      if (fixedType) { fixedType.checked = true; for (const r of types.querySelectorAll('input')) r.disabled = true; }
+      if (fixed.parent) { parent.value = fixed.parent; parent.disabled = true; }
       form.append(field('母議題', parent));
-      const mod = h('select'); mod.name = 'module'; mod.append(new Option('—', '')); for (const [k, v] of Object.entries(MODULES)) mod.append(new Option(v, k));
+      const mod = h('select'); mod.name = 'module'; mod.append(new Option('—', '')); for (const [k, v] of Object.entries(e.script.modules || MODULES)) mod.append(new Option(v, k));   // 劇本可以換成自己的模組（modules）
       form.append(field('影響範圍', mod));
       // 劇本沒有 SA（noSA）：只能指派給自己
       form.append(field('指派', radios('assignee', [['me', `自己（${e.player.name}）`], ...(e.script.noSA ? [] : [['sa', 'SA 怡君']])])));
@@ -1573,7 +1593,7 @@
         const col = h('div', `col col-${status}`); col.append(h('h3', '', `${STATUS_ZH[status]} ${cols[status].length ? cols[status].length : ''}`));
         for (const card of cols[status]) {
           const k = h('button', `kcard ${e.board.canOperate(card) ? '' : 'readonly'}`);
-          const meta = h('span', 'kmeta', `${card.assignee}${card.pending ? '（需求分析中）' : card.nextRound ? '（排進下一版）' : ''}${card.parent ? ` ・ ↖ ${e.board.label(card.parent)}` : ''}`);
+          const meta = h('span', 'kmeta', `${card.assignee}${card.pending ? '（需求分析中）' : card.nextRound ? '（排進下一版）' : card.held === 'withdrawn' ? '（需求單位收回了）' : card.held ? '（等需求單位自己講好）' : ''}${card.parent ? ` ・ ↖ ${e.board.label(card.parent)}` : ''}`);
           if (card.comments.length) meta.append(' ・ ', Icons.el('message-circle', 'ico-xs'), String(card.comments.length));
           k.append(h('span', 'tag', card.tag), h('span', 'ktitle', `#${card.no} ${card.title}`), meta);
           k.addEventListener('click', () => this.openCard(card.id));
@@ -1589,6 +1609,7 @@
       const card = this.engine.openCard(id); if (!card) return;
       const n = [...this.wm.windows.keys()].filter(k => k.startsWith('card:')).length;
       this.wm.open({ id: `card:${id}`, title: `#${card.no} ${card.title}`, icon: 'square-kanban', x: 120 + n * 24, y: 70 + n * 24, w: 640, h: 520, cls: 'win-card', content: this.cardNode(card) });
+      this.settleCardFoot(id);
     }
     // 從訊息打開卡片：已完成的卡下一步是最下面的「通知需求單位」，捲到那裡；其他卡照平常從頭看
     openCardFromChat(id) {
@@ -1596,7 +1617,16 @@
       const win = this.wm.get(`card:${id}`);
       if (win && this.engine.board.get(id).status === 'archived') win.body.scrollTop = win.body.scrollHeight;
     }
-    refreshCard(id) { if (this.wm.exists(`card:${id}`)) this.wm.setContent(`card:${id}`, this.cardNode(this.engine.board.get(id))); }
+    refreshCard(id) { if (this.wm.exists(`card:${id}`)) { this.wm.setContent(`card:${id}`, this.cardNode(this.engine.board.get(id))); this.settleCardFoot(id); } }
+    // 卡片最下面那排按鈕不固定（讀完、做完才碰到它）。剛畫好時它如果被視窗下緣切到一半，把它整排推到下緣底下，
+    // 捲下去才完整出現，不露半截
+    settleCardFoot(id) {
+      requestAnimationFrame(() => {
+        const win = this.wm.get(`card:${id}`); const foot = win && win.body.querySelector('.card-foot'); if (!foot || win.body.scrollTop) return;   // 已經捲過的不動，免得畫面跳一下
+        const edge = win.body.getBoundingClientRect().bottom, box = foot.getBoundingClientRect();
+        if (box.top < edge && box.bottom > edge) foot.style.marginTop = `${Math.ceil(edge - box.top)}px`;
+      });
+    }
     cardNode(card) {
       const e = this.engine; const mine = e.board.canOperate(card);
       const wrap = h('div', 'card');
@@ -1611,7 +1641,8 @@
       const row = (k, v) => { meta.append(h('dt', '', k), h('dd', '', v)); };
       row('來源', card.from || '—'); row('負責人', card.assignee);
       if (card.parent) { const p = e.board.get(card.parent); row('母議題', p ? `#${p.no} ${p.title}（這張是它的${card.type === 'sub' ? '子議題' : '追加需求'}）` : card.parent); }
-      row('估時', card.estimate ? `${card.estimate} 小時` : '未估'); row('實際工時', `${card.actualMin} 分鐘`);
+      row('估時', card.estimate ? `${card.estimate} 小時` : '未估'); const spent = e.spentOn(card);   // 別人以前做完的卡（沒有時間紀錄）不顯示數字
+      row('實際工時', spent != null ? Verdict.duration(spent) : card.status === 'archived' ? '—' : '還沒開始');
       wrap.append(meta);
       // hybrid 的 SA 卡：「和 AI 討論的結果」那句是紅字大標，語氣和格式都突然變了
       const body = h('div', 'card-body'); const text = h('pre', 'body-text');
@@ -1678,8 +1709,15 @@
         const away = { to_qc: card.reviewer ? `交給 ${card.reviewer.who}了，看完會回你。` : '交給 QC 了，阿姿驗完會回你。', rejected_to_sa: '退回給怡君了，現在在她那邊。' };
         const note = card.pending ? '怡君還在分析需求，等她寫好會變成你的。'
           : card.nextRound ? '怡君排進下一版了，這輪不用動。'
+          : card.held === 'withdrawn' ? '需求單位收回了，這張不用做。' : card.held ? '掛著，等需求單位自己講好。'
           : card.assignee === e.player.name && away[card.status] ? away[card.status] : '這是別人的卡，只能看。';
         wrap.append(h('p', 'muted readonly-note', note));
+        // 別人做好、已經在線上的系統（劇本 screen.live）：可以打開來看現在長什麼樣
+        if (card.screen && card.screen.live && card.status === 'archived') {
+          const foot = h('div', 'card-foot'); const look = h('button', 'btn', '打開線上的畫面');
+          look.addEventListener('click', () => this.preview(card, 'pc', { label: '線上版' }));
+          foot.append(look); wrap.append(foot);
+        }
       }
       return wrap;
     }

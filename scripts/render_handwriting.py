@@ -25,7 +25,7 @@ PAD_PX = 4
 GLUE = set("，。、？！：；）」』》…,.?!:;)")   # never start a line with these
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9._/-]*|.", re.S)   # one Latin word / number / file name, or one other character
 
-FONT_ENV = {"player": "HAND_FONT_PLAYER", "boss": "HAND_FONT_BOSS", "boss_wife": "HAND_FONT_BOSS_WIFE"}
+FONT_ENV = {"player": "HAND_FONT_PLAYER", "boss": "HAND_FONT_BOSS", "boss_wife": "HAND_FONT_BOSS_WIFE", "pan": "HAND_FONT_PAN"}
 
 
 def unhinted_subset(font_path, chars, out_dir):

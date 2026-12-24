@@ -280,7 +280,10 @@
   // 結算卡要畫的資料：算好的結算＋成品縮圖的 model（劇本 reportShot 指定畫哪張卡，沒寫就畫主卡）。存檔也存一份，選玩法畫面按「做完了」用目前的版面重畫
   function reportView(e, report) {
     const shotId = e.script.reportShot || e.script.mainCard;
-    const main = shotId && e.board.get(shotId);
+    const card = shotId && e.board.get(shotId);
+    // 挑卡做的關卡（劇本 pickCards）：那張卡沒交出去就不畫它的成品畫面，沒交的卡列在「被你放棄的議題」
+    const shipped = (c) => c.status === 'archived' || (c.status === 'to_qc' && e.wouldPassQC(c));
+    const main = card && (!e.script.pickCards || shipped(card)) ? card : null;
     return { report, mode: e.script.mode || 'legacy', scriptName: e.script.name,
       shot: main && main.screen ? { model: Screen.model(main), label: `今天交出去的：#${main.no} ${main.title}` } : null };
   }
@@ -320,6 +323,11 @@
       if (!groups[t.group]) { const d = el('details', 'tally-group'); d.append(el('summary', '', t.group)); tally.append(d); groups[t.group] = d; }
       groups[t.group].append(line);
     }
+    if ((report.dropped || []).length) {
+      const box = el('div', 'tally-dropped'); box.append(el('h3', 'peers-title', '被你放棄的議題'));
+      for (const text of report.dropped) box.append(el('p', '', text));
+      tally.append(box);
+    }
     const traits = app.querySelector('.traits');
     for (const t of report.traits || []) { const row = el('p', 'peer'); row.append(el('b', '', t.title), el('span', '', t.text)); traits.append(row); }
     if (!(report.traits || []).length) { app.querySelector('.traits-title').hidden = true; }
@@ -340,6 +348,11 @@
         note.append(td); table.append(note);
       }
       right.append(table);
+    }
+    if (report.closing) {
+      const line = el('p', 'report-closing'); const link = el('a', '', `${report.closing.text} ›`);
+      Object.assign(link, { href: report.closing.href, target: '_blank', rel: 'noopener' });
+      line.append(link); app.querySelector('.report-right').append(line);
     }
     stampLink(app.querySelector('.stamp'), report.kind).textContent = report.kind;
     app.querySelector('.verdict-line').textContent = report.line;

@@ -14,6 +14,8 @@
       for (const [tag, v] of versions) if (v.subtasks && v.subtasks.length)
         out.push({ where: `來源（${s.kind}）${tag ? `，${tag}` : ''}`, id: s.id, title: s.title, subtasks: v.subtasks, card: v });
       if (s.onNoBackup && s.onNoBackup.card) out.push({ where: '資料遺失事件', id: s.onNoBackup.card.id, title: s.onNoBackup.card.title, subtasks: s.onNoBackup.card.subtasks, card: s.onNoBackup.card });
+      // 不管誰開都是同一張的固定卡（cardSpec）：好幾則訊息講同一件事時只列一次
+      if (s.cardSpec && !out.some(o => o.id === s.cardSpec.id)) out.push({ where: `來源（${s.from || s.kind}）開的卡`, id: s.cardSpec.id, title: s.cardSpec.title, subtasks: s.cardSpec.subtasks, card: s.cardSpec, source: s });
     }
     for (const c of script.cards || []) if (c.onNoBackup && c.onNoBackup.card) out.push({ where: '資料遺失事件', id: c.onNoBackup.card.id, title: c.onNoBackup.card.title, subtasks: c.onNoBackup.card.subtasks, card: c.onNoBackup.card });
     for (const em of (script.home && script.home.emergencies) || []) if (em.card) out.push({ where: '半夜緊急', id: em.card.id, title: em.card.title, subtasks: em.card.subtasks, card: em.card });

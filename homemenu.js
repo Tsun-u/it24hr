@@ -44,7 +44,8 @@
       more.addEventListener('click', () => { order[id] = (order[id] || 0) + 1; refresh(); });
       wrap.append(less, n, more); return wrap;
     };
-    // 順路買：店家的背景圖上擺東西（店名、品名由程式寫）；外送：APP 樣的清單
+    // 順路買：店家的背景圖上擺東西（店名、品名由程式寫）；外送：APP 樣的清單。
+    // 手機寬（480px 以下）店面縮得太小、東西擺不下：街景只當一張圖，品項改列在下面（.hm-street，樣式切換在 styles.css）
     const show = () => {
       for (const b of tabs.children) b.classList.toggle('on', b.dataset.ch === channel);
       for (const id of Object.keys(order)) if (!menu[channel].items.includes(id)) delete order[id];   // 換一組買法，另一組的就不買了
@@ -64,7 +65,9 @@
           Object.assign(stage.style, { width: `${w}px`, height: `${w * 9 / 16}px`, fontSize: `${w / 100}px` });
         };
         new ResizeObserver(fit).observe(panel);
-        panel.append(stage); fit();
+        const list = h('div', 'hm-street');
+        for (const id of ch.items) { const row = h('div', 'hm-row'); row.append(foodImg(id), h('span', 'hm-name', Home.FOODS[id].name), counter(id)); list.append(row); }
+        panel.append(stage, list); fit();
       } else {
         const app = h('div', 'hm-app'); app.append(h('p', 'hm-app-title', home.menu === 'dinner' ? '外送：晚餐' : '外送：宵夜'));
         for (const id of ch.items) {

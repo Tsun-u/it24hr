@@ -16,6 +16,7 @@ const { Sandbox } = require('../sandbox.js');
 require('../sandbox-blur.js');
 require('../sandbox-scenery.js');
 require('../sandbox-fate.js');
+require('../sandbox-family.js');
 const { textKey } = require('../paper-ink.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -25,6 +26,7 @@ const FONTS = {
   HAND_FONT_PLAYER: process.env.HAND_FONT_PLAYER || 'C:\\Windows\\Fonts\\ATon-Proportional.ttf',
   HAND_FONT_BOSS: process.env.HAND_FONT_BOSS || path.join(ROOT, 'originals', 'fonts', 'ChenYuluoyan-2.0-Thin.ttf'),
   HAND_FONT_BOSS_WIFE: process.env.HAND_FONT_BOSS_WIFE || path.join(ROOT, 'originals', 'fonts', 'kahik', 'Kahikfontproportional.ttf'),
+  HAND_FONT_PAN: process.env.HAND_FONT_PAN || path.join(ROOT, 'originals', 'fonts', 'jason', 'JasonHandwriting5p.ttf'),   // 小潘：清松手寫體 5（OFL）
 };
 
 function scripts() {
@@ -38,7 +40,8 @@ function collect() {
   const add = (role, text) => { if (text) entries.set(textKey(text), { key: textKey(text), role, text }); };
   add('player', C.HTTP_NOTE);
   for (const script of scripts()) {
-    add('player', script.unlabeled && script.unlabeled.note);
+    // 便條預設是玩家自己寫的；別人留的寫 unlabeled.noteHand（例：第四關小潘留的）
+    add((script.unlabeled && script.unlabeled.noteHand) || 'player', script.unlabeled && script.unlabeled.note);
     for (const src of script.sources || []) {
       if (src.kind !== 'boss') continue;
       for (const version of src.variants || [src]) if (version.lines) add(src.hand || 'boss', version.lines.join('\n'));

@@ -164,12 +164,29 @@
     });
     return box;
   }
+  // 檢閱（點畫面上的區塊、或點 diff 的行）：要抓的、點了算誤點的，AI 代做時各會怎麼標
+  function reviewNode(q) {
+    const box = el('div'); const reason = (id) => ((q.reasons || []).find(r => r.id === id) || {}).text || id;
+    const spots = q.kind === 'spot' ? q.spots.map(s => ({ name: s.text || s.region, ...s })) : q.lines.filter(l => l.issue || l.nit).map(l => ({ name: `第 ${l.n} 行 ${l.code}`, reason: l.issue, trap: l.nit, aiReason: l.aiReason }));
+    const ol = el('ol', 'rv-opts');
+    for (const s of spots) {
+      const li = el('li', s.trap ? '' : 'rv-right'); li.append(el('span', 'rv-mark', s.trap ? '' : '✓'), el('span', 'rv-text', s.name));
+      li.append(el('span', 'rv-reply', s.trap ? `不用抓：${s.trap}（AI 會抓，理由「${reason(s.aiReason)}」）` : `原因：${reason(s.reason)}${(q.aiFinds || []).includes(s.reason) ? '' : '（AI 抓不到）'}`));
+      ol.append(li);
+    }
+    box.append(ol);
+    if (q.kind === 'diff') box.append(el('pre', 'rv-code', q.lines.map(l => `${String(l.n).padStart(3)} ${l.t} ${l.code}`).join('\n')));
+    if ((q.hints || []).length) box.append(el('p', 'rv-note', `提示：${q.hints.join('／')}`));
+    return box;
+  }
   function workNode(s, rows) {
     const d = el('details', 'rv-work'); d.open = true;
     d.append(el('summary', '', `${L(s.work)}${s.question && s.question.fromMeeting ? '（會議帶進來，唯讀）' : ''}`));
     const q = s.question || {};
     if (q.points) { const ul = el('ul', 'rv-links'); q.points.forEach(p => ul.append(el('li', '', p))); d.append(el('p', 'rv-links-title', '卡上的重點'), ul); }
-    if (q.kind === 'discuss') d.append(discussNode(q));
+    if (q.intro) d.append(el('p', 'rv-note', `開場白：${q.intro}`));
+    if (q.kind === 'spot' || q.kind === 'diff') d.append(reviewNode(q));
+    else if (q.kind === 'discuss') d.append(discussNode(q));
     else if (q.kind === 'functions') d.append(functionsNode(q));
     else (q.items || []).forEach((item, i) => d.append(itemNode(item, i)));
     const mine = rows.filter(r => r.work === s.work);
@@ -204,12 +221,19 @@
     if (entry.parallel) sec.append(meta('怎麼開出來', `${entry.parallel.who}「${entry.parallel.say}」`));
     if (card.from || card.requester) sec.append(meta('開卡', [card.from, card.requester && `需求單位 ${card.requester}`].filter(Boolean).join('・')));
     if (card.body) sec.append(el('div', 'rv-body', card.body));
+    // 固定卡是從哪一則訊息開出來的，還有每種回法對方怎麼回
+    if (entry.source) {
+      const src = entry.source; const box = el('div', 'rv-item');
+      box.append(el('p', 'rv-q', `${src.from}（${src.kind === 'mail' ? '信' : 'LIME'}，${Math.floor(9 + src.at / 60)}:${String(src.at % 60).padStart(2, '0')}）`), el('div', 'rv-body', src.text));
+      for (const item of (src.reply && src.reply.items) || []) box.append(el('p', 'rv-note', item.text || ''), optionList(item, item.replies));
+      sec.append(box);
+    }
     if (card.attachments) sec.append(meta('附件', card.attachments.join('、')));
     if (card.evening) sec.append(meta('傍晚評語', `都對：「${card.evening.good}」；有錯：「${card.evening.bad}」`));
     for (const check of card.saChecks || []) {
       const box = el('div', 'rv-item'); box.append(el('p', 'rv-q', `退回 SA：${check.title}`));
       const ol = el('ol', 'rv-opts');
-      check.options.forEach(o => { const li = el('li', o.right ? 'rv-right' : ''); li.append(el('span', 'rv-mark', o.right ? '✓' : ''), el('span', 'rv-text', o.text)); li.append(el('span', 'rv-reply', o.right ? `怡君問到：${o.adds}` : `丟回來：${o.why}`)); ol.append(li); });
+      check.options.forEach(o => { const li = el('li', o.right ? 'rv-right' : ''); li.append(el('span', 'rv-mark', o.right ? '✓' : ''), el('span', 'rv-text', o.text)); li.append(el('span', 'rv-reply', o.right ? (o.adds ? `怡君問到：${o.adds}` : `怡君回：${o.says}${o.tells ? `　之後 ${o.tells.who}：${o.tells.text}` : ''}`) : `丟回來：${o.why}`)); ol.append(li); });
       box.append(ol); sec.append(box);
     }
     const rows = CardLinks.linkRows(entry);

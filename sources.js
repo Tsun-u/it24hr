@@ -21,7 +21,8 @@
 
   function gradeDraft(doc, draft) {
     const missing = [];
-    if (!draft.module || draft.module !== doc.module) missing.push('module');
+    // 影響範圍：來源有寫 module 的才看；沒寫的（雜事、同事的 PR、不屬於哪個模組的新功能）選什麼都不算錯
+    if (doc.module && draft.module !== doc.module) missing.push('module');
     const picked = draft.sentences || [];
     const bodyOk = doc.sentences.every((s, i) => s.judgment || picked.includes(i) === !!s.keep);
     if (!bodyOk) missing.push('body');

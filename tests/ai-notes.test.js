@@ -100,3 +100,12 @@ test('講的話變成筆記：劇本有 AI 口吻就用，沒有就用「記住�
   assert.deepStrictEqual(W.fixNotes({ say: '應該是：角色表、權限在 API', set: { auth: 'api', pwreset: 'no' }, auto: true }, topics),
     { auth: { stance: 'api', text: '權限檢查一律做在後端 API' }, pwreset: { stance: 'no', text: '記住：角色表、權限在 API' } });
 });
+
+test('好幾個答案都算對的單選題：自動那句每個算對的答案各給一句；還看不到的那個不給', () => {
+  const item = { text: '對帳件數', options: ['照字面', '做錯一', '做錯二', '兩邊都接受'], answer: 0, accept: [0, 3], showIf: { 3: { work: 'reply', item: 0, picked: 0 } } };
+  const says = (picks) => W.aiSpots({ items: [item] }, [1], { picks })[0].fixes.map(f => [f.say, f.pick]);
+  assert.deepStrictEqual(says({}), [['應該是：照字面', 0]]);
+  assert.deepStrictEqual(says({ reply: [0] }), [['應該是：照字面', 0], ['應該是：兩邊都接受', 3]]);
+  const told = W.reviseAnswers({ items: [item] }, [1], [{ key: 'i0', fix: { pick: 3 } }], { picks: { reply: [0] }, accuracy: 0, seed: 'r' });
+  assert.deepStrictEqual(told, [3]);
+});

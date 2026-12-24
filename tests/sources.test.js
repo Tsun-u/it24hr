@@ -55,3 +55,10 @@ test('轉 SA 的回卡：三個時代各有自己的痕跡，真正的需求都�
   assert.strictEqual(card('speedrun').sentences.filter((s) => !s.keep).length, 3);
   assert.ok(card('speedrun').sentences.length > card('hybrid').sentences.length);
 });
+
+test('來源沒寫影響範圍的，這一格選什麼都不算錯；有寫的要選對', () => {
+  const chore = { ...doc, module: null };
+  for (const module of ['', 'inventory', 'reports']) assert.ok(!S.gradeDraft(chore, { module, sentences: [], attach: true }).missing.includes('module'), module);
+  assert.ok(S.gradeDraft(doc, { module: '', sentences: [], attach: true }).missing.includes('module'));
+  assert.ok(S.gradeDraft(doc, { module: 'reports', sentences: [], attach: true }).missing.includes('module'));
+});

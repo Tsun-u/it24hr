@@ -249,10 +249,10 @@
     const title = `${work === 'reject' ? '退回 SA' : Works.label(work)}${fromAi ? `（AI 第 ${aiJob.id} 份）` : ''} — ${card.title}`;
     const icon = fromAi ? 'square-terminal' : 'square-kanban';
     // 三機找碴要三台裝置一起看，開在整個螢幕的燈箱
-    if (pre && pre.question.kind === 'spot') return desk.lightbox({ title, icon, fill: (close) => build(desk, engine, card, work, close, opts) });
+    if (pre && pre.question.kind === 'spot') return desk.lightbox({ title, icon, fill: (close, dock) => build(desk, engine, card, work, close, { ...opts, dock }) });
     const id = `work:${card.id}:${work}${fromAi ? `:ai${aiJob.id}` : ''}`;
     const cls = work === 'code' ? 'win-code' : work === 'reject' ? 'win-reject' : 'win-work';
-    const win = desk.wm.open({ id, title, icon, x: fromAi ? 210 : 180, y: fromAi ? 90 : 60, w: 600, h: 480, cls, content: h('div') });
+    const win = desk.wm.open({ id, title, short: title.split(' — ')[0], icon, x: fromAi ? 210 : 180, y: fromAi ? 90 : 60, w: 600, h: 480, cls, content: h('div') });
     desk.wm.setContent(id, build(desk, engine, card, work, () => desk.wm.close(id), opts));
     return win;
   }
@@ -393,32 +393,39 @@
       : Screen.model({ ...card, ...built, screen: { ...(card.screen || {}), campaign: true, defects: Object.fromEntries(q.defects.map(d => [d, null])) } });
     const board = h('div', 'spot-devices');
     const names = { pc: 'PC', tablet: '開發平板', phone: '開發手機' };
-    const reasons = h('div', 'spot-reasons');   // 原因選單放在裝置外：手機畫面太窄，塞進去會擋住要看的東西，三台也會各跳一份
-    let active = null;
+    // 原因選單放在裝置外：手機畫面太窄，塞進去會擋住要看的東西，三台也會各跳一份。
+    // 它固定在燈箱最下面（opts.dock），不跟著畫面捲；跳出來時畫面區變矮，剛點的那一塊要捲回看得到的地方
+    const reasons = h('div', 'spot-reasons');
+    let active = null, activeDevice = null;
     const redraw = () => {
       board.replaceChildren();
       for (const device of q.devices) {
         const frame = h('div', `spot-frame spot-${device}${state.hint === 1 && q.spots.some(s => !s.trap && s.devices.includes(device) && s.devices.length === 1) ? ' spot-lit' : ''}`);
-        const page = Screen.render(model, device);
+        const page = Screen.decorate(Screen.render(model, device), q.decor);
         for (const node of page.querySelectorAll('[data-region]')) {
           const key = node.dataset.region; node.classList.add('mock-region');   // 表單的欄位列也當成點得到的區塊
           if (state.marks.has(key)) { node.classList.add('spot-hit'); node.classList.toggle('spot-pending', !state.marks.get(key)); node.classList.toggle('spot-active', key === active); }
-          node.addEventListener('click', (ev) => { ev.stopPropagation(); if (!state.marks.has(key)) state.marks.set(key, null); active = key; redraw(); });
+          node.addEventListener('click', (ev) => { ev.stopPropagation(); if (!state.marks.has(key)) state.marks.set(key, null); active = key; activeDevice = device; redraw(); });
         }
         frame.append(page, h('div', 'spot-name', names[device] || device)); board.append(frame);
       }
       reasons.replaceChildren();
       reasons.hidden = !state.marks.has(active);
       if (state.marks.has(active)) { reasons.append(h('p', 'spot-reasons-title', '這一塊的問題是：')); reasonMenu(q, active, state, reasons, redraw); }
+      const picked = board.querySelector(`.spot-${activeDevice} .spot-active`);
+      if (picked) picked.scrollIntoView({ block: 'nearest' });
     };
     redraw();
     const { foot, hintBox } = reviewFoot(engine, card, work, q, state, wrap, close, opts, { closeOnSend: true, redraw });
-    wrap.append(board, reasons, hintBox, foot);
+    wrap.append(board);
+    (opts.dock || wrap).append(reasons, hintBox, foot);   // 提示和交出也固定在下面：三台直排的手機上，放在內容最後要捲很久才按得到
     return wrap;
   }
-  // 後端「讀 diff 標行」：檔名、行號、+／-、紅減綠加；點行亮起、選原因；LGTM 什麼都不標直接交
+  // 後端「讀 diff 標行」：檔名、行號、+／-、紅減綠加；點行亮起、選原因；LGTM 什麼都不標直接交。
+  // 選好原因的行只留一個小標籤（選到的那句），點標籤再打開整排改選或取消；還沒選的那一行整排開著
   function diffForm(engine, card, work, q, wrap, close, opts) {
     const state = reviewState(engine, card, work, q, opts);
+    let editing = null;   // 正在改原因的那一行
     const box = h('div', 'diff-box');
     const litRange = () => { const m = ((q.hints || [])[1] || '').match(/第 (\d+) 到第 (\d+) 行|看第 (\d+) 行/); return m ? [+(m[1] || m[3]), +(m[2] || m[3])] : null; };
     const redraw = () => {
@@ -429,7 +436,12 @@
         const code = h('code', 'fn-code', line.code || ' ');
         row.append(h('span', 'diff-no', String(line.n)), h('span', 'diff-sign', line.t), code);
         row.addEventListener('click', () => { if (state.marks.has(String(line.n))) return; state.marks.set(String(line.n), null); redraw(); });
-        if (state.marks.has(String(line.n))) reasonMenu(q, line.n, state, row, redraw);
+        const reason = q.reasons.find(r => r.id === state.marks.get(String(line.n)));
+        if (reason && editing !== line.n) {
+          const chip = h('button', 'btn small primary diff-chip', reason.text); chip.title = '改原因或取消';
+          chip.addEventListener('click', (ev) => { ev.stopPropagation(); editing = line.n; redraw(); });
+          row.append(chip);
+        } else if (state.marks.has(String(line.n))) reasonMenu(q, line.n, state, row, () => { editing = null; redraw(); });
         box.append(row);
       }
     };

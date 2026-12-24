@@ -73,7 +73,7 @@
   // traits：習慣與成就 [{ title, text }]（測試風格、大胃王、公私分明……），便條和平板也排進這裡
   // extra：左欄的其他明細，字串或 { text, group }
   // works：照卡分組 [{ card: '#124 卡名', items: [{ label, score, max, times }] }]，同一張卡重做的工作只列最後一次、註明做了幾次
-  function report({ player, verdict, handled, skippedDocs, works, estimates = [], unlabeled, leftAt, extra = [], traits = [], peers = [] }) {
+  function report({ player, verdict, handled, skippedDocs, works, estimates = [], unlabeled, leftAt, extra = [], traits = [], peers = [], closing = null }) {
     const v = NAMES[verdict.kind];
     const tally = [
       { text: `處理了 ${handled} 件`, weight: 'big' },
@@ -97,7 +97,8 @@
       ...estimates.map(e => `估時 ${e.card}：${e.missed ? '沒估' : `你估 ${e.yours}`}，實際 ${e.actual}${e.real ? `（${realLine(e.real)}）` : ''}${e.boss ? `，主管：「${e.boss}」` : ''}`),
       ...(peers.length ? ['── 同事怎麼說 ──', ...peers.map(p => `${p.who}：${p.text}`)] : []),
     ];
-    return { lines, player, kind: v.name, line: v.line, evidence: verdict.evidence, tally, traits: habits, estimates, peers };
+    // closing：結算卡最後一行，連到延伸閱讀 { text, href }（劇本自己帶，沒有就不顯示）
+    return { lines, player, kind: v.name, line: v.line, evidence: verdict.evidence, tally, traits: habits, estimates, peers, ...(closing ? { closing } : {}) };
   }
 
   // 同事怎麼說：SA 看所有文件；QC 看驗收文件和你自己測的落實度（＋退了幾次）；

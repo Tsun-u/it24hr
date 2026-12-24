@@ -118,7 +118,8 @@
       return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
     }
     // icon：Icons 的名字，畫在標題列和工作列按鈕前面
-    open({ id, title, icon, x = 40, y = 30, w = 520, h = 400, content, cls = '', onClose }) {
+    // short：手機寬時工作列放不下標題，只顯示圖示和這幾個字（沒給的話，標題開頭是卡號就用卡號，其他只剩圖示）
+    open({ id, title, short, icon, x = 40, y = 30, w = 520, h = 400, content, cls = '', onClose }) {
       if (this.windows.has(id)) { this.restore(id); this.focus(id); return this.windows.get(id); }
       const el = document.createElement('section');
       el.className = `win ${cls}`; el.dataset.id = id;
@@ -132,7 +133,7 @@
       titleEl.append(document.createTextNode(title));
       const body = el.querySelector('.win-body');
       if (content) body.append(content);
-      const win = { id, title, icon, el, body, minimized: false, onClose };
+      const win = { id, title, short: short ?? (/^#\d+/.exec(title) || [''])[0], icon, el, body, minimized: false, onClose };
       this.windows.set(id, win);
       this.layer.append(el);
       this.fitIntoScreen(win);
@@ -219,6 +220,8 @@
         b.className = 'task-win'; b.title = w.title;
         if (w.icon && root.Icons) b.append(root.Icons.el(w.icon));
         const label = document.createElement('span'); label.className = 'task-title'; label.textContent = w.title; b.append(label);
+        if (w.icon && root.Icons) { const brief = document.createElement('span'); brief.className = 'task-short'; brief.textContent = w.short; b.append(brief); }   // 沒有圖示的視窗，手機寬照舊顯示標題
+        else b.classList.add('no-icon');
         b.addEventListener('click', () => w.minimized ? this.restore(w.id) : this.focus(w.id));
         slot.append(b); w.tab = b;
       }

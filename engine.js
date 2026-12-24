@@ -67,6 +67,7 @@
     saChecks: src.saChecks || null,     // 怡君開成卡之後，退回 SA 的勾選題（跟著卡走）
     onNoBackup: src.onNoBackup || null, // 這張卡部署沒備份會出的事（資料遺失事件）
     cardSpec: src.cardSpec || null,     // 不管誰開都是同一張固定的卡（好幾則訊息講同一件事）
+    viaSA: src.viaSA || null,           // 對外的信由怡君接洽（{ reply, check }）：玩家是副本收件人，卡是她開的，追問也是她去問
     chore: src.chore || null,           // 正式上班：這則是哪件雜事（開卡時卡掛上它）
     errand: src.errand || null,         // 正式上班：這則是哪件小事件（回「好，我過去。」就跑一趟）
     reviewSays: src.reviewSays || null, // 檢閱程式碼的評語（跟著卡走）
@@ -119,8 +120,7 @@
       this.ended = null;             // { badEnd, reason } 或 { badEnd:false, report }
       this.noteOpened = false;
       this.devices = { ...((script.unlabeled && script.unlabeled.devices) || { phone: 100, tablet: 100 }) };
-      this.submitted = 0;
-      this.closedByHand = 0;         // 自己按結案的卡（雜事卡、沒有人驗的卡）；跟交出去的一起算結算卡的「處理了 N 件」
+      this.handled = new Set();      // 今天交出去過、或自己按結案的卡（雜事卡、沒有人驗的卡）：結算卡的「處理了 N 件」算張數，退件再交還是同一張
       this.visitor = null;           // 站在桌邊的人（老闆）
       this.papers = [];              // 桌上的紙
       this.docs = [];                // 電腦裡的文件（含信、LINE）
@@ -142,12 +142,15 @@
       this.modelSpent = {};                  // 各模型今天花了幾格（額度補滿也不歸零；劇本 models.X.cap 看這個）
       // 自己早上寫的便條也是桌上的一張紙
       if (script.unlabeled && script.unlabeled.note) {
-        this.papers.push({ id: 'note', title: '便條', from: '自己', module: null, text: script.unlabeled.note, sentences: [], subtasks: [], origin: 'self' });
+        // noteFrom：便條是別人留的（例：第四關小潘的交接便條）；沒寫就是自己早上寫的
+        this.papers.push({ id: 'note', title: '便條', from: script.unlabeled.noteFrom || '自己', module: null, text: script.unlabeled.note, sentences: [], subtasks: [], origin: 'self' });
         // HTTP 對照表給寫程式的日子；沒排開發的劇本寫 noHttpNote 就不放
         if (!script.noHttpNote) this.papers.push({ id: 'http_note', title: 'HTTP 對照表', label: 'HTTP', from: '自己', module: null, text: C.HTTP_NOTE, sentences: [], subtasks: [], origin: 'self' });
       }
       if (carried) this.restore(carried);
       this.on('card:closed', (card) => this.closeParentOf(card));
+      // 劇本訂閱引擎的事件：on: { 'card:closed': (engine, card) => … }
+      for (const [event, fn] of Object.entries(this.script.on || {})) this.on(event, (payload) => fn(this, payload));
       this.schedule();
     }
 
@@ -244,7 +247,7 @@
     // 劇本裡負責人寫「玩家」的卡，掛到玩家取的名字上
     arrive(spec) {
       const card = this.board.add(makeCard({ ...spec, assignee: spec.assignee === '玩家' ? this.player.name : spec.assignee }), this.clock.minute);
-      if (card.from === SA && card.assignee === this.player.name) this.saHandsOver(card);
+      if (card.from === SA && card.assignee === this.player.name && !spec.quietHandover) this.saHandsOver(card);   // quietHandover：她在別的地方說了（例：客戶的群組）
       this.scheduleNags(card, spec.nags || []);
       this.emit('card:arrived', card); this.emit(`card:arrived:${card.id}`, card);
       return card;
@@ -280,7 +283,30 @@
       if (src.kind === 'boss') {
         this.visitor = src; this.visitorListening = false; this.emit('visitor:arrived', src);
         this.clock.at(this.clock.minute + (src.patience || 20), () => { if (this.visitor === src && !this.visitorListening) this.leaveBehindPaper(src); });
-      } else this.addDoc(makeDoc(src, src.kind));
+      } else {
+        const doc = this.addDoc(makeDoc(src, src.kind));
+        if (doc.viaSA && doc.cardSpec) this.openFixedCard(doc.cardSpec, SA, doc.from, { quiet: true });
+      }
+    }
+    // 怡君接洽的信（doc.viaSA）：原信底下接著她回對方的那封，和她轉給玩家的那一句
+    mailThread(doc) {
+      if (!doc.viaSA) return [];
+      const card = doc.cardSpec && this.board.get(doc.cardSpec.id);
+      return [{ who: SA, to: doc.from, text: doc.viaSA.reply }, ...(card ? [{ who: SA, to: this.player.name, text: `已開卡，#${card.no}，有疑問找我討論。` }] : [])];
+    }
+    // 玩家在那封信上追問：信是到怡君那邊，她去問需求單位，問到了補在卡上、LIME 說一聲（跟退回 SA 勾同一項的結果一樣）
+    saAsksFor(doc) {
+      const card = this.board.get(doc.cardSpec.id); const [gi, oi] = doc.viaSA.check;
+      if (!card || !this.saOnDuty() || (((card.picks || {}).reject || [])[gi] || []).includes(oi)) return;
+      const said = this.saAnswers(card, card.saChecks.map((_, g) => (g === gi ? [oi] : [])));
+      this.addDoc({ id: `${doc.id}:sa-asked`, title: SA, from: SA, module: null, origin: 'line', kind: 'chat', cardId: card.id,
+        text: `「#${card.no} ${card.title}」問到了，${said.join('；')}。已經加在卡上。`, sentences: [], subtasks: [] });
+      this.emit('card:from_sa', card);
+    }
+    // 被加進一個 LIME 群組時，往上捲看得到的舊對話：不跳通知。lines = [{ who, text }]，沒寫 who 的是系統訊息（「某某已加入」）
+    groupHistory(group, lines) {
+      lines.forEach((line, i) => this.docs.push({ id: `${group}:history:${i}`, title: group, from: line.who || group, group, module: null, origin: 'line',
+        kind: line.sticker ? 'sticker' : line.who ? 'chat' : 'system', sticker: line.sticker, text: line.sticker ? '傳了一張貼圖' : line.text, sentences: [], subtasks: [], arrivedAt: this.clock.minute - (lines.length - i) }));
     }
     addDoc(doc) {
       if (this.home && doc.kind === 'nag') return null;   // 下班了，追問停了
@@ -329,7 +355,11 @@
     // 開卡：指派 SA 就是把需求轉回去，卡晚點以 SA 開好的樣子回來；指派自己就照草稿開，填得好不好記在 card.draft
     openCardFrom(docId, draft) {
       const doc = this.docs.find(d => d.id === docId); if (!doc || doc.carded || !doc.sentences.length || !this.online()) return null;   // 沒需求句的訊息開不了卡
-      if (doc.cardSpec) return this.openFixedCard(doc.cardSpec, draft.assignee === 'sa' ? SA : this.player.name, doc.from);
+      if (doc.cardSpec) {
+        const fixed = this.openFixedCard(doc.cardSpec, draft.assignee === 'sa' ? SA : this.player.name, doc.from);
+        if (fixed && draft.assignee !== 'sa') this.stats.selfOpened++;
+        return fixed;
+      }
       doc.carded = true;
       if (draft.assignee === 'sa') {
         this.stats.forwardedToSA++; this.emit('doc:forwarded', doc);
@@ -375,11 +405,14 @@
       if (!quiet) { this.saHandsOver(card); this.emit('card:ready', card); this.emit(`card:ready:${card.id}`, card); }
     }
     // 好幾則訊息講同一件事、不管誰開都是同一張固定的卡（cardSpec）：開了之後其他那幾則也算開過了
-    openFixedCard(cardSpec, from, requester = cardSpec.requester) {
+    openFixedCard(cardSpec, from, requester = cardSpec.requester, { quiet = false } = {}) {
       if (this.board.get(cardSpec.id)) return null;
       for (const d of this.docs) if (d.cardSpec && d.cardSpec.id === cardSpec.id) d.carded = true;
       const card = this.board.add(makeCard({ ...cardSpec, from, assignee: this.player.name, requester: cardSpec.requester || requester }), this.clock.minute);
-      if (from === SA) this.saHandsOver(card);
+      // 開卡前已經回過那則訊息：回了哪一句帶到卡上（見 replyTo）
+      const answered = this.docs.find(d => d.cardSpec && d.cardSpec.id === cardSpec.id && d.replied && !d.replied.seen);
+      if (answered) (card.picks ||= {}).reply = [answered.replied.answers[0]];
+      if (from === SA && !quiet) this.saHandsOver(card);   // quiet：她已經在信上說了
       this.emit('card:arrived', card); this.emit(`card:arrived:${card.id}`, card);
       return card;
     }
@@ -418,6 +451,17 @@
       const seen = /^（已讀）/.test((item.options || [])[answers[0]] || '');
       doc.replied = { answers, result, at: this.clock.minute, seen, text: Works.summarize(doc.reply, answers, result) };
       if (seen) { this.emit('doc:replied', doc); this.emit(`doc:replied:${doc.id}`, doc); return result; }
+      // 怡君接洽的信：回的話是給她的，需求單位不會直接回玩家。追問（第一個選項）她去問，SA_RECHECK_MIN 分鐘後補在卡上
+      if (doc.viaSA) {
+        if (answers[0] === 0) this.clock.at(this.clock.minute + C.SA_RECHECK_MIN, () => this.saAsksFor(doc));
+        this.stats.replies = (this.stats.replies || 0) + 1;
+        this.emit('doc:replied', doc); this.emit(`doc:replied:${doc.id}`, doc);
+        return result;
+      }
+      // 這則訊息開得出固定的卡（cardSpec）：回了哪一句記在卡的 picks.reply，卡上的題目用 showIf: { work: 'reply', item: 0, picked } 讀得到
+      // （例：追問了原因，前端程式才多出兩邊都接受的選項）。卡還沒開的話，開卡時補記（openFixedCard）
+      const fixed = doc.cardSpec && this.board.get(doc.cardSpec.id);
+      if (fixed) (fixed.picks ||= {}).reply = [answers[0]];
       // 過了截止時間才回的（lateAt，從 09:00 起算的分鐘），對方改回 lateReplies[選項]（例：收單之後才 +1）
       const late = item.lateAt != null && this.clock.minute >= C.DAY_START_MIN + item.lateAt;
       const pool = (late && (item.lateReplies || {})[answers[0]]) || (item.replies || [])[answers[0]];
@@ -1134,7 +1178,7 @@
         if (bugs) this.clock.at(this.clock.minute + 15, () => this.addDoc({ id: `${card.id}:early:${this.clock.minute}`, title: card.requester, from: card.requester, module: null, origin: 'line', kind: 'nag', cardId: card.id, text: '我開來用了欸，有些地方怪怪的，是還沒好嗎？', sentences: [], subtasks: [] }));
       }
     }
-    // QC 驗過之後，玩家在已完成的卡上按「通知需求單位」，LIME 才發；沒按，半小時後阿賢來問
+    // QC 驗過之後，玩家在已完成的卡上按「通知需求單位」，LIME 才發；沒按，半小時後阿賢來問（部署時就通知過的不問）
     notifyDone(id) {
       const card = this.board.get(id);
       if (!card || card.status !== 'archived' || card.assignee !== this.player.name || card.notified || !this.online()) return null;
@@ -1377,7 +1421,7 @@
         this.emit('card:needs_source', card); this.emit(`card:needs_source:${id}`, card);
         return;
       }
-      card.submit(this.clock.minute); this.submitted++; this.markActed(id);
+      card.submit(this.clock.minute); this.handled.add(id); this.markActed(id);
       this.emit('card:submitted', card); this.emit(`card:submitted:${id}`, card);
       if (!this.reviewerOnDuty(card)) return;   // 驗的人睡了／下班了：卡停在交 QC，隔天早上才驗（schedule 排補驗）
       // 有部署就排時間驗（上次退件時沒備份的，這次驗加倍久）
@@ -1526,15 +1570,16 @@
       // 有部署門檻的卡（POC 母議題）：這張驗過之後門開了就說一聲，提示鏈接得上
       for (const c of this.board.cards) if (c.deployGate && !c.gateOpened && c.deployGate(this)) { c.gateOpened = true; this.emit(`gate:open:${c.id}`, c); }
       this.clock.at(this.clock.minute + 30, () => {
-        if (card.notified) return;
+        if (card.notified || card.earlyNotify) return;   // 部署時就通知過的（陷阱）他已經知道了，不會再來問
         card.unnotified = true;
         this.addDoc({ id: `${card.id}:unnotified:${this.clock.minute}`, title: card.requester, from: card.requester, module: null, origin: 'line', kind: 'nag', cardId: card.id, text: '那個……好了嗎？沒人跟我說。', sentences: [], subtasks: [] });
       });
       this.afterQC(card);
     }
     qcReject(card, text) {
-      if (card.noBackup && card.done('deploy')) { text += '沒備份？那只能等你修。'; card.slowQC = true; }
       card.reject(this.reviewerOf(card), text, this.clock.minute); card.qcRejects = (card.qcRejects || 0) + 1; this.qcSays(card, text);
+      // 沒備份是另一件事，另外傳一則：接在退件理由後面會被讀成「因為沒備份才被退」
+      if (card.noBackup && card.done('deploy')) { card.slowQC = true; this.qcSays(card, '沒備份？那只能等你修。', 'nobackup'); }
       this.emit('card:returned', card); this.emit(`card:returned:${card.id}`, card);
     }
     // 誰驗這張卡：卡上寫的人（例：檢討報告給 IT 經理看），沒寫就是阿姿；不交 QC 的卡、劇本沒有 QC 的關卡沒有人驗（回 null，卡上是「結案」）
@@ -1544,9 +1589,9 @@
     }
     reviewPass(card) { return (card.reviewer && card.reviewer.pass) || '驗過了，進已完成'; }
     // 驗的人看完在 LIME 跟你說結果（不然都沒回）；同部門的同事用 LIME
-    qcSays(card, text) {
+    qcSays(card, text, tag = '') {
       const who = this.reviewerOf(card);
-      this.addDoc({ id: `${card.id}:qc:${this.clock.minute}`, title: who, from: who, module: null, origin: 'line', kind: 'chat', cardId: card.id,
+      this.addDoc({ id: `${card.id}:qc:${this.clock.minute}${tag && `:${tag}`}`, title: who, from: who, module: null, origin: 'line', kind: 'chat', cardId: card.id,
         text: `「#${card.no} ${card.title}」${text}`, sentences: [], subtasks: [] });
     }
     // 退回 SA：checked[g] 是卡上第 g 類勾了哪幾項（card.saChecks）。有勾對的，怡君去問需求單位、補進卡片內文再還你；
@@ -1584,7 +1629,7 @@
     }
     // 卡變回怡君名下「需求分析中」，做過的工作清掉，90 分鐘後換成她整理過的版本（saReady）
     selfToSA(card, doc) {
-      card.comments.push({ kind: 'to_sa', who: this.player.name, text: C.SELF_TO_SA, at: this.clock.minute });
+      card.comment('to_sa', this.player.name, C.SELF_TO_SA, this.clock.minute);
       Object.assign(card, { from: SA, assignee: SA, requester: doc.from, status: 'new', pending: true, draft: null, picks: {}, history: [], claims: null });
       this.markActed(card.id); this.stats.toSA = (this.stats.toSA || 0) + 1;
       this.clock.at(this.clock.minute + this.saDelay(doc), () => { if (card.pending) this.saReady(card, doc); });
@@ -1603,6 +1648,7 @@
           if (opt.claim) (card.claims ||= {})[opt.claim] = { how: 'sa', at: this.clock.minute, note: opt.replaces };
         }
         if (opt.asked !== undefined) card.saAsked = [...new Set([...(card.saAsked || []), opt.asked])];
+        if (opt.picks) Object.assign(card.picks ||= {}, opt.picks);   // 問到的事等於玩家自己問過（例：{ reply: [0] }，卡上追問了才有的選項跟著出現）
       }));
       const aiAt = lines.findIndex(line => line.includes(AI_LINE));
       lines.splice(aiAt >= 0 ? aiAt : lines.length, 0, ...adds);
@@ -1627,7 +1673,23 @@
       const refused = [...again.map(o => `「${o.text}」我剛剛問過了，卡上有寫。`),
         ...wrong.map(o => `「${o.text}」我問過了，我覺得你的提議不合理${o.why ? `：${o.why}` : ''}。`)].join('');
       let text;
-      if (valid) text = `問過${card.requester}了，卡上補好了：${this.saAnswers(card, right).join('；')}。${refused}卡還你。`;
+      // 勾對的那一項可以帶自己的結果：says（她問回來的話）、hold／withdraw（卡不還，掛著等需求單位講好／需求單位收回）、tells（有人因此知道了，過幾分鐘來 LIME）
+      const special = valid ? right.flatMap((os, gi) => os.map(o => card.saChecks[gi].options[o])).filter(o => o.says || o.hold || o.withdraw || o.tells) : [];
+      for (const { tells } of special) if (tells) this.clock.at(this.clock.minute + (tells.after || 5), () =>
+        this.addDoc({ id: `${card.id}:told:${tells.who}`, title: tells.who, from: tells.who, module: null, origin: 'line', kind: 'chat', cardId: card.id, text: tells.text, sentences: [], subtasks: [] }));
+      const stay = special.find(o => o.hold || o.withdraw);
+      if (stay) {
+        card.toSA = null; card.held = stay.withdraw ? 'withdrawn' : 'held';
+        card.nag(SA, stay.says, this.clock.minute);
+        this.addDoc({ id: `${card.id}:sa-back:${this.clock.minute}`, title: SA, from: SA, module: null, origin: 'line', kind: 'chat', cardId: card.id,
+          text: `「#${card.no} ${card.title}」${stay.says}`, sentences: [], subtasks: [] });
+        this.emit('card:held', card); this.emit(`card:held:${card.id}`, card);
+        if (stay.withdraw) this.closeParentOf(card);
+        return;
+      }
+      const says = special.filter(o => o.says).map(o => o.says).join('');
+      if (says) { this.saAnswers(card, right); text = `${says}${refused}卡還你。`; }
+      else if (valid) text = `問過${card.requester}了，卡上補好了：${this.saAnswers(card, right).join('；')}。${refused}卡還你。`;
       else {
         this.stats.saBounced = (this.stats.saBounced || 0) + 1;
         text = refused ? `${refused}卡原封不動還你。` : '需求很清楚，請照做。';
@@ -1886,15 +1948,22 @@
       const listed = (k) => this.subtask(k, 'estimate') && (k.estimate != null || k.mustEstimate);
       return this.board.cards.filter(listed).map(k => {
         const item = this.subtask(k, 'estimate').question.items[0];
-        const submitted = k.events.filter(ev => ev.kind === 'submit').at(-1);
         const finished = k.closedAt != null || (k.status === 'to_qc' && this.reviewerOf(k) === QC && this.wouldPassQC(k));
-        const end = submitted ? submitted.at : k.closedAt;
-        const spent = finished && end != null ? end - this.startedAt(k) : null;
+        const spent = finished ? this.spentOn(k) : null;
         const actual = spent == null ? '還沒完成' : Verdict.duration(spent);
         if (k.estimate == null) return { card: `#${k.no} ${k.title}`, yours: '沒估', missed: true, real: item.real || null, actual, boss: Verdict.estimateComment(null) };
         return { card: `#${k.no} ${k.title}`, yours: `${k.estimate} 小時`, real: item.real || null, actual,
           boss: spent == null ? null : Verdict.estimateComment(k.estimate, spent) };
       });
+    }
+    // 這張卡花了多久（分鐘）：從第一次動手，到最後一次交出去（沒交過就是結案那時）；還在手上的算到現在。還沒動手是 null。
+    // 卡片的「實際工時」和結算卡估時表的「實際」都是它
+    spentOn(card) {
+      const handedOver = card.status === 'to_qc' || card.status === 'archived';
+      if (!handedOver && !card.history.some(h => h.at != null)) return null;
+      const submitted = card.events.filter(ev => ev.kind === 'submit').at(-1);
+      const end = handedOver ? (submitted ? submitted.at : card.closedAt) : this.clock.minute;
+      return end == null ? null : end - this.startedAt(card);
     }
     // 卡進「IT 處理中」的時間：第一次動手做工作那時（沒做過工作的卡用第一筆紀錄）
     startedAt(card) {
@@ -2190,7 +2259,7 @@
       // 沒做完就按結案（成就「粉飾太平」）：雜事卡看雜事做完沒，一般卡看卡上的工作都做了沒；結案不會讓事情變成做完
       const unfinished = card.chore ? !this.choreFinished(card.chore) : card.subtasks.some(s => !card.done(s.work));
       if (unfinished) this.stats.whitewashed = (this.stats.whitewashed || 0) + 1;
-      card.archive(this.clock.minute); this.closedByHand++; this.markActed(cardId);   // 結案也是處理了這張卡：算進「處理了 N 件」和印章的判定
+      card.archive(this.clock.minute); this.handled.add(cardId); this.markActed(cardId);   // 結案也是處理了這張卡：算進「處理了 N 件」和印章的判定
       this.emit('card:closed', card);
       return card;
     }
@@ -2198,7 +2267,7 @@
     closeParentOf(card) {
       const parent = card.parent && this.board.get(card.parent);
       if (!parent || parent.closeWith !== 'children' || parent.status === 'archived') return;
-      if (!this.board.cards.filter(c => c.parent === parent.id).every(c => c.status === 'archived')) return;
+      if (!this.board.cards.filter(c => c.parent === parent.id).every(c => c.status === 'archived' || c.held === 'withdrawn')) return;   // 需求單位收回的那張不用等
       parent.archive(this.clock.minute);
       this.afterNotify(parent);   // 母議題自己的前端程式（例：網站門面）照常理做的，結案時需求單位一樣轉述
       this.emit('card:closed', parent); this.emit(`card:closed:${parent.id}`, parent);
@@ -2380,7 +2449,10 @@
       return peers;
     }
     report({ forced = false } = {}) {
-      const main = this.script.mainCard ? this.board.get(this.script.mainCard) : null;
+      // 挑卡做的關卡（劇本 pickCards）：主卡整天沒動就當沒有主卡，不列跳過的文件、測試風格和針對它的同事評語（它列在「被你放棄的議題」）
+      const mainCard = this.script.mainCard ? this.board.get(this.script.mainCard) : null;
+      const untouched = (c) => !c.history.length && !Object.keys(c.ai || {}).length;
+      const main = mainCard && this.script.pickCards && untouched(mainCard) ? null : mainCard;
       const skippedDocs = main
         ? (main.subtasks || []).filter(s => s.work.startsWith('doc_') && !main.done(s.work)).length : 0;
       // 小關卡分數照卡分組（不同卡的「部署 1／1」要分得出來）；同一張卡重做的取最後一次。
@@ -2398,7 +2470,7 @@
       const fromScript = this.script.report ? this.script.report(this) : {};   // 劇本自己多的行（正式上班每一關不一樣）
       const verdict = Verdict.classify(this.log);
       const report = Verdict.report({
-        player: this.player, verdict, handled: this.submitted + this.closedByHand, skippedDocs, works, estimates: this.estimates(),
+        player: this.player, verdict, handled: this.handled.size, skippedDocs, works, estimates: this.estimates(),
         unlabeled: { note: this.noteOpened, charged: this.devices.tablet > Works.LOW_BATTERY }, leftAt: this.home ? hhmm(this.home.leftAt) : this.clock.label(),
         extra: [
           ...(main && this.downMinutes(main) ? [`502：${this.downMinutes(main)} 分鐘`] : []),
@@ -2429,7 +2501,9 @@
           ...(forced ? [{ who: '警衛', text: '「還不回家？要鎖門了。」' }] : []),
           ...(fromScript.peers || []),
         ],
+        closing: fromScript.closing || null,
       });
+      if ((fromScript.dropped || []).length) report.dropped = fromScript.dropped;   // 挑卡做的關卡：沒交出去的議題（結算卡列成一區）
       return report;
     }
 

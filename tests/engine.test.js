@@ -199,7 +199,7 @@ test('紙 → 數位化 → 開卡：空草稿的卡沒涵蓋任何需求句，�
   assert.strictEqual(card.needsSource, true); assert.strictEqual(e.unclosable, 1);
   assert.strictEqual(e.docs.at(-1).origin, 'line');
   e.attachSource(card.id); assert.strictEqual(card.needsSource, false); assert.strictEqual(e.unclosable, 0);
-  e.submit(card.id); assert.strictEqual(e.submitted, 1);
+  e.submit(card.id); assert.strictEqual(e.handled.size, 1);
 });
 
 test('轉給 SA：卡晚點回來，負責人是玩家，同一份文件不能開兩次', () => {
@@ -354,7 +354,10 @@ test('交 QC、退回 SA 之後卡在別人那邊：不能再交、再退、再�
   const e = withQC(); e.doWork('a', 'code', [{ x: 0 }, { x: 0 }, { x: 0 }]); e.doWork('a', 'deploy', [[0, 1]]);
   e.submit('a'); const c = e.board.get('a');
   assert.strictEqual(c.status, 'to_qc'); assert.strictEqual(e.board.canOperate(c), false);
-  e.submit('a'); assert.strictEqual(e.submitted, 1, '交 QC 中再按一次不會多算一件');
+  e.submit('a'); assert.strictEqual(e.handled.size, 1, '交 QC 中再按一次不會多算一件');
+  assert.strictEqual(e.spentOn(c), 0, '交出去之後停在交 QC 那一刻'); e.tick(min(5)); assert.strictEqual(e.spentOn(c), 0);
+  c.reject('QC 阿姿', '退件', e.clock.minute); assert.strictEqual(e.spentOn(c), 5, '退回來還在手上：算到現在'); e.submit('a');
+  assert.strictEqual(c.status, 'to_qc'); assert.ok(e.report().lines.includes('處理了 1 件'), '退件再交還是同一張');
   e.rejectToSA('a'); assert.strictEqual(c.status, 'to_qc');
   assert.strictEqual(e.doWork('a', 'code', [{ x: 1 }, { x: 1 }, { x: 1 }]), null);
   e.tick(min(C.QC_TURNAROUND_MIN + 1)); assert.strictEqual(c.status, 'archived');
@@ -416,7 +419,9 @@ test('漏備份：退件時 QC 補一句、再驗加倍久；漏煙霧測試：Q
   e.doWork('a', 'deploy', [[1, 2]]);            // 沒備份、沒煙霧測試
   assert.ok(c.noBackup && c.noSmoke);
   e.submit('a'); e.tick(min(C.QC_TURNAROUND_MIN + 1));
-  assert.strictEqual(c.status, 'returned'); assert.match(c.comments.at(-1).text, /新增完頁面白掉.*沒備份/); assert.strictEqual(c.slowQC, true);
+  assert.strictEqual(c.status, 'returned'); assert.match(c.comments.at(-1).text, /新增完頁面白掉/); assert.doesNotMatch(c.comments.at(-1).text, /沒備份/); assert.strictEqual(c.slowQC, true);
+  const said = e.docs.filter(d => d.cardId === 'a' && /:qc:/.test(d.id)).map(d => d.text);   // LIME 分兩則：退件理由一則、沒備份一則
+  assert.strictEqual(said.length, 2); assert.match(said[0], /新增完頁面白掉/); assert.doesNotMatch(said[0], /沒備份/); assert.match(said[1], /沒備份？那只能等你修。$/);
   e.doWork('a', 'deploy', [[0, 1, 2, 3]]); e.submit('a');
   e.tick(min(C.QC_TURNAROUND_MIN + 1)); assert.strictEqual(c.status, 'to_qc');      // 加倍久：還在驗
   e.tick(min(C.QC_TURNAROUND_MIN)); assert.strictEqual(c.status, 'archived');
@@ -438,7 +443,7 @@ test('備份要在動到線上的步驟之前：上傳前後都算有備份，�
   const lateMig = e2.doWork('a', 'deploy', [[1, 3, 0, 2, 4]]); assert.strictEqual(c2.noBackup, true);
   assert.ok(lateMig.terminal.some(l => l.kind === 'note' && /資料已經轉換過了/.test(l.text)));
 });
-test('通知要等 QC 驗過：已完成的卡按通知才發 LIME；沒按半小時後阿賢來問；部署時就通知是陷阱', () => {
+test('通知要等 QC 驗過：已完成的卡按通知才發 LIME；沒按半小時後阿賢來問；部署時就通知是陷阱（通知過就不再問）', () => {
   const V = require('../verdict.js');
   const e = withDeploy(); const c = e.board.get('a');
   assert.strictEqual(e.notifyDone('a'), null);                  // 還沒結案不能通知
@@ -455,6 +460,11 @@ test('通知要等 QC 驗過：已完成的卡按通知才發 LIME；沒按半�
   e3.doWork('a', 'deploy', [[0, 1, 2, 3, 4]]); e3.tick(min(16));
   assert.strictEqual(c3.earlyNotify, true); assert.ok(e3.docs.some(d => d.kind === 'nag' && /怪怪的/.test(d.text)));
   assert.match(V.requesterLine(c3, '阿宇'), /還不能用/); assert.match(V.peerReviews(c3)[1].text, /還沒驗就叫人家用/);
+  // 部署時就通知過：QC 驗過之後他不會再來問「好了嗎」
+  const e4 = withDeploy(); const c4 = e4.board.get('a');
+  e4.doWork('a', 'deploy', [[0, 1, 2, 3, 4]]); e4.submit('a'); e4.tick(min(C.QC_TURNAROUND_MIN + 31));
+  assert.strictEqual(c4.status, 'archived'); assert.ok(!e4.docs.some(d => d.kind === 'nag' && /好了嗎/.test(d.text)));
+  assert.ok(!c4.unnotified); assert.match(V.requesterLine(c4, '阿宇'), /還不能用/);
 });
 
 test('LIME 回了訊息、對方沒寫回話的，兩分鐘後回一張貼圖：回對謝啦、其他好喔；信箱不回貼圖', () => {
@@ -583,4 +593,53 @@ test('手動測試：沒有驗收這件工作的卡，卡片就是驗收文件�
   e.board.get('a').draft = { covered: [0] }; e.doWork('a', 'code', [{ x: 1 }, { x: 1 }, { x: 1 }]);
   const r = e.doWork('a', 'manual_test', [{ target: 'phone' }]);
   assert.strictEqual(r.blind, false); assert.deepStrictEqual(r.found, ['a']);   // b 那句開卡時沒留、c 沒對應卡上哪句
+});
+
+test('劇本的 on 訂閱引擎事件，拿得到 engine 和事件的內容', () => {
+  const s = mini(); const got = [];
+  s.on = { 'card:arrived': (engine, card) => got.push([engine.clock.minute, card.id]) };
+  const e = new Engine(s);
+  e.tick(min(31));
+  assert.deepStrictEqual(got, [[C.DAY_START_MIN, 'a'], [C.DAY_START_MIN + 30, 'b']]);
+});
+
+test('退回 SA 勾對的那一項帶自己的結果：says 換掉她的回話、hold 讓卡掛著、withdraw 是需求單位收回、tells 讓別人過幾分鐘來 LIME', () => {
+  const run = (e, n) => { for (let i = 0; i < n; i++) e.tick(min(1)); };
+  const card = (id, opt) => ({ at: 0, id, title: id, assignee: '玩家', requester: '承穎', from: 'SA 怡君', saChecks: [{ title: '哪裡不清楚', options: [opt, { text: '亂勾的' }] }] });
+  const s = mini();
+  s.cards = [
+    card('back', { text: '請確認範圍', right: true, says: '她說三間廠都一樣。' }),
+    card('hold', { text: '請窗口協調', right: true, hold: true, says: '他們說下禮拜家族聚餐再談。', tells: { who: '國棟', text: '你怎麼跟總公司講了？', after: 3 } }),
+    card('gone', { text: '請窗口確認', right: true, withdraw: true, says: '承穎說那個當她沒說。' }),
+  ];
+  const e = new Engine(s); run(e, 1);
+  for (const id of ['back', 'hold', 'gone']) e.rejectToSA(id, [[0]]);
+  run(e, C.SA_RECHECK_MIN);
+  const back = e.board.get('back'), hold = e.board.get('hold'), gone = e.board.get('gone');
+  assert.notStrictEqual(back.status, 'rejected_to_sa', '只有 says 的照樣還回來');
+  assert.ok(e.docs.some(d => d.cardId === 'back' && /她說三間廠都一樣。卡還你。/.test(d.text)));
+  assert.strictEqual(hold.status, 'rejected_to_sa'); assert.strictEqual(hold.held, 'held'); assert.strictEqual(hold.toSA, null);
+  assert.ok(e.docs.some(d => d.cardId === 'hold' && /下禮拜家族聚餐再談/.test(d.text)));
+  assert.strictEqual(gone.status, 'rejected_to_sa'); assert.strictEqual(gone.held, 'withdrawn');
+  assert.ok(!e.docs.some(d => d.from === '國棟'), '還沒到他來的時間');
+  run(e, 3);
+  assert.ok(e.docs.some(d => d.from === '國棟' && d.text === '你怎麼跟總公司講了？'));
+  run(e, 120); assert.strictEqual(hold.status, 'rejected_to_sa', '掛著的卡不會自己回來');
+});
+
+test('回訊息選了哪一句記在那則訊息開出的卡上（picks.reply），先回後開、先開後回都一樣；已讀不算', () => {
+  const Works = require('../works.js');
+  const reply = { minutes: 0, items: [{ text: '回他', options: ['為什麼要這樣改？', '好，我處理。', '（已讀）'], answer: 0, free: true }] };
+  const design = { minutes: 10, items: [{ text: '那一欄', options: ['照字面', '錯的', '兩邊都接受'], answer: 0, accept: [0, 2], showIf: { 2: { work: 'reply', item: 0, picked: 0 } } }] };
+  const src = (id) => ({ at: 0, id, title: id, from: '國棟', origin: 'line', text: '改一下', reply,
+    sentences: [{ text: '改一下', keep: true }], cardSpec: { id: `${id}_card`, title: id, requester: '國棟', subtasks: [{ work: 'ui_design', question: design }] } });
+  const s = mini(); s.cards = []; s.sources = [src('first'), src('later'), src('seen')];
+  const e = new Engine(s); e.tick(min(1));
+  const shown = (card) => 3 - Works.hiddenOptions(design.items[0], card.picks || {}).length;
+  e.replyTo('first', [0]); const a = e.openCardFrom('first', { assignee: 'me' });
+  assert.deepStrictEqual(a.picks.reply, [0]); assert.strictEqual(shown(a), 3, '追問過，多出第三個選項');
+  const b = e.openCardFrom('later', { assignee: 'me' }); assert.strictEqual(shown(b), 2);
+  e.replyTo('later', [1]); assert.deepStrictEqual(b.picks.reply, [1]); assert.strictEqual(shown(b), 2, '沒追問，看不到');
+  e.replyTo('seen', [2]); const c = e.openCardFrom('seen', { assignee: 'me' });
+  assert.ok(!(c.picks && c.picks.reply), '已讀不回不算回了哪一句');
 });

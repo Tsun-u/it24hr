@@ -89,7 +89,7 @@
       if (!make) throw new Error(`沒有這一關：${id}`);
       const script = { closeAt: CLOSE_AT, ...make(mode, carry), kind: 'sandbox', level: id, mode };
       if (carry.parallel && script.parallel) script.parallel = { ...script.parallel, chance: 1 };
-      return carry.only ? onlyCard(script, carry.only) : script;
+      return carry.only && !script.trial ? onlyCard(script, carry.only) : script;   // 關卡自己裁好的（劇本已經標 trial）就照它的
     },
     // 存檔：{ levels: { 關卡: { 時代: { view, at, plays } } } }，每個時代只留最後一次的結算卡
     record(old, level, mode, view, at) {

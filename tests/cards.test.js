@@ -79,3 +79,9 @@ test('位置：一張卡在未處理的卡裡是最新、最早、中間還是�
   b.get('a').archive(); b.get('c').archive();
   assert.strictEqual(b.positionOf('b'), 'only');
 });
+
+test('卡片紀錄：同一分鐘的事照發生的先後排（交給 QC 在前、QC 的回覆在後；退件後同一分鐘再交也是照順序）', () => {
+  const k = makeCard({ id: 'c9', title: 't', body: '…', assignee: '玩家' });
+  k.record('code', { at: 600 }); k.submit(600); k.reject('QC 阿姿', '退件', 600); k.submit(600); k.archive(600);
+  assert.deepStrictEqual(k.timeline().map(r => r.type || r.kind), ['work', 'submit', 'reject', 'submit', 'closed']);
+});

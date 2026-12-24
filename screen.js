@@ -1,7 +1,7 @@
 // screen.js — 成品畫面：那張卡做出來的網頁長什麼樣。
 // model(card) 把前端程式的答案（版型、元件、防呆）、劇本給的欄位與假資料、開發的 bug 併成純資料（node 可測）；
 // render(model, device) 把它畫成 DOM，手動測試的預覽和結算卡縮圖都用它。
-// 卡的 screen：{ app, fields, rows, bugs: { functionName: effect } }；effect 是 serialWrong／scrapGone／filterBroken／editBroken，
+// 卡的 screen：{ app, fields, rows, bugs: { functionName: effect }, live? }（live：別人做好、已經在線上的系統，不用有開發紀錄也畫得出來）；effect 是 serialWrong／scrapGone／filterBroken／editBroken，
 // 第三天 POC 的：wrongDomain／wrongReset／approveVisible（登入與權限）、axianApproves／serialOurs／deptOurs（簽核照客戶的組織）、
 // botChatty／botLeaks（QA 機器人）、bomVisible／noSchedule（匯出給 ERP）；effect 也可以直接寫成 { voice, row?, cells }（正式上班第二關起）。
 // screen.form：多畫一張新增表單，欄位照前端程式的欄位題（role 'field'）畫成下拉、紅字或怪東西。
@@ -98,7 +98,7 @@
       for (const o of Works.outcomes(siteUi.question, parent.picks.ui_design, { done: true, picks: parent.picks })) if (o.a11y) bugNotes.push({ a11y: o.a11y });
     // 欄位題（role 'field'）：每個欄位最後做成什麼樣子——正解是下拉（sample），題目寫 input 'free' 的正解是自由填的文字框（free，sample 當提示字）、
     // 做錯是跳紅字（red）、漏做是收了怪東西（junk）；其他寫法的後果有寫 sample 的（例：配方只記主原料），那一格照它畫；
-    // 沒做前端程式照每題的 ifSkipped。員工的惱怒（annoy 的 say）給 userVoice
+    // 沒做前端程式照每題的 ifSkipped（沒寫 ifSkipped 的是空白文字框）。員工的惱怒（annoy 的 say）給 userVoice
     const fieldLooks = {}; let annoyed = [];
     if (sub && (sub.question.items || []).some(item => item.role === 'field')) {
       const outs = Works.outcomes(sub.question, answers, { done: designed, picks: card.picks });
@@ -106,11 +106,12 @@
         const mine = outs.filter(o => o.field === item.field);
         const junk = mine.find(o => o.kind === 'miss'), red = mine.find(o => o.kind === 'annoy'), shown = mine.find(o => o.sample != null);
         fieldLooks[item.field] = junk ? { look: 'junk', text: junk.junk || '' } : red ? { look: 'red', text: red.red || '' }
-          : shown ? { look: 'right', text: shown.sample } : { look: item.input === 'free' ? 'free' : 'right', text: item.sample || '' };
+          : shown ? { look: 'right', text: shown.sample } : item.input === 'free' ? { look: 'free', text: item.sample || '' }
+            : designed ? { look: 'right', text: item.sample || '' } : { look: 'free', text: '' };   // 前端程式沒做、也沒寫 ifSkipped：正解的下拉還沒有，是一格空白的文字框
       }
       annoyed = outs.filter(o => o.kind === 'annoy').map(o => o.say);
     }
-    return { app: spec.app, designed: designed || !!fixed, template, components, validations, theme, confirm, hint, fields: spec.fields || [], rows: spec.rows || [], effects, built: !!code || !!home, home, readOnly: !!spec.readOnly, loginRequired: !!spec.loginRequired, report, styleRef: spec.styleRef || null,
+    return { app: spec.app, designed: designed || !!fixed, template, components, validations, theme, confirm, hint, fields: spec.fields || [], rows: spec.rows || [], effects, built: !!code || !!home || !!spec.live, home, readOnly: !!spec.readOnly, loginRequired: !!spec.loginRequired, report, styleRef: spec.styleRef || null,
       aliases: spec.aliases || null, deptOptions: spec.deptOptions || null, exportPreview: !!spec.exportPreview,
       loginLabel: spec.loginLabel || '公司帳號 ▢　密碼 ▢　[用公司 AD 登入]', pwReset: !!spec.pwReset, erpPreview: !!spec.erpPreview,
       form: !!spec.form, fieldLooks, annoyed, bugNotes,
@@ -521,7 +522,19 @@
     return says;
   }
 
-  const api = { model, render, visibleRows, lighthouse, contrast, userVoice, styleOf, PRAISE_LINE, STYLE_LINE, RITUAL_KINDS: Object.keys(RITUALS) };
+  // 檢閱前端時畫面上多出來的東西（題目 decor：[{ region, where: 'top'｜'list'｜'bottom'｜'thead', cls, text }]）：每塊都點得到。
+  // list 接在資料清單（表格或卡片）後面；thead 是把表格的表頭列變成一塊（手機版沒有表格就沒有這一塊）
+  function decorate(page, decor = []) {
+    for (const d of decor) {
+      if (d.where === 'thead') { const head = page.querySelector('.mock-table tr'); if (head) { head.dataset.region = d.region; head.classList.add(d.cls); } continue; }
+      const node = document.createElement('div'); node.className = `mock-decor ${d.cls || ''}`; node.textContent = d.text; node.dataset.region = d.region;
+      const anchor = d.where === 'top' ? page.querySelector('.mock-top') : d.where === 'list' ? page.querySelector('.mock-table, .mock-cards') : null;
+      if (anchor) anchor.after(node); else page.append(node);
+    }
+    return page;
+  }
+
+  const api = { model, render, decorate, visibleRows, lighthouse, contrast, userVoice, styleOf, PRAISE_LINE, STYLE_LINE, RITUAL_KINDS: Object.keys(RITUALS) };
   if (typeof module !== 'undefined') module.exports = api;
   else root.Screen = api;
 })(typeof window !== 'undefined' ? window : globalThis);

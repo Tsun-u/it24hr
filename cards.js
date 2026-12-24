@@ -55,18 +55,20 @@
       this.arrivedAt = null;
       this.closedAt = null;                     // QC 驗過、進已完成
       this.events = [];                         // 交給 AI、交 QC、結案這類動作：[{ kind, at, work? }]
+      this.seq = 0;                             // 紀錄、留言、動作共用的流水號（n）：同一分鐘的照發生的先後排
     }
-    log(kind, at, extra = {}) { this.events.push({ kind, at, ...extra }); }
+    log(kind, at, extra = {}) { this.events.push({ kind, at, n: this.seq++, ...extra }); }
+    comment(kind, who, text, at = null) { this.comments.push({ kind, who, text, at, n: this.seq++ }); }
     // 卡片的紀錄（畫面上的「紀錄」區）：做了的工作、留言、動作，照時間排；type 是留言或動作的種類
     timeline() {
       return [...this.history.map(x => ({ ...x, kind: 'work' })),
               ...this.comments.filter(c => c.kind !== 'note').map(c => ({ ...c, kind: 'comment', type: c.kind })),
-              ...this.events.map(e => ({ ...e, kind: 'event', type: e.kind }))].sort((a, b) => (a.at || 0) - (b.at || 0));
+              ...this.events.map(e => ({ ...e, kind: 'event', type: e.kind }))].sort((a, b) => (a.at || 0) - (b.at || 0) || (a.n ?? -1) - (b.n ?? -1));
     }
     // by：'ai' 是交給 AI 的（reviewed 記玩家送出前有沒有看過）
     // aiJob：收下 AI 那份時記 { group：哪一批交辦（'oneshot' 是整張交給 Pedia）, untouched：照它交的原樣收下 }
     record(work, { minutes = 0, version, at = null, result, by = 'self', reviewed, aiJob } = {}) {
-      this.history.push({ work, minutes, version, at, result, by, reviewed, aiJob });
+      this.history.push({ work, minutes, version, at, result, by, reviewed, aiJob, n: this.seq++ });
       this.actualMin += minutes;
       if (this.status === 'new') this.status = 'open';
     }
@@ -76,9 +78,9 @@
     }
     done(work) { return this.history.some(h => h.work === work); }
     submit(at = null) { this.status = 'to_qc'; this.log('submit', at); }
-    reject(who, text, at = null) { this.status = 'returned'; this.comments.push({ kind: 'reject', who, text, at }); }
-    rejectToSA(text, at = null) { this.status = 'rejected_to_sa'; this.comments.push({ kind: 'to_sa', who: this.assignee, text, at }); }
-    nag(who, text, at = null) { this.comments.push({ kind: 'nag', who, text, at }); }
+    reject(who, text, at = null) { this.status = 'returned'; this.comment('reject', who, text, at); }
+    rejectToSA(text, at = null) { this.status = 'rejected_to_sa'; this.comment('to_sa', this.assignee, text, at); }
+    nag(who, text, at = null) { this.comment('nag', who, text, at); }
     archive(at = null) { this.status = 'archived'; this.closedAt = at; this.log('closed', at); }
     get isOpen() { return this.status === 'new' || this.status === 'open' || this.status === 'returned'; }
   }
