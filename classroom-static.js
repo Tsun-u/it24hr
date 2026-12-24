@@ -193,10 +193,10 @@ function coursePage(c) {
   };
 }
 
-// 課程目錄：四區，每一區底下是那一區的課，開了的連到那門課
+// 課程目錄：入口加四區，每一區底下是那一區的課，開了的連到那門課
 function indexPage() {
   const html = [
-    text('p', 'csie-intro', '寫給想認識資訊工程的人：從高中生、準備 APCS 和大學申請，到準備證照、研究所考試的學生，和想補基礎的上班族。課程分成四區，同一區裡由淺到深排。'),
+    text('p', 'csie-intro', '寫給想認識資訊工程的人：從高中生、準備 APCS 和大學申請，到準備證照、研究所考試的學生，和想補基礎的上班族。還不知道從哪一門看起，可以先看最上面的「從這裡開始」：想先認識電腦看計算機概論，想直接動手寫程式看 APCS 程式設計。後面分成四區，同一區裡由淺到深排。'),
     // 一區一個標題，底下是那一區的課；還沒開的課也列出來，標籌備中
     ...grouped().map(g => text('h3', 'csie-group', g.name) + tag('div', 'csie-courses', g.courses.map((c) => {
       const inner = text('strong', '', c.name) + text('span', '', c.note) + text('small', '', c.ready ? '開始讀' : '籌備中');

@@ -2,13 +2,14 @@
 const test = require('node:test'); const assert = require('node:assert');
 const C = require('../csie.js');
 
-test('CSIE 課程：四區十五門課，APCS 程式設計排第一；每門課都在某一區裡', () => {
-  assert.deepStrictEqual(C.GROUPS.map(g => g.name), ['程式與演算法', '電腦系統', '數學', '人工智慧']);
-  assert.strictEqual(C.COURSES.length, 15);
-  assert.strictEqual(C.COURSES[0].id, 'programming');
+test('CSIE 課程：入口加四區共十九門課，「從這裡開始」是計算機概論和 APCS 程式設計；每門課都在某一區裡', () => {
+  assert.deepStrictEqual(C.GROUPS.map(g => g.name), ['從這裡開始', '程式與演算法', '電腦系統', '數學', '人工智慧']);
+  assert.strictEqual(C.COURSES.length, 19);
+  assert.strictEqual(C.COURSES[0].id, 'intro');
   assert.deepStrictEqual(C.grouped().map(g => g.courses.map(c => c.id)), [
-    ['programming', 'ds', 'algorithms'],
-    ['co', 'os', 'network', 'database'],
+    ['intro', 'programming'],
+    ['ds', 'algorithms', 'image_processing'],
+    ['co', 'os', 'network', 'iot', 'database', 'security'],
     ['discrete', 'linear', 'calculus', 'probability'],
     ['ai_intro', 'data_mining', 'machine_learning', 'generative_ai'],
   ]);
@@ -17,9 +18,9 @@ test('CSIE 課程：四區十五門課，APCS 程式設計排第一；每門課�
   for (const c of C.COURSES) assert.ok(c.name && c.note, c.id);
 });
 
-test('CSIE 課程：目前可以讀的七門，其他八門在目錄上標籌備中', () => {
+test('CSIE 課程：目前可以讀的七門，其他十二門在目錄上標籌備中', () => {
   assert.deepStrictEqual(C.COURSES.filter(c => c.ready).map(c => c.id), ['programming', 'ds', 'algorithms', 'co', 'os', 'discrete', 'linear']);
-  assert.deepStrictEqual(C.COURSES.filter(c => !c.ready).map(c => c.id), ['network', 'database', 'calculus', 'probability', 'ai_intro', 'data_mining', 'machine_learning', 'generative_ai']);
+  assert.deepStrictEqual(C.COURSES.filter(c => !c.ready).map(c => c.id), ['intro', 'image_processing', 'network', 'iot', 'database', 'security', 'calculus', 'probability', 'ai_intro', 'data_mining', 'machine_learning', 'generative_ai']);
 });
 
 test('網址：#課程/頁 拆成課程和頁；沒有 # 是課程目錄', () => {

@@ -152,6 +152,53 @@
       { id: 'dot_product', name: 'Dot Product & Projection', zh: '內積、正交與投影' },
       { id: 'eigen', name: 'Eigenvalue & Eigenvector', zh: '特徵值與特徵向量' },
     ] },
+  ],
+  // 計算機網路：基礎篇從上層往下走（應用、傳輸、網路、鏈結），最後是安全；進階篇是資料通訊、無線、再深入的網路層、架構與管理
+  network: [
+    { group: '基礎篇・全貌與應用層', items: [
+      { id: 'layers', name: 'Layering & Encapsulation', zh: '分層與封裝' },
+      { id: 'http', name: 'HTTP', zh: 'HTTP：請求與回應' },
+      { id: 'dns', name: 'DNS', zh: 'DNS：網域名稱怎麼變成 IP 位址' },
+    ] },
+    { group: '基礎篇・傳輸層', items: [
+      { id: 'tcp_udp', name: 'TCP, UDP & Ports', zh: 'TCP、UDP 與通訊埠' },
+      { id: 'reliable', name: 'Reliable Transfer', zh: '可靠傳輸：三向交握與重送' },
+      { id: 'congestion', name: 'Flow & Congestion Control', zh: '流量控制與壅塞控制' },
+    ] },
+    { group: '基礎篇・網路層', items: [
+      { id: 'ip_address', name: 'IP Address & Subnet', zh: 'IP 位址與子網路' },
+      { id: 'routing', name: 'Routing', zh: '路由：封包怎麼一站一站走' },
+    ] },
+    { group: '基礎篇・鏈結層', items: [
+      { id: 'link', name: 'MAC Address & LAN', zh: 'MAC 位址與區域網路' },
+      { id: 'error_detection', name: 'Error Detection', zh: '錯誤偵測' },
+    ] },
+    { group: '基礎篇・安全', items: [
+      { id: 'tls', name: 'HTTPS & TLS', zh: 'HTTPS 與 TLS' },
+    ] },
+    { group: '進階篇・資料通訊', items: [
+      { id: 'signal_encoding', name: 'Signal & Encoding', zh: '訊號與編碼' },
+      { id: 'channel_capacity', name: 'Channel Capacity', zh: '頻寬與通道容量' },
+      { id: 'multiplexing', name: 'Multiplexing', zh: '多工' },
+    ] },
+    { group: '進階篇・無線與行動網路', items: [
+      { id: 'wifi', name: 'Wi-Fi & CSMA/CA', zh: 'Wi-Fi 與碰撞避免' },
+      { id: 'cellular', name: 'Cellular Network', zh: '行動網路' },
+      { id: 'bluetooth_nfc', name: 'Bluetooth & NFC', zh: '藍牙與 NFC：近距離的無線' },
+    ] },
+    { group: '進階篇・網路層再深入', items: [
+      { id: 'nat', name: 'NAT', zh: 'NAT：網路位址轉譯' },
+      { id: 'ipv6', name: 'IPv6', zh: 'IPv6' },
+      { id: 'routing_protocols', name: 'Routing Protocols', zh: '路由協定' },
+    ] },
+    { group: '進階篇・應用與架構', items: [
+      { id: 'socket', name: 'Socket Programming', zh: 'Socket 程式設計' },
+      { id: 'cdn', name: 'CDN & Load Balancing', zh: 'CDN 與負載平衡' },
+    ] },
+    { group: '進階篇・安全與管理', items: [
+      { id: 'firewall_vpn', name: 'Firewall & VPN', zh: '防火牆與 VPN' },
+      { id: 'network_management', name: 'Network Management', zh: '網路管理' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -166,6 +213,7 @@
     os: APCS_LANGS,
     co: APCS_LANGS,
     discrete: APCS_LANGS,
+    network: APCS_LANGS,
     linear: APCS_LANGS,
   };
 
@@ -175,6 +223,7 @@
     default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
+    network: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
     // 數學課（layout: 'math'）：多了例題（examples）和試試看（tryit），實作每種語言一份、有才放。
     // 兩門都照教學怪物數學教案的排法：先有畫面（圖解、觀念、動手）再進手算，常見誤解在例題前面，生活應用是收尾、放後段。
     // 離散數學的圖本身就是符號（真值表的欄名、文氏圖的 ∪∩），所以先給定義、觀念在圖解前面；線性代數的圖是平面上的箭頭，先上圖
