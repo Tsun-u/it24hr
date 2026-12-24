@@ -199,6 +199,32 @@
       { id: 'firewall_vpn', name: 'Firewall & VPN', zh: '防火牆與 VPN' },
       { id: 'network_management', name: 'Network Management', zh: '網路管理' },
     ] },
+  ],
+  // 計算機概論：先看電腦裡面有什麼、0 和 1 怎麼表示東西、軟體和網路，最後是這個領域的故事
+  intro: [
+    { group: '電腦裡面有什麼', items: [
+      { id: 'basics', name: 'Input, Process, Store, Output', zh: '電腦怎麼做一件事' },
+      { id: 'memory_storage', name: 'Memory & Storage', zh: '記憶體和儲存空間' },
+      { id: 'specs', name: 'Reading the Specs', zh: '看懂規格表' },
+      { id: 'build_pc', name: 'Building a PC', zh: '打開主機' },
+      { id: 'ports', name: 'Ports & Peripherals', zh: '接頭和周邊' },
+    ] },
+    { group: '0 和 1 怎麼表示東西', items: [
+      { id: 'binary', name: 'Binary', zh: '二進位' },
+      { id: 'text_encoding', name: 'Text & Encoding', zh: '文字和亂碼' },
+      { id: 'image_audio', name: 'Images & Sound', zh: '圖片和聲音' },
+    ] },
+    { group: '軟體和網路', items: [
+      { id: 'os_apps', name: 'Operating System & Apps', zh: '作業系統和 App' },
+      { id: 'how_code_runs', name: 'How Code Runs', zh: '程式怎麼變成電腦懂的' },
+      { id: 'open_url', name: 'Opening a Web Page', zh: '按下網址之後' },
+    ] },
+    { group: '故事', items: [
+      { id: 'before_machines', name: 'Before Computers', zh: '機器出現以前' },
+      { id: 'room_to_chip', name: 'From Rooms to Chips', zh: '從一整間到一片晶片' },
+      { id: 'home_pocket', name: 'Into Homes & Pockets', zh: '走進家裡和口袋' },
+      { id: 'taiwan', name: 'Taiwan & Computing', zh: '台灣和電腦' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };

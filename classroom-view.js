@@ -82,7 +82,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'intro'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
