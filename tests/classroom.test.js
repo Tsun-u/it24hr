@@ -205,3 +205,27 @@ test('段落順序和標題：計算機概論的一般頁和故事頁各有一�
   assert.strictEqual(CR.sectionTitle('intro', 'analogy', '生活比喻'), '生活應用');
   assert.strictEqual(CR.sectionTitle('linear', 'analogy', '生活比喻'), '生活比喻');
 });
+
+test('故事頁的引用編號：照第一次出現的順序編（故事 → 常見誤解 → 課外補充），同一個來源同一個號碼，頁尾照編號排', () => {
+  const page = {
+    story: [{ cite: ['b'] }, { cite: ['a', 'b'] }], traps: [{ cite: ['c'] }, {}], extra: ['沒有引用的一段', { text: '有引用的一段', cite: ['a', 'd'] }],
+    sources: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }, { id: 'unused' }],
+  };
+  const { numberOf, ordered } = CR.citations(page);
+  assert.deepStrictEqual(numberOf, { b: 1, a: 2, c: 3, d: 4, unused: 5 });
+  assert.deepStrictEqual(ordered.map(s => s.id), ['b', 'a', 'c', 'd', 'unused']);
+  assert.deepStrictEqual(CR.citations({ traps: [] }), { numberOf: {}, ordered: [] });   // 不是故事頁、沒有來源的頁
+});
+
+test('故事頁的引用：來源的代號不重複；故事每一段至少引用一個來源；引用的代號都存在；每個來源至少被引用一次', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.layout === 'story')) {
+    const where = `${course}/${id}`;
+    const ids = p.sources.map(s => s.id);
+    assert.ok(ids.every(Boolean), `${where} 有來源沒寫 id`);
+    assert.strictEqual(new Set(ids).size, ids.length, `${where} 的來源 id 重複`);
+    p.story.forEach((part, k) => assert.ok(Array.isArray(part.cite) && part.cite.length, `${where} 故事第 ${k + 1} 段沒有引用來源`));
+    const cited = [...p.story, ...p.traps, ...(p.extra || [])].flatMap(part => (part && part.cite) || []);
+    for (const c of cited) assert.ok(ids.includes(c), `${where} 引用了不存在的來源 ${c}`);
+    for (const sid of ids) assert.ok(cited.includes(sid), `${where} 的來源 ${sid} 沒有被引用`);
+  }
+});

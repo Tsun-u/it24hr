@@ -267,6 +267,18 @@
   // 段落的標題：那門課有自己的叫法就用它
   const SECTION_TITLE = { intro: { analogy: '生活應用' } };
   const sectionTitle = (course, key, usual) => (SECTION_TITLE[course] || {})[key] || usual;
+  // 故事頁的引用編號：頁檔裡只寫來源的代號（story、traps、extra 的一條可以帶 cite: ['id', …]），
+  // 編號照畫面上第一次出現的順序排（故事 → 常見誤解 → 課外補充），同一個來源用同一個號碼。
+  // 回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
+  function citations(page) {
+    const numberOf = {};
+    for (const part of [...(page.story || []), ...(page.traps || []), ...(page.extra || [])]) {
+      for (const id of (part && part.cite) || []) if (!numberOf[id]) numberOf[id] = Object.keys(numberOf).length + 1;
+    }
+    for (const src of page.sources || []) if (!numberOf[src.id]) numberOf[src.id] = Object.keys(numberOf).length + 1;
+    const ordered = [...(page.sources || [])].sort((a, b) => numberOf[a.id] - numberOf[b.id]);
+    return { numberOf, ordered };
+  }
   // 動手做（handson）的裝置：鍵固定這四個，畫面上照這個順序排
   const DEVICES = [['ios', 'iPhone／iPad'], ['android', 'Android'], ['windows', 'Windows'], ['mac', 'Mac']];
   // 數學課「實作」那段的標題：離散數學的程式是拿來檢查結論的
@@ -382,7 +394,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

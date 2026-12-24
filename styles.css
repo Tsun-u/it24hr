@@ -1482,7 +1482,14 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-story { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
 .cr-story li { display: grid; gap: 2px; padding-left: 14px; border-left: 3px solid #d8cfbd; } .cr-sec .cr-story p { margin: 4px 0 0; }
 .cr-story-when { font-size: 13px; color: var(--muted); }
-.cr-sources { margin: 0; padding-left: 1.4em; display: grid; gap: 4px; font-size: 14px; }
+.cr-sources { margin: 0; padding-left: 1.8em; display: grid; gap: 6px; font-size: 14px; }
+/* 引用編號：小的上標、淡色，不搶內文；左右留白讓手機上按得到、相鄰兩個不黏在一起 */
+.cr-cites { white-space: nowrap; }
+.cr-cite { display: inline-block; margin-left: 4px; padding: 2px 4px; font-size: 12px; line-height: 1; vertical-align: super; color: var(--muted); text-decoration: none; border-radius: 4px; }
+.cr-cite:hover, .cr-cite:focus-visible { color: var(--accent); background: #e6edf9; }
+.cr-cite-back { display: inline-block; margin-left: 8px; padding: 2px 6px; color: var(--muted); text-decoration: none; }
+.cr-cite-back:hover, .cr-cite-back:focus-visible { color: var(--accent); }
+.cr-sources li:target, .cr-cite:target { background: #fff3c4; border-radius: 4px; }
 /* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
 .cr-board { width: 320px; max-width: 100%; aspect-ratio: 1 / 1; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; pointer-events: none; }
 .cr-board.live { pointer-events: auto; }
