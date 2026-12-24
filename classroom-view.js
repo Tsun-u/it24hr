@@ -12,13 +12,14 @@
   // 顏色：INK 線、FILL 一般的格子、NEW 這一步動到的
   const kit = { h, svgEl, svgText, rough: root.rough, INK: '#1f2328', FILL: '#9cc3f5', NEW: '#ffd166' };
   // 準確的座標圖（線性代數）：回傳一個正方形的容器，掛上畫面後才建立 JSXGraph 的圖板（它要量容器的大小），再呼叫 build(board) 畫內容。
-  // range 是座標軸的範圍（−range～range）；live 是可以拖的圖，其他的圖不吃滑鼠和觸控，手指滑過去照常捲動頁面
-  kit.board = ({ range, live = false }, build) => {
+  // range 是座標軸的範圍（−range～range，兩軸一格一樣長）；函數圖改給 box: [左, 上, 右, 下]，兩軸各自縮放。
+  // live 是可以拖的圖，其他的圖不吃滑鼠和觸控，手指滑過去照常捲動頁面
+  kit.board = ({ range, box: bounds, live = false }, build) => {
     const box = h('div', `cr-board jxgbox${live ? ' live' : ''}`);
     const start = () => {
       if (!box.isConnected) { requestAnimationFrame(start); return; }
       const board = root.JXG.JSXGraph.initBoard(box, {
-        boundingbox: [-range, range, range, -range], keepAspectRatio: true, axis: true, grid: true,
+        boundingbox: bounds || [-range, range, range, -range], keepAspectRatio: !bounds, axis: true, grid: true,
         showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }, browserPan: true,
       });
       build(board);
@@ -82,7 +83,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'intro', 'security'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'intro', 'ai_intro', 'security'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -518,6 +519,12 @@
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
     const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
+    if (page.notice) {   // 頁首的提醒和最後更新日期（有寫才有）
+      const note = h('aside', 'cr-notice'); note.setAttribute('role', 'note');
+      const when = h('time', '', root.Classroom.dateText(page.notice.updated)); when.setAttribute('datetime', page.notice.updated);
+      const stamp = h('span', 'cr-notice-date', '最後更新：'); stamp.append(when);
+      note.append(h('span', '', page.notice.text), stamp); art.append(note);
+    }
     const mathLike = page.layout === 'math' || page.layout === 'story';   // 故事頁共用數學課那一套段落元件
     mathOn = mathLike && !!root.katex;   // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排
     if (mathLike) { art.append(...mathSections(id, page)); return art; }
@@ -543,7 +550,7 @@
       game: () => gameSec,
       sandbox: () => section('自己按按看', sandboxNode(page), ...(page.classic ? [page.classic.node(kit)] : [])),
       traps: () => { const node = trapsNode(page.traps); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
-      code: () => section('實作', codeNode(page.code)),
+      code: () => page.code && section('實作', codeNode(page.code)),   // 沒有適合的程式的頁（例如講全貌的那一頁）可以不放
       complexity: () => page.complexity && section('時間複雜度', table, h('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
       summary: () => section('總結', h('p', 'cr-hook', page.summary)),
       extra: () => page.extra && section('課外補充', ...page.extra.map(t => cited(prose('p', t), t))),

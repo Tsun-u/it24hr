@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>State Space　把問題變成狀態空間｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="把問題變成狀態空間（State Space）：推盤拼圖留著一個空格，讓你把數字方塊推來推去、推回順序。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/state_space.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/state_space.html">
+<meta property="og:title" content="State Space　把問題變成狀態空間｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="把問題變成狀態空間（State Space）：推盤拼圖留著一個空格，讓你把數字方塊推來推去、推回順序。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"State Space 把問題變成狀態空間","description":"把問題變成狀態空間（State Space）：推盤拼圖留著一個空格，讓你把數字方塊推來推去、推回順序。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/state_space.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item on" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">State Space　把問題變成狀態空間</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">狀態空間（state space）是一個問題從現在的樣子出發，走得到的所有樣子，加上從一個樣子變到另一個樣子的每一步。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">推盤拼圖留著一個空格，讓你把數字方塊推來推去、推回順序。它摔到地上，方塊掉了出來，你把它們一塊一塊塞回去。推了半個小時，只剩最後兩塊顛倒，怎麼推都換不過來。是你還沒找到方法，還是真的沒救了？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>我們先從最小的開始：兩格乘兩格，只有 1、2、3 三塊和一個空格，要排成上排 1 2、下排 3 和空格。如果現在上排是 2 和空格、下排是 1 3，你可以先在腦中推推看，最少要幾步？</p><p>把 2 往右、1 往上、3 往左，三步就好了。那換成上排 2 1、下排 3 和空格呢？只有 1 和 2 顛倒，推了二十次還是沒好。你敢說它一定排不好嗎？推不出來，也可能只是還沒找到。</p><blockquote class="cr-quote">把每一種盤面當成一個點，推一下當成一條線，問題就變成：從這個點，走不走得到那個點。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>地圖導航：你在哪個路口是狀態，往哪個方向開是動作，到家是目標。</li><li>魔術方塊：一種花樣是一個狀態，轉一面是一個動作，六面都同色是目標。</li><li>倉庫的搬貨機器人：每台機器人在哪一格、貨架在哪裡，合起來是一個狀態。同時搬的機器人越多，狀態就多得越快。</li><li>檢查程式會不會卡死：把程式可能走到的每一種狀態都看一遍，看會不會走到死結，也就是幾支程式互相等對方、誰也動不了。測試沒出事，跟全部看過確定不會出事，是兩回事。 <a class="cr-link cr-see" href="../os/deadlock.html" target="_blank" rel="noopener">→ 死結</a></li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>把問題交給電腦之前，先講清楚這幾件事：現在是什麼樣子，叫初始狀態（initial state）；每一步可以做什麼，叫動作（action）；做了之後會變成什麼樣子；以及變成什麼樣子才算完成，叫目標（goal）。推盤拼圖的狀態是整個盤面，動作是把空格旁邊的一塊推進空格。</p><p>這些狀態和動作合起來就是一張圖：狀態是點，動作是邊。找答案，就是在圖上找一條從初始狀態走到目標的路。 <a class="cr-link cr-see" href="../ds/graph.html" target="_blank" rel="noopener">→ 圖</a></p><p>這張圖不用先畫好。電腦手上只有起點和規則，走到哪裡，圖才長到哪裡：從等著看的清單拿一個狀態出來，看它是不是目標；不是的話，把每一種動作都試一次，沒看過的新狀態就放進清單。這樣處理一個狀態叫展開（expand），等著看的那些狀態叫邊界（frontier）。</p><p>先拿哪一個出來看，就是搜尋方法的差別。照排隊的順序拿，是廣度優先搜尋（breadth-first search）：一步走得到的先看完，再看兩步的，所以第一次碰到目標時，走的步數一定最少。先沿著一條路走到底、沒路了再退回來，是深度優先搜尋（depth-first search），走到目標時不一定是最少步。</p><p>如果清單空了，目標還是沒出現，就代表走得到的狀態全部看過了，這個問題真的沒有解。兩格乘兩格還看得出原因：不管怎麼推，跳過空格、照順時針念一圈，1、2、3 的先後順序都不會變。目標念起來是 1、2、3，兩塊顛倒的那個念起來是 2、1、3，所以它們在兩個不相通的圈子裡。</p><p>麻煩的是，狀態的數量長得很快。兩格乘兩格走得到 12 種盤面，三格乘三格是 181,440 種，四格乘四格超過十兆種，一個一個看會來不及。所以接下來要想的是：怎麼讓電腦先看比較有希望的那幾個。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>試了很多次都做不到，就代表沒有解</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要把走得到的狀態全部看過，清單空了還沒碰到目標，才能說沒有解。試再多次，都可能剛好漏掉那一條路。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>要先把整張圖畫出來，才能開始找</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只要有起點和規則就能開始，狀態是邊走邊長出來的。四格乘四格的拼圖有超過十兆種盤面，沒有人會先畫好。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩條不同的路走到同一個盤面，要算成兩個狀態</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>盤面一樣就是同一個狀態。要記住哪些看過了，不然把一塊推過去又推回來，會一直繞下去。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>狀態記得越詳細越好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只記會影響後面怎麼走的東西。拼圖的顏色、你已經推了幾分鐘，都不會改變下一步能推哪一塊，記進去只會讓狀態變多。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define GOAL &quot;123_&quot;
+
+/* 盤面是四個字：左上、右上、左下、右下，_ 是空格。
+   空格在第幾格時，可以跟哪兩格交換 */
+const int next_to[4][2] = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+
+/* 找得到就回傳最少步數，走得到的都看過還沒有就回傳 -1；checked 記下看了幾種盤面 */
+int solve(const char *start, int *checked) {
+    char boards[24][5];   /* 看過和等著看的盤面，照發現的順序排 */
+    int steps[24];
+    int count = 1;
+    strcpy(boards[0], start);
+    steps[0] = 0;
+
+    for (int i = 0; i &lt; count; i++) {   /* 第 i 個之後的，就是等著看的清單 */
+        *checked = i + 1;
+        if (strcmp(boards[i], GOAL) == 0) return steps[i];
+        int blank = (int)(strchr(boards[i], '_') - boards[i]);
+        for (int k = 0; k &lt; 2; k++) {
+            int tile = next_to[blank][k];
+            char moved[5];
+            strcpy(moved, boards[i]);
+            moved[blank] = moved[tile];
+            moved[tile] = '_';
+            int seen = 0;
+            for (int j = 0; j &lt; count; j++) {
+                if (strcmp(boards[j], moved) == 0) seen = 1;
+            }
+            if (!seen) {
+                strcpy(boards[count], moved);
+                steps[count++] = steps[i] + 1;
+            }
+        }
+    }
+    return -1;
+}
+
+void report(const char *start) {
+    int checked = 0;
+    int moves = solve(start, &amp;checked);
+    if (moves &gt;= 0) printf(&quot;%s: solved in %d moves (%d boards checked)\n&quot;, start, moves, checked);
+    else printf(&quot;%s: no solution (%d boards checked)\n&quot;, start, checked);
+}
+
+int main(void) {
+    report(&quot;2_13&quot;);
+    report(&quot;213_&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+/* 盤面編成一個四位數，空格寫 0：上排 2 和空格、下排 1 3 就是 2013。
+   這樣「看過了沒」查陣列的一格就知道，不用一個一個比 */
+#define GOAL 1230
+
+const int place[4] = {1000, 100, 10, 1};   /* 左上、右上、左下、右下各是哪一位 */
+const int next_to[4][2] = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+
+int digit(int board, int cell) { return board / place[cell] % 10; }
+
+int solve(int start, int *checked) {
+    int steps[3211];                       /* 走到每個盤面要幾步，-1 是還沒看過 */
+    memset(steps, -1, sizeof steps);
+    int queue[24], front = 0, rear = 0;
+    queue[rear++] = start;
+    steps[start] = 0;
+    while (front &lt; rear) {
+        int board = queue[front++];
+        *checked = front;
+        if (board == GOAL) return steps[board];
+        int blank = 0;
+        while (digit(board, blank) != 0) blank++;
+        for (int k = 0; k &lt; 2; k++) {
+            int tile = next_to[blank][k], number = digit(board, tile);
+            int moved = board + number * place[blank] - number * place[tile];
+            if (steps[moved] == -1) {
+                steps[moved] = steps[board] + 1;
+                queue[rear++] = moved;
+            }
+        }
+    }
+    return -1;
+}
+
+void report(const char *name, int start) {
+    int checked = 0;
+    int moves = solve(start, &amp;checked);
+    if (moves &gt;= 0) printf(&quot;%s: solved in %d moves (%d boards checked)\n&quot;, name, moves, checked);
+    else printf(&quot;%s: no solution (%d boards checked)\n&quot;, name, checked);
+}
+
+int main(void) {
+    report(&quot;2_13&quot;, 2013);
+    report(&quot;213_&quot;, 2130);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+const std::string GOAL = &quot;123_&quot;;
+
+// 盤面是四個字：左上、右上、左下、右下，_ 是空格。空格在第幾格時，可以跟哪兩格交換
+const int next_to[4][2] = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+
+// 回傳（最少步數，看了幾種盤面）；走得到的都看過還沒有，步數是 -1
+std::pair&lt;int, int&gt; solve(const std::string &amp;start) {
+    std::map&lt;std::string, int&gt; steps = {{start, 0}};  // 看過的盤面，和走到它要幾步
+    std::queue&lt;std::string&gt; waiting;                  // 等著看的清單
+    waiting.push(start);
+    int checked = 0;
+    while (!waiting.empty()) {
+        std::string board = waiting.front();
+        waiting.pop();
+        checked++;
+        if (board == GOAL) return {steps[board], checked};
+        int blank = static_cast&lt;int&gt;(board.find('_'));
+        for (int tile : next_to[blank]) {
+            std::string moved = board;
+            std::swap(moved[blank], moved[tile]);
+            if (!steps.count(moved)) {
+                steps[moved] = steps[board] + 1;
+                waiting.push(moved);
+            }
+        }
+    }
+    return {-1, checked};
+}
+
+void report(const std::string &amp;start) {
+    auto [moves, checked] = solve(start);
+    if (moves &gt;= 0) std::cout &lt;&lt; start &lt;&lt; &quot;: solved in &quot; &lt;&lt; moves &lt;&lt; &quot; moves&quot;;
+    else std::cout &lt;&lt; start &lt;&lt; &quot;: no solution&quot;;
+    std::cout &lt;&lt; &quot; (&quot; &lt;&lt; checked &lt;&lt; &quot; boards checked)\n&quot;;
+}
+
+int main() {
+    report(&quot;2_13&quot;);
+    report(&quot;213_&quot;);
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// 盤面編成一個四位數，空格寫 0：上排 2 和空格、下排 1 3 就是 2013。
+// 這樣「看過了沒」查陣列的一格就知道，不用 map
+const int GOAL = 1230;
+const int place[4] = {1000, 100, 10, 1};  // 左上、右上、左下、右下各是哪一位
+const int next_to[4][2] = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+
+int digit(int board, int cell) { return board / place[cell] % 10; }
+
+int solve(int start, int &amp;checked) {
+    int steps[3211];  // 走到每個盤面要幾步，-1 是還沒看過
+    for (int &amp;step : steps) step = -1;
+    int queue[24], front = 0, rear = 0;
+    queue[rear++] = start;
+    steps[start] = 0;
+    while (front &lt; rear) {
+        int board = queue[front++];
+        checked = front;
+        if (board == GOAL) return steps[board];
+        int blank = 0;
+        while (digit(board, blank) != 0) blank++;
+        for (int tile : next_to[blank]) {
+            int number = digit(board, tile);
+            int moved = board + number * place[blank] - number * place[tile];
+            if (steps[moved] == -1) {
+                steps[moved] = steps[board] + 1;
+                queue[rear++] = moved;
+            }
+        }
+    }
+    return -1;
+}
+
+void report(const std::string &amp;name, int start) {
+    int checked = 0;
+    int moves = solve(start, checked);
+    if (moves &gt;= 0) std::cout &lt;&lt; name &lt;&lt; &quot;: solved in &quot; &lt;&lt; moves &lt;&lt; &quot; moves&quot;;
+    else std::cout &lt;&lt; name &lt;&lt; &quot;: no solution&quot;;
+    std::cout &lt;&lt; &quot; (&quot; &lt;&lt; checked &lt;&lt; &quot; boards checked)\n&quot;;
+}
+
+int main() {
+    report(&quot;2_13&quot;, 2013);
+    report(&quot;213_&quot;, 2130);
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Queue;
+
+public class Main {
+    static final String GOAL = &quot;123_&quot;;
+
+    // 盤面是四個字：左上、右上、左下、右下，_ 是空格。空格在第幾格時，可以跟哪兩格交換
+    static final int[][] NEXT_TO = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+    static int checked;  // 最近一次搜尋看了幾種盤面
+
+    // 回傳最少步數；走得到的都看過還沒有，回傳 -1
+    static int solve(String start) {
+        Map&lt;String, Integer&gt; steps = new HashMap&lt;&gt;();  // 看過的盤面，和走到它要幾步
+        Queue&lt;String&gt; waiting = new ArrayDeque&lt;&gt;();    // 等著看的清單
+        steps.put(start, 0);
+        waiting.add(start);
+        checked = 0;
+        while (!waiting.isEmpty()) {
+            String board = waiting.remove();
+            checked++;
+            if (board.equals(GOAL)) return steps.get(board);
+            int blank = board.indexOf('_');
+            for (int tile : NEXT_TO[blank]) {
+                char[] cells = board.toCharArray();
+                cells[blank] = cells[tile];
+                cells[tile] = '_';
+                String moved = new String(cells);
+                if (!steps.containsKey(moved)) {
+                    steps.put(moved, steps.get(board) + 1);
+                    waiting.add(moved);
+                }
+            }
+        }
+        return -1;
+    }
+
+    static void report(String start) {
+        int moves = solve(start);
+        String result = moves &gt;= 0 ? &quot;solved in &quot; + moves + &quot; moves&quot; : &quot;no solution&quot;;
+        System.out.println(start + &quot;: &quot; + result + &quot; (&quot; + checked + &quot; boards checked)&quot;);
+    }
+
+    public static void main(String[] args) {
+        report(&quot;2_13&quot;);
+        report(&quot;213_&quot;);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">import java.util.Arrays;
+
+public class Main {
+    // 盤面編成一個四位數，空格寫 0：上排 2 和空格、下排 1 3 就是 2013。
+    // 這樣「看過了沒」查陣列的一格就知道，不用 Map
+    static final int GOAL = 1230;
+    static final int[] PLACE = {1000, 100, 10, 1};  // 左上、右上、左下、右下各是哪一位
+    static final int[][] NEXT_TO = {{1, 2}, {0, 3}, {3, 0}, {2, 1}};
+    static int checked;  // 最近一次搜尋看了幾種盤面
+
+    static int digit(int board, int cell) {
+        return board / PLACE[cell] % 10;
+    }
+
+    static int solve(int start) {
+        int[] steps = new int[3211];  // 走到每個盤面要幾步，-1 是還沒看過
+        Arrays.fill(steps, -1);
+        int[] queue = new int[24];
+        int front = 0, rear = 0;
+        queue[rear++] = start;
+        steps[start] = 0;
+        while (front &lt; rear) {
+            int board = queue[front++];
+            checked = front;
+            if (board == GOAL) return steps[board];
+            int blank = 0;
+            while (digit(board, blank) != 0) blank++;
+            for (int tile : NEXT_TO[blank]) {
+                int number = digit(board, tile);
+                int moved = board + number * PLACE[blank] - number * PLACE[tile];
+                if (steps[moved] == -1) {
+                    steps[moved] = steps[board] + 1;
+                    queue[rear++] = moved;
+                }
+            }
+        }
+        return -1;
+    }
+
+    static void report(String name, int start) {
+        int moves = solve(start);
+        String result = moves &gt;= 0 ? &quot;solved in &quot; + moves + &quot; moves&quot; : &quot;no solution&quot;;
+        System.out.println(name + &quot;: &quot; + result + &quot; (&quot; + checked + &quot; boards checked)&quot;);
+    }
+
+    public static void main(String[] args) {
+        report(&quot;2_13&quot;, 2013);
+        report(&quot;213_&quot;, 2130);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">from collections import deque
+
+GOAL = &quot;123_&quot;
+
+# 盤面是四個字：左上、右上、左下、右下，_ 是空格。空格在第幾格時，可以跟哪兩格交換
+NEXT_TO = [(1, 2), (0, 3), (3, 0), (2, 1)]
+
+
+def solve(start):
+    &quot;&quot;&quot;回傳 (最少步數, 看了幾種盤面)；走得到的都看過還沒有，步數是 None&quot;&quot;&quot;
+    steps = {start: 0}        # 看過的盤面，和走到它要幾步
+    waiting = deque([start])  # 等著看的清單
+    checked = 0
+    while waiting:
+        board = waiting.popleft()
+        checked += 1
+        if board == GOAL:
+            return steps[board], checked
+        blank = board.index(&quot;_&quot;)
+        for tile in NEXT_TO[blank]:
+            cells = list(board)
+            cells[blank], cells[tile] = cells[tile], cells[blank]
+            moved = &quot;&quot;.join(cells)
+            if moved not in steps:
+                steps[moved] = steps[board] + 1
+                waiting.append(moved)
+    return None, checked
+
+
+def report(start):
+    moves, checked = solve(start)
+    result = &quot;no solution&quot; if moves is None else f&quot;solved in {moves} moves&quot;
+    print(f&quot;{start}: {result} ({checked} boards checked)&quot;)
+
+
+report(&quot;2_13&quot;)
+report(&quot;213_&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 盤面編成一個四位數，空格寫 0：上排 2 和空格、下排 1 3 就是 2013。
+# 這樣「看過了沒」查串列的一格就知道，不用字典
+GOAL = 1230
+PLACE = [1000, 100, 10, 1]  # 左上、右上、左下、右下各是哪一位
+NEXT_TO = [(1, 2), (0, 3), (3, 0), (2, 1)]
+
+
+def digit(board, cell):
+    return board // PLACE[cell] % 10
+
+
+def solve(start):
+    &quot;&quot;&quot;回傳 (最少步數, 看了幾種盤面)；走得到的都看過還沒有，步數是 -1&quot;&quot;&quot;
+    steps = [-1] * 3211  # 走到每個盤面要幾步，-1 是還沒看過
+    queue = [start]
+    front = 0            # 從這裡開始是等著看的
+    steps[start] = 0
+    while front &lt; len(queue):
+        board = queue[front]
+        front += 1
+        if board == GOAL:
+            return steps[board], front
+        blank = 0
+        while digit(board, blank) != 0:
+            blank += 1
+        for tile in NEXT_TO[blank]:
+            number = digit(board, tile)
+            moved = board + number * PLACE[blank] - number * PLACE[tile]
+            if steps[moved] == -1:
+                steps[moved] = steps[board] + 1
+                queue.append(moved)
+    return -1, front
+
+
+def report(name, start):
+    moves, checked = solve(start)
+    result = f&quot;solved in {moves} moves&quot; if moves &gt;= 0 else &quot;no solution&quot;
+    print(f&quot;{name}: {result} ({checked} boards checked)&quot;)
+
+
+report(&quot;2_13&quot;, 2013)
+report(&quot;213_&quot;, 2130)</pre><p class="cr-out mono">輸出：2_13: solved in 3 moves (6 boards checked)
+213_: no solution (12 boards checked)</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 朋友把兩格乘兩格的拼圖拆開重裝，可能裝成下面四種樣子。哪一種推得回上排 1 2、下排 3 和空格？</p><ol class="cr-try-opts"><li>上排 1 3、下排 2 和空格</li><li>上排 3 2、下排 1 和空格</li><li>上排 3 1、下排空格和 2</li><li>上排空格和 1、下排 2 3</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 桌上有一個 5 公升和一個 3 公升的桶子，水可以裝滿、倒光、互相倒，想要量出剛好 4 公升。要讓電腦來找倒法，一個狀態該記什麼？</p><ol class="cr-try-opts"><li>一共倒了幾次</li><li>5 公升的桶子裡有多少水</li><li>兩個桶子裡各有多少水</li><li>桶子的顏色、材質和兩桶各有多少水</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 用廣度優先搜尋，第一次碰到目標時走了 3 步。會不會其實有 2 步的走法，只是還沒看到？</p><ol class="cr-try-opts"><li>不會，2 步走得到的狀態，在看 3 步的之前就全部看過了</li><li>會，要等清單空了才能確定</li><li>會，要看先試哪一種動作</li><li>不一定，要再跑一次才知道</li></ol></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>每個狀態有 b 種動作、最近的目標在第 d 步，廣度優先搜尋要看的狀態數（b 的 d 次方）</td><td class="mono">O(b^d)</td></tr><tr><td>同樣的情況，要記住的狀態數</td><td class="mono">O(b^d)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">真的沒救了，因為從那個盤面走得到的每一種樣子都看過，目標不在裡面。只能把方塊拆下來重裝。下次碰到一個難題，先問三件事：現在是什麼樣子、每一步可以做什麼、變成什麼樣子才算完成。講得清楚這三件事，它就是一張可以走的圖，電腦就能一個一個幫你看過去。</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>三格乘三格的拼圖有 181,440 種走得到的盤面，不過要判斷有沒有救，不用全部看過。先跳過空格，把八個數字從左到右、從上到下排成一排，數一數有幾對是大的排在小的前面，這叫逆序數對。 <a class="cr-link cr-see" href="../algorithms/inversions.html" target="_blank" rel="noopener">→ 逆序數對</a></p><p>往左右推，這一排的順序不變；往上下推，那一塊會跳過兩個數字，逆序數對不是多兩對、少兩對，就是剛好抵銷。所以不管怎麼推，奇數對永遠是奇數對，偶數對永遠是偶數對。排好的樣子是 0 對，兩塊顛倒是 1 對，永遠碰不到。這種怎麼走都不會變的東西，叫不變量（invariant），找得到它，就不用一個一個看。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Search　局部搜尋：爬山法與模擬退火｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="局部搜尋：爬山法與模擬退火（Local Search）：你幫忙排婚宴的座位，200 個人、20 桌。換兩個人的位子，好一點；再換兩個，又好一點。後來不管換哪兩個都只會變差，可是你看得出來這張表還是很糟。接下來怎麼辦？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/local_search.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/local_search.html">
+<meta property="og:title" content="Local Search　局部搜尋：爬山法與模擬退火｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="局部搜尋：爬山法與模擬退火（Local Search）：你幫忙排婚宴的座位，200 個人、20 桌。換兩個人的位子，好一點；再換兩個，又好一點。後來不管換哪兩個都只會變差，可是你看得出來這張表還是很糟。接下來怎麼辦？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Local Search 局部搜尋：爬山法與模擬退火","description":"局部搜尋：爬山法與模擬退火（Local Search）：你幫忙排婚宴的座位，200 個人、20 桌。換兩個人的位子，好一點；再換兩個，又好一點。後來不管換哪兩個都只會變差，可是你看得出來這張表還是很糟。接下來怎麼辦？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/local_search.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item on" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Local Search　局部搜尋：爬山法與模擬退火</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">局部搜尋（local search）手上只留一個答案，每次改一點點，改得比較好就換過去，不去記走過的路。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你幫忙排婚宴的座位，200 個人、20 桌。換兩個人的位子，好一點；再換兩個，又好一點。後來不管換哪兩個都只會變差，可是你看得出來這張表還是很糟。接下來怎麼辦？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>想像你蒙著眼睛站在山裡，想走到最高的地方，只能用腳試試看左邊高還是右邊高。你會怎麼走？走到什麼時候停？</p><p>大部分的人會一直往高的那邊走，走到兩邊都比較低就停下來。可是你停的地方，一定是整座山最高的地方嗎？如果只是一座小山的山頂，真正的高山在對面，中間還隔著一個山谷呢？</p><blockquote class="cr-quote">有時候要先願意往下走一點，才到得了更高的山。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>排座位、排課、排考場：從一張隨便排的表開始，一次交換兩個，直到大家抱怨最少。</li><li>搬家裝箱：東西先全部放進去，再一件一件試著換位子，看能不能少用一個箱子。</li><li>送貨路線：先有一條走得完的路線，再試著把其中兩段對調，看總路程有沒有變短。</li><li>晶片和電路板的設計：上面的零件非常多，不可能每一種擺法都試，工程師用的就是這一類方法，找一個夠好的擺法。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>前兩頁要的是「怎麼走過去」，整條路都很重要。這一頁的問題只在乎最後的結果：座位表排得好就好，沒有人管你中間換了幾次。所以不用記路，也不用留一份等著看的清單，手上只要有現在這一個答案。 <a class="cr-link cr-see" href="state_space.html" target="_blank" rel="noopener">→ 把問題變成狀態空間</a></p><p>爬山法（hill climbing，也譯作登山法）最直接：看看旁邊改一點點的答案，挑最好的那個換過去，沒有更好的就停。它很快，也幾乎不用記東西。</p><p>停下來的地方，比旁邊都好，叫局部最佳解（local optimum）；所有答案裡最好的那一個，叫全域最佳解（global optimum）。爬山法只看得到旁邊，所以分不出自己站的是哪一種。最簡單的補救是多試幾個不同的起點，再挑最好的結果，叫隨機重新開始（random restart）。</p><p>模擬退火（simulated annealing）換一種做法：允許變差。名字來自金屬加工，把金屬加熱再慢慢放涼，會變得比較不容易裂。程式也有一個溫度：溫度高的時候，變差很多也常常接受，到處亂走；溫度慢慢降下來，就越來越挑，最後跟爬山法一樣只往上走。</p><p>降溫要慢。這一頁的程式拿同一排山各走一百趟，降得快只有 8 趟走到最高點，降得慢有 67 趟。花比較多時間，換到比較好的機會，但還是沒有百分之百的保證。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>怎麼改都沒有更好，就代表找到最好的答案了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只代表旁邊沒有更好的。換一個起點，或是一次改大一點，可能就看到更好的。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>模擬退火一定找得到最好的答案</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只是讓機會變大。降溫越慢，機會越大，要花的時間也越多，實際上會在「夠好了」的地方停下來。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>接受變差的改變是在浪費時間</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>不接受變差，就永遠走不出現在這座小山。退火是一開始大方、後來才挑剔，不是一直亂走。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>局部搜尋可以拿來找路</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它不記得走過哪裡，走到終點也說不出是怎麼來的。要的是路，就用前兩頁的方法。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+
+const int heights[] = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+const int size = 18, top = 10;
+int seed;
+
+/* 每次都一樣的亂數：0 到 1 之間，這樣四種語言跑出來的結果才會相同 */
+double roll(void) {
+    seed = (seed * 75 + 74) % 65537;
+    return seed / 65537.0;
+}
+
+int climb(int at) {
+    while (1) {
+        int best = at;
+        if (at &gt; 0 &amp;&amp; heights[at - 1] &gt; heights[best]) best = at - 1;
+        if (at &lt; size - 1 &amp;&amp; heights[at + 1] &gt; heights[best]) best = at + 1;
+        if (best == at) return heights[at];     /* 兩邊都沒有比較高 */
+        at = best;
+    }
+}
+
+int anneal(int at, double cooling) {
+    for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+        int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+        if (next &lt; 0 || next &gt;= size) next = 2 * at - next;
+        int change = heights[next] - heights[at];
+        if (change &gt;= 0 || roll() &lt; exp(change / heat)) at = next;   /* 變差也可能接受 */
+    }
+    return heights[at];
+}
+
+int trips(double cooling) {
+    int reached = 0;
+    for (int i = 1; i &lt;= 100; i++) {
+        seed = i;
+        if (anneal(4, cooling) == top) reached++;
+    }
+    return reached;
+}
+
+int main(void) {
+    int reached = 0;
+    for (int start = 0; start &lt; size; start++) if (climb(start) == top) reached++;
+    printf(&quot;hill climbing: %d of %d starts reach the top\n&quot;, reached, size);
+    printf(&quot;fast cooling: %d of 100 trips\n&quot;, trips(0.85));
+    printf(&quot;slow cooling: %d of 100 trips\n&quot;, trips(0.995));
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+const int heights[] = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+const int size = 18, top = 10;
+int seed;
+
+double roll(void) {
+    seed = (seed * 75 + 74) % 65537;
+    return seed / 65537.0;
+}
+
+/* 不用 math.h：e 的 x 次方 = 1 + x + x*x/2! + x*x*x/3! + …，加到夠小為止；負的先算正的再倒數 */
+double my_exp(double x) {
+    double y = x &lt; 0 ? -x : x, term = 1, sum = 1;
+    for (int n = 1; n &lt;= 60; n++) {
+        term *= y / n;
+        sum += term;
+    }
+    return x &lt; 0 ? 1 / sum : sum;
+}
+
+/* 用遞迴寫爬山：旁邊有比較高的就從那裡繼續爬 */
+int climb(int at) {
+    int best = at;
+    if (at &gt; 0 &amp;&amp; heights[at - 1] &gt; heights[best]) best = at - 1;
+    if (at &lt; size - 1 &amp;&amp; heights[at + 1] &gt; heights[best]) best = at + 1;
+    return best == at ? heights[at] : climb(best);
+}
+
+int anneal(int at, double cooling) {
+    for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+        int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+        if (next &lt; 0 || next &gt;= size) next = 2 * at - next;
+        int change = heights[next] - heights[at];
+        if (change &gt;= 0 || roll() &lt; my_exp(change / heat)) at = next;
+    }
+    return heights[at];
+}
+
+int trips(double cooling) {
+    int reached = 0;
+    for (int i = 1; i &lt;= 100; i++) {
+        seed = i;
+        if (anneal(4, cooling) == top) reached++;
+    }
+    return reached;
+}
+
+int main(void) {
+    int reached = 0;
+    for (int start = 0; start &lt; size; start++) if (climb(start) == top) reached++;
+    printf(&quot;hill climbing: %d of %d starts reach the top\n&quot;, reached, size);
+    printf(&quot;fast cooling: %d of 100 trips\n&quot;, trips(0.85));
+    printf(&quot;slow cooling: %d of 100 trips\n&quot;, trips(0.995));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+const std::vector&lt;int&gt; heights = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+const int size = static_cast&lt;int&gt;(heights.size());
+const int top = *std::max_element(heights.begin(), heights.end());
+int seed;
+
+// 每次都一樣的亂數：0 到 1 之間，這樣四種語言跑出來的結果才會相同
+double roll() {
+    seed = (seed * 75 + 74) % 65537;
+    return seed / 65537.0;
+}
+
+int climb(int at) {
+    while (true) {
+        int best = at;
+        if (at &gt; 0 &amp;&amp; heights[at - 1] &gt; heights[best]) best = at - 1;
+        if (at &lt; size - 1 &amp;&amp; heights[at + 1] &gt; heights[best]) best = at + 1;
+        if (best == at) return heights[at];  // 兩邊都沒有比較高
+        at = best;
+    }
+}
+
+int anneal(int at, double cooling) {
+    for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+        int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+        if (next &lt; 0 || next &gt;= size) next = 2 * at - next;
+        int change = heights[next] - heights[at];
+        if (change &gt;= 0 || roll() &lt; std::exp(change / heat)) at = next;  // 變差也可能接受
+    }
+    return heights[at];
+}
+
+int trips(double cooling) {
+    int reached = 0;
+    for (int i = 1; i &lt;= 100; i++) {
+        seed = i;
+        if (anneal(4, cooling) == top) reached++;
+    }
+    return reached;
+}
+
+int main() {
+    int reached = 0;
+    for (int start = 0; start &lt; size; start++) if (climb(start) == top) reached++;
+    std::cout &lt;&lt; &quot;hill climbing: &quot; &lt;&lt; reached &lt;&lt; &quot; of &quot; &lt;&lt; size &lt;&lt; &quot; starts reach the top\n&quot;;
+    std::cout &lt;&lt; &quot;fast cooling: &quot; &lt;&lt; trips(0.85) &lt;&lt; &quot; of 100 trips\n&quot;;
+    std::cout &lt;&lt; &quot;slow cooling: &quot; &lt;&lt; trips(0.995) &lt;&lt; &quot; of 100 trips\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+const int heights[] = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+const int size = 18, top = 10;
+int seed;
+
+double roll() {
+    seed = (seed * 75 + 74) % 65537;
+    return seed / 65537.0;
+}
+
+// 不用 cmath：e 的 x 次方 = 1 + x + x*x/2! + x*x*x/3! + …，加到夠小為止；負的先算正的再倒數
+double my_exp(double x) {
+    double y = x &lt; 0 ? -x : x, term = 1, sum = 1;
+    for (int n = 1; n &lt;= 60; n++) {
+        term *= y / n;
+        sum += term;
+    }
+    return x &lt; 0 ? 1 / sum : sum;
+}
+
+// 用遞迴寫爬山：旁邊有比較高的就從那裡繼續爬
+int climb(int at) {
+    int best = at;
+    if (at &gt; 0 &amp;&amp; heights[at - 1] &gt; heights[best]) best = at - 1;
+    if (at &lt; size - 1 &amp;&amp; heights[at + 1] &gt; heights[best]) best = at + 1;
+    return best == at ? heights[at] : climb(best);
+}
+
+int anneal(int at, double cooling) {
+    for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+        int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+        if (next &lt; 0 || next &gt;= size) next = 2 * at - next;
+        int change = heights[next] - heights[at];
+        if (change &gt;= 0 || roll() &lt; my_exp(change / heat)) at = next;
+    }
+    return heights[at];
+}
+
+int trips(double cooling) {
+    int reached = 0;
+    for (int i = 1; i &lt;= 100; i++) {
+        seed = i;
+        if (anneal(4, cooling) == top) reached++;
+    }
+    return reached;
+}
+
+int main() {
+    int reached = 0;
+    for (int start = 0; start &lt; size; start++) if (climb(start) == top) reached++;
+    std::cout &lt;&lt; &quot;hill climbing: &quot; &lt;&lt; reached &lt;&lt; &quot; of &quot; &lt;&lt; size &lt;&lt; &quot; starts reach the top\n&quot;;
+    std::cout &lt;&lt; &quot;fast cooling: &quot; &lt;&lt; trips(0.85) &lt;&lt; &quot; of 100 trips\n&quot;;
+    std::cout &lt;&lt; &quot;slow cooling: &quot; &lt;&lt; trips(0.995) &lt;&lt; &quot; of 100 trips\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    static final int[] HEIGHTS = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+    static final int SIZE = HEIGHTS.length, TOP = 10;
+    static int seed;
+
+    // 每次都一樣的亂數：0 到 1 之間，這樣四種語言跑出來的結果才會相同
+    static double roll() {
+        seed = (seed * 75 + 74) % 65537;
+        return seed / 65537.0;
+    }
+
+    static int climb(int at) {
+        while (true) {
+            int best = at;
+            if (at &gt; 0 &amp;&amp; HEIGHTS[at - 1] &gt; HEIGHTS[best]) best = at - 1;
+            if (at &lt; SIZE - 1 &amp;&amp; HEIGHTS[at + 1] &gt; HEIGHTS[best]) best = at + 1;
+            if (best == at) return HEIGHTS[at];  // 兩邊都沒有比較高
+            at = best;
+        }
+    }
+
+    static int anneal(int at, double cooling) {
+        for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+            int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+            if (next &lt; 0 || next &gt;= SIZE) next = 2 * at - next;
+            int change = HEIGHTS[next] - HEIGHTS[at];
+            if (change &gt;= 0 || roll() &lt; Math.exp(change / heat)) at = next;  // 變差也可能接受
+        }
+        return HEIGHTS[at];
+    }
+
+    static int trips(double cooling) {
+        int reached = 0;
+        for (int i = 1; i &lt;= 100; i++) {
+            seed = i;
+            if (anneal(4, cooling) == TOP) reached++;
+        }
+        return reached;
+    }
+
+    public static void main(String[] args) {
+        int reached = 0;
+        for (int start = 0; start &lt; SIZE; start++) if (climb(start) == TOP) reached++;
+        System.out.println(&quot;hill climbing: &quot; + reached + &quot; of &quot; + SIZE + &quot; starts reach the top&quot;);
+        System.out.println(&quot;fast cooling: &quot; + trips(0.85) + &quot; of 100 trips&quot;);
+        System.out.println(&quot;slow cooling: &quot; + trips(0.995) + &quot; of 100 trips&quot;);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int[] HEIGHTS = {2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4};
+    static final int SIZE = HEIGHTS.length, TOP = 10;
+    static int seed;
+
+    static double roll() {
+        seed = (seed * 75 + 74) % 65537;
+        return seed / 65537.0;
+    }
+
+    // 不用 Math：e 的 x 次方 = 1 + x + x*x/2! + x*x*x/3! + …，加到夠小為止；負的先算正的再倒數
+    static double myExp(double x) {
+        double y = x &lt; 0 ? -x : x, term = 1, sum = 1;
+        for (int n = 1; n &lt;= 60; n++) {
+            term *= y / n;
+            sum += term;
+        }
+        return x &lt; 0 ? 1 / sum : sum;
+    }
+
+    // 用遞迴寫爬山：旁邊有比較高的就從那裡繼續爬
+    static int climb(int at) {
+        int best = at;
+        if (at &gt; 0 &amp;&amp; HEIGHTS[at - 1] &gt; HEIGHTS[best]) best = at - 1;
+        if (at &lt; SIZE - 1 &amp;&amp; HEIGHTS[at + 1] &gt; HEIGHTS[best]) best = at + 1;
+        return best == at ? HEIGHTS[at] : climb(best);
+    }
+
+    static int anneal(int at, double cooling) {
+        for (double heat = 5; heat &gt;= 0.4; heat *= cooling) {
+            int next = roll() &lt; 0.5 ? at - 1 : at + 1;
+            if (next &lt; 0 || next &gt;= SIZE) next = 2 * at - next;
+            int change = HEIGHTS[next] - HEIGHTS[at];
+            if (change &gt;= 0 || roll() &lt; myExp(change / heat)) at = next;
+        }
+        return HEIGHTS[at];
+    }
+
+    static int trips(double cooling) {
+        int reached = 0;
+        for (int i = 1; i &lt;= 100; i++) {
+            seed = i;
+            if (anneal(4, cooling) == TOP) reached++;
+        }
+        return reached;
+    }
+
+    public static void main(String[] args) {
+        int reached = 0;
+        for (int start = 0; start &lt; SIZE; start++) if (climb(start) == TOP) reached++;
+        System.out.println(&quot;hill climbing: &quot; + reached + &quot; of &quot; + SIZE + &quot; starts reach the top&quot;);
+        System.out.println(&quot;fast cooling: &quot; + trips(0.85) + &quot; of 100 trips&quot;);
+        System.out.println(&quot;slow cooling: &quot; + trips(0.995) + &quot; of 100 trips&quot;);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">import math
+
+HEIGHTS = [2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4]
+TOP = max(HEIGHTS)
+seed = 1
+
+
+def roll():
+    &quot;&quot;&quot;每次都一樣的亂數：0 到 1 之間，這樣四種語言跑出來的結果才會相同&quot;&quot;&quot;
+    global seed
+    seed = (seed * 75 + 74) % 65537
+    return seed / 65537
+
+
+def climb(at):
+    while True:
+        beside = [i for i in (at - 1, at + 1) if 0 &lt;= i &lt; len(HEIGHTS)]
+        best = max(beside, key=lambda i: HEIGHTS[i])
+        if HEIGHTS[best] &lt;= HEIGHTS[at]:
+            return HEIGHTS[at]  # 兩邊都沒有比較高
+        at = best
+
+
+def anneal(at, cooling):
+    heat = 5
+    while heat &gt;= 0.4:
+        beside = at - 1 if roll() &lt; 0.5 else at + 1
+        if not 0 &lt;= beside &lt; len(HEIGHTS):
+            beside = 2 * at - beside
+        change = HEIGHTS[beside] - HEIGHTS[at]
+        if change &gt;= 0 or roll() &lt; math.exp(change / heat):
+            at = beside         # 變差也可能接受
+        heat *= cooling
+    return HEIGHTS[at]
+
+
+def trips(cooling):
+    global seed
+    reached = 0
+    for i in range(1, 101):
+        seed = i
+        reached += anneal(4, cooling) == TOP
+    return reached
+
+
+reached = sum(climb(start) == TOP for start in range(len(HEIGHTS)))
+print(f&quot;hill climbing: {reached} of {len(HEIGHTS)} starts reach the top&quot;)
+print(f&quot;fast cooling: {trips(0.85)} of 100 trips&quot;)
+print(f&quot;slow cooling: {trips(0.995)} of 100 trips&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">HEIGHTS = [2, 4, 6, 5, 3, 2, 1, 3, 5, 8, 10, 9, 7, 4, 3, 5, 6, 4]
+TOP = 10
+seed = 1
+
+
+def roll():
+    global seed
+    seed = (seed * 75 + 74) % 65537
+    return seed / 65537
+
+
+def my_exp(x):
+    &quot;&quot;&quot;不用 math：e 的 x 次方 = 1 + x + x*x/2! + x*x*x/3! + …，加到夠小為止；負的先算正的再倒數&quot;&quot;&quot;
+    y = -x if x &lt; 0 else x
+    term = total = 1
+    for n in range(1, 61):
+        term *= y / n
+        total += term
+    return 1 / total if x &lt; 0 else total
+
+
+def climb(at):
+    &quot;&quot;&quot;用遞迴寫爬山：旁邊有比較高的就從那裡繼續爬&quot;&quot;&quot;
+    best = at
+    if at &gt; 0 and HEIGHTS[at - 1] &gt; HEIGHTS[best]:
+        best = at - 1
+    if at &lt; len(HEIGHTS) - 1 and HEIGHTS[at + 1] &gt; HEIGHTS[best]:
+        best = at + 1
+    return HEIGHTS[at] if best == at else climb(best)
+
+
+def anneal(at, cooling):
+    heat = 5
+    while heat &gt;= 0.4:
+        beside = at - 1 if roll() &lt; 0.5 else at + 1
+        if not 0 &lt;= beside &lt; len(HEIGHTS):
+            beside = 2 * at - beside
+        change = HEIGHTS[beside] - HEIGHTS[at]
+        if change &gt;= 0 or roll() &lt; my_exp(change / heat):
+            at = beside
+        heat *= cooling
+    return HEIGHTS[at]
+
+
+def trips(cooling):
+    global seed
+    reached = 0
+    for i in range(1, 101):
+        seed = i
+        if anneal(4, cooling) == TOP:
+            reached += 1
+    return reached
+
+
+reached = 0
+for start in range(len(HEIGHTS)):
+    if climb(start) == TOP:
+        reached += 1
+print(f&quot;hill climbing: {reached} of {len(HEIGHTS)} starts reach the top&quot;)
+print(f&quot;fast cooling: {trips(0.85)} of 100 trips&quot;)
+print(f&quot;slow cooling: {trips(0.995)} of 100 trips&quot;)</pre><p class="cr-out mono">輸出：hill climbing: 8 of 18 starts reach the top
+fast cooling: 8 of 100 trips
+slow cooling: 67 of 100 trips</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 六個位置排成一排，高度依序是 3、5、4、2、6、9。你從高度 4 那裡開始，用爬山法只往高處走，會停在哪裡？</p><ol class="cr-try-opts"><li>高度 5</li><li>高度 6</li><li>高度 9</li><li>高度 4，走不動</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 從高度 4 出發的爬山法卡在小山頂。下面哪一種做法最可能幫它找到 9？</p><ol class="cr-try-opts"><li>在原地多試幾次</li><li>從另外幾個位置各爬一次，挑最高的</li><li>把每一步看得更仔細</li><li>規定它只能往左走</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 模擬退火快結束、溫度很低的時候，碰到一個比現在差很多的答案，它通常會怎樣？</p><ol class="cr-try-opts"><li>一定接受</li><li>幾乎不接受</li><li>回到起點重來</li><li>把溫度調高</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">座位表卡住的時候，你已經站在一座小山的山頂，旁邊每一步都是下坡。可以換一張完全不同的表重新開始，也可以先忍耐一下，接受幾次變差的交換，再慢慢變挑剔。下次你覺得「怎麼改都沒有更好」，想一想：是真的到頂了，還是只是這座小山的頂？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

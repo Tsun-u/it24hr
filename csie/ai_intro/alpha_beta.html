@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alpha–Beta Pruning　α-β 剪枝｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="α-β 剪枝（Alpha–Beta Pruning）：你要挑一間餐廳帶爸媽去，最怕踩雷，所以只比每一間「最差的評價」。第一間最差的是三顆星。打開第二間，第一則評價就是一顆星。它後面還有兩百則，你還會看完嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/alpha_beta.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/alpha_beta.html">
+<meta property="og:title" content="Alpha–Beta Pruning　α-β 剪枝｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="α-β 剪枝（Alpha–Beta Pruning）：你要挑一間餐廳帶爸媽去，最怕踩雷，所以只比每一間「最差的評價」。第一間最差的是三顆星。打開第二間，第一則評價就是一顆星。它後面還有兩百則，你還會看完嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Alpha–Beta Pruning α-β 剪枝","description":"α-β 剪枝（Alpha–Beta Pruning）：你要挑一間餐廳帶爸媽去，最怕踩雷，所以只比每一間「最差的評價」。第一間最差的是三顆星。打開第二間，第一則評價就是一顆星。它後面還有兩百則，你還會看完嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/alpha_beta.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item on" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Alpha–Beta Pruning　α-β 剪枝</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">α-β 剪枝（alpha–beta pruning）是極小極大的省力版：已經確定不會選的走法，剩下的部分就不看了，算出來的答案完全一樣。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你要挑一間餐廳帶爸媽去，最怕踩雷，所以只比每一間「最差的評價」。第一間最差的是三顆星。打開第二間，第一則評價就是一顆星。它後面還有兩百則，你還會看完嗎？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>用上一頁的樹來想。走甲，算完之後最差有 5 分。接著看乙，對手的第一種回應就讓你只剩 2 分。乙還有兩種回應沒看，你覺得要不要看？ <a class="cr-link cr-see" href="minimax.html" target="_blank" rel="noopener">→ 對弈：極小極大</a></p><p>不管另外兩種是 9 分還是 100 分，對手都可以挑 2 分那一種，所以乙最多就值 2 分，比不過手上的 5 分。已經不會選乙了，它到底多差，知道了也沒有用。</p><blockquote class="cr-quote">一旦確定比手上的差，就不用知道它到底有多差。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>下棋的程式：同樣的時間，不看沒有用的走法，就能往後多想幾步。</li><li>井字遊戲：從空的棋盤想到底，極小極大要看 549,946 個局面，剪枝之後只要看 18,297 個，答案一樣是平手。</li><li>挑東西的時候：先看清楚一個不錯的，後面的一碰到不能接受的缺點就跳過，不用每一個都研究到底。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>一邊看一邊記兩個數字。α（alpha）是我目前的保底，也就是已經算清楚的走法裡最好的那個；β（beta）是對手目前的保底，也就是他能把我的分數壓到多低。</p><p>輪到對手挑的時候，他手上的最小值只會越來越小。只要小到不比 α 大，我就不會走到這裡來，這一枝剩下的都可以剪掉。反過來，輪到我挑的時候，手上的最大值不比 β 小，對手也不會讓局面走到這裡，一樣可以剪。</p><p>剪掉的都是不會影響結果的部分，所以答案跟沒剪完全一樣，這跟「看起來不好就跳過」的猜測不同。</p><p>能剪多少，要看先看誰。先看到好的走法，α 一開始就很高，後面的很快就被比下去；先看到差的，就幾乎剪不掉。最好的情況下，同樣的時間大約可以想到兩倍的步數。所以下棋程式會先花一點工夫，把看起來比較好的走法排到前面。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>剪枝之後答案會比較不準</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>答案一模一樣。剪掉的那些不管是多少，都改變不了最後的選擇。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>剪掉的走法一定是很爛的走法</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只是比手上的差，或不會比手上的好。被剪掉的那一枝裡，可能藏著很高的分數，只是對手不會讓你拿到。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>不管照什麼順序看，剪掉的都一樣多</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>順序影響很大。沙盒裡同樣九個分數，好的先看只要看 5 個，差的先看 9 個全部都要看。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有了剪枝，西洋棋就能一路想到結束</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>最好的情況也只是把能想的步數加倍，離想到結束還差很遠，一樣要在中間停下來打分數。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+const int lines[8][3] = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+int positions;
+
+int winner(const char *board) {
+    for (int i = 0; i &lt; 8; i++) {
+        char a = board[lines[i][0]];
+        if (a != '.' &amp;&amp; a == board[lines[i][1]] &amp;&amp; a == board[lines[i][2]]) return a == 'X' ? 1 : -1;
+    }
+    return 0;
+}
+
+/* prune 是 0 就跟極小極大一樣，每個局面都看 */
+int search(char *board, char turn, int alpha, int beta, int prune) {
+    positions++;
+    int result = winner(board);
+    if (result != 0 || strchr(board, '.') == NULL) return result;
+    int best = turn == 'X' ? -2 : 2;
+    for (int i = 0; i &lt; 9; i++) {
+        if (board[i] != '.') continue;
+        board[i] = turn;
+        int value = search(board, turn == 'X' ? 'O' : 'X', alpha, beta, prune);
+        board[i] = '.';
+        if (turn == 'X') {
+            if (value &gt; best) best = value;
+            if (best &gt; alpha) alpha = best;     /* X 的保底變高 */
+        } else {
+            if (value &lt; best) best = value;
+            if (best &lt; beta) beta = best;       /* O 能壓得更低 */
+        }
+        if (prune &amp;&amp; alpha &gt;= beta) break;      /* 剩下的不會影響結果 */
+    }
+    return best;
+}
+
+int main(void) {
+    char board[] = &quot;.........&quot;;
+    positions = 0;
+    int value = search(board, 'X', -2, 2, 0);
+    printf(&quot;minimax: %d (%d positions)\n&quot;, value, positions);
+    positions = 0;
+    value = search(board, 'X', -2, 2, 1);
+    printf(&quot;alpha-beta: %d (%d positions)\n&quot;, value, positions);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 九格用位元記；分數站在「現在輪到的人」這邊看，換人就把 α、β 對調再加負號 */
+const int lines[8] = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+int positions;
+
+int has_line(int pieces) {
+    for (int i = 0; i &lt; 8; i++) if ((pieces &amp; lines[i]) == lines[i]) return 1;
+    return 0;
+}
+
+int search(int me, int other, int alpha, int beta, int prune) {
+    positions++;
+    if (has_line(other)) return -1;
+    if ((me | other) == 0777) return 0;
+    int best = -2;
+    for (int i = 0; i &lt; 9; i++) {
+        int cell = 1 &lt;&lt; i;
+        if ((me | other) &amp; cell) continue;
+        int value = -search(other, me | cell, -beta, -alpha, prune);
+        if (value &gt; best) best = value;
+        if (best &gt; alpha) alpha = best;
+        if (prune &amp;&amp; alpha &gt;= beta) break;
+    }
+    return best;
+}
+
+int main(void) {
+    positions = 0;
+    int value = search(0, 0, -2, 2, 0);
+    printf(&quot;minimax: %d (%d positions)\n&quot;, value, positions);
+    positions = 0;
+    value = search(0, 0, -2, 2, 1);
+    printf(&quot;alpha-beta: %d (%d positions)\n&quot;, value, positions);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+const int lines[8][3] = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+int positions = 0;
+
+int winner(const std::string &amp;board) {
+    for (const auto &amp;line : lines) {
+        char a = board[line[0]];
+        if (a != '.' &amp;&amp; a == board[line[1]] &amp;&amp; a == board[line[2]]) return a == 'X' ? 1 : -1;
+    }
+    return 0;
+}
+
+// prune 是 false 就跟極小極大一樣，每個局面都看
+int search(std::string &amp;board, char turn, int alpha, int beta, bool prune) {
+    positions++;
+    int result = winner(board);
+    if (result != 0 || board.find('.') == std::string::npos) return result;
+    int best = turn == 'X' ? -2 : 2;
+    for (int i = 0; i &lt; 9; i++) {
+        if (board[i] != '.') continue;
+        board[i] = turn;
+        int value = search(board, turn == 'X' ? 'O' : 'X', alpha, beta, prune);
+        board[i] = '.';
+        if (turn == 'X') {
+            best = std::max(best, value);
+            alpha = std::max(alpha, best);   // X 的保底變高
+        } else {
+            best = std::min(best, value);
+            beta = std::min(beta, best);     // O 能壓得更低
+        }
+        if (prune &amp;&amp; alpha &gt;= beta) break;   // 剩下的不會影響結果
+    }
+    return best;
+}
+
+int main() {
+    std::string board = &quot;.........&quot;;
+    int value = search(board, 'X', -2, 2, false);
+    std::cout &lt;&lt; &quot;minimax: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+    positions = 0;
+    value = search(board, 'X', -2, 2, true);
+    std::cout &lt;&lt; &quot;alpha-beta: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 九格用位元記；分數站在「現在輪到的人」這邊看，換人就把 α、β 對調再加負號
+const int lines[8] = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+int positions = 0;
+
+bool has_line(int pieces) {
+    for (int line : lines) if ((pieces &amp; line) == line) return true;
+    return false;
+}
+
+int search(int me, int other, int alpha, int beta, bool prune) {
+    positions++;
+    if (has_line(other)) return -1;
+    if ((me | other) == 0777) return 0;
+    int best = -2;
+    for (int i = 0; i &lt; 9; i++) {
+        int cell = 1 &lt;&lt; i;
+        if ((me | other) &amp; cell) continue;
+        int value = -search(other, me | cell, -beta, -alpha, prune);
+        if (value &gt; best) best = value;
+        if (best &gt; alpha) alpha = best;
+        if (prune &amp;&amp; alpha &gt;= beta) break;
+    }
+    return best;
+}
+
+int main() {
+    int value = search(0, 0, -2, 2, false);
+    std::cout &lt;&lt; &quot;minimax: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+    positions = 0;
+    value = search(0, 0, -2, 2, true);
+    std::cout &lt;&lt; &quot;alpha-beta: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    static final int[][] LINES = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+    static int positions = 0;
+
+    static int winner(char[] board) {
+        for (int[] line : LINES) {
+            char a = board[line[0]];
+            if (a != '.' &amp;&amp; a == board[line[1]] &amp;&amp; a == board[line[2]]) return a == 'X' ? 1 : -1;
+        }
+        return 0;
+    }
+
+    // prune 是 false 就跟極小極大一樣，每個局面都看
+    static int search(char[] board, char turn, int alpha, int beta, boolean prune) {
+        positions++;
+        int result = winner(board);
+        if (result != 0 || new String(board).indexOf('.') &lt; 0) return result;
+        int best = turn == 'X' ? -2 : 2;
+        for (int i = 0; i &lt; 9; i++) {
+            if (board[i] != '.') continue;
+            board[i] = turn;
+            int value = search(board, turn == 'X' ? 'O' : 'X', alpha, beta, prune);
+            board[i] = '.';
+            if (turn == 'X') {
+                best = Math.max(best, value);
+                alpha = Math.max(alpha, best);   // X 的保底變高
+            } else {
+                best = Math.min(best, value);
+                beta = Math.min(beta, best);     // O 能壓得更低
+            }
+            if (prune &amp;&amp; alpha &gt;= beta) break;   // 剩下的不會影響結果
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        int value = search(&quot;.........&quot;.toCharArray(), 'X', -2, 2, false);
+        System.out.println(&quot;minimax: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+        positions = 0;
+        value = search(&quot;.........&quot;.toCharArray(), 'X', -2, 2, true);
+        System.out.println(&quot;alpha-beta: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 九格用位元記；分數站在「現在輪到的人」這邊看，換人就把 α、β 對調再加負號
+    static final int[] LINES = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+    static int positions = 0;
+
+    static boolean hasLine(int pieces) {
+        for (int line : LINES) if ((pieces &amp; line) == line) return true;
+        return false;
+    }
+
+    static int search(int me, int other, int alpha, int beta, boolean prune) {
+        positions++;
+        if (hasLine(other)) return -1;
+        if ((me | other) == 0777) return 0;
+        int best = -2;
+        for (int i = 0; i &lt; 9; i++) {
+            int cell = 1 &lt;&lt; i;
+            if (((me | other) &amp; cell) != 0) continue;
+            int value = -search(other, me | cell, -beta, -alpha, prune);
+            if (value &gt; best) best = value;
+            if (best &gt; alpha) alpha = best;
+            if (prune &amp;&amp; alpha &gt;= beta) break;
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        int value = search(0, 0, -2, 2, false);
+        System.out.println(&quot;minimax: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+        positions = 0;
+        value = search(0, 0, -2, 2, true);
+        System.out.println(&quot;alpha-beta: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+positions = 0
+
+
+def winner(board):
+    for a, b, c in LINES:
+        if board[a] != &quot;.&quot; and board[a] == board[b] == board[c]:
+            return 1 if board[a] == &quot;X&quot; else -1
+    return 0
+
+
+def search(board, turn, alpha, beta, prune):
+    &quot;&quot;&quot;prune 是 False 就跟極小極大一樣，每個局面都看&quot;&quot;&quot;
+    global positions
+    positions += 1
+    result = winner(board)
+    if result or &quot;.&quot; not in board:
+        return result
+    best = -2 if turn == &quot;X&quot; else 2
+    for i in range(9):
+        if board[i] != &quot;.&quot;:
+            continue
+        value = search(board[:i] + turn + board[i + 1:], &quot;O&quot; if turn == &quot;X&quot; else &quot;X&quot;, alpha, beta, prune)
+        if turn == &quot;X&quot;:
+            best = max(best, value)
+            alpha = max(alpha, best)  # X 的保底變高
+        else:
+            best = min(best, value)
+            beta = min(beta, best)    # O 能壓得更低
+        if prune and alpha &gt;= beta:
+            break                     # 剩下的不會影響結果
+    return best
+
+
+value = search(&quot;.........&quot;, &quot;X&quot;, -2, 2, False)
+print(f&quot;minimax: {value} ({positions} positions)&quot;)
+positions = 0
+value = search(&quot;.........&quot;, &quot;X&quot;, -2, 2, True)
+print(f&quot;alpha-beta: {value} ({positions} positions)&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 九格用位元記；分數站在「現在輪到的人」這邊看，換人就把 α、β 對調再加負號
+LINES = [0o007, 0o070, 0o700, 0o111, 0o222, 0o444, 0o421, 0o124]
+positions = 0
+
+
+def has_line(pieces):
+    for line in LINES:
+        if pieces &amp; line == line:
+            return True
+    return False
+
+
+def search(me, other, alpha, beta, prune):
+    global positions
+    positions += 1
+    if has_line(other):
+        return -1
+    if me | other == 0o777:
+        return 0
+    best = -2
+    for i in range(9):
+        cell = 1 &lt;&lt; i
+        if (me | other) &amp; cell:
+            continue
+        value = -search(other, me | cell, -beta, -alpha, prune)
+        if value &gt; best:
+            best = value
+        if best &gt; alpha:
+            alpha = best
+        if prune and alpha &gt;= beta:
+            break
+    return best
+
+
+value = search(0, 0, -2, 2, False)
+print(f&quot;minimax: {value} ({positions} positions)&quot;)
+positions = 0
+value = search(0, 0, -2, 2, True)
+print(f&quot;alpha-beta: {value} ({positions} positions)&quot;)</pre><p class="cr-out mono">輸出：minimax: 0 (549946 positions)
+alpha-beta: 0 (18297 positions)</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 你已經算完第一種走法，最差有 4 分。現在看第二種走法，對手的回應一個一個打開，依序是 7、6、4、1。看到第幾個的時候可以停？</p><ol class="cr-try-opts"><li>第 1 個</li><li>第 2 個</li><li>第 3 個</li><li>要全部看完</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 同一棵樹，用極小極大算出來是 3 分。改用 α-β 剪枝，會得到幾分？</p><ol class="cr-try-opts"><li>一定是 3 分</li><li>可能比 3 分高</li><li>可能比 3 分低</li><li>看剪掉多少而定</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 想讓剪枝剪掉更多，寫下棋程式的時候可以怎麼做？</p><ol class="cr-try-opts"><li>先看比較可能是好棋的走法，例如吃掉對方的棋</li><li>把走法的順序打亂</li><li>先看最差的走法</li><li>多想幾步</li></ol></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>每一步有 b 種走法、往後想 m 步，最壞（順序最差，完全剪不掉）</td><td class="mono">O(b^m)</td></tr><tr><td>每次都先看到最好的走法</td><td class="mono">O(b^(m/2))</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">第二間餐廳的兩百則評價不用看，因為第一則就確定它比第一間差了。α-β 剪枝做的是同一件事，省下來的時間可以拿去往後多想好幾步。下次在好幾個選擇裡挑，先把看起來最好的那個算清楚，其他的只要一露出「比它差」的證據，就可以放心跳過。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reasoning under Uncertainty　不確定的推理｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="不確定的推理（Reasoning under Uncertainty）：信箱收到一封信，標題寫著「免費」。是垃圾信嗎？很像。可是朋友也會寫「我多一張免費的票，要不要一起去」。信箱不能把有「免費」的都丟掉，也不能都留下來，它要怎麼決定？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/uncertainty.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/uncertainty.html">
+<meta property="og:title" content="Reasoning under Uncertainty　不確定的推理｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="不確定的推理（Reasoning under Uncertainty）：信箱收到一封信，標題寫著「免費」。是垃圾信嗎？很像。可是朋友也會寫「我多一張免費的票，要不要一起去」。信箱不能把有「免費」的都丟掉，也不能都留下來，它要怎麼決定？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Reasoning under Uncertainty 不確定的推理","description":"不確定的推理（Reasoning under Uncertainty）：信箱收到一封信，標題寫著「免費」。是垃圾信嗎？很像。可是朋友也會寫「我多一張免費的票，要不要一起去」。信箱不能把有「免費」的都丟掉，也不能都留下來，它要怎麼決定？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/uncertainty.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item on" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Reasoning under Uncertainty　不確定的推理</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">不確定的推理，是把「相信到什麼程度」寫成機率，每多看到一項證據，就把這個機率往上或往下修。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">信箱收到一封信，標題寫著「免費」。是垃圾信嗎？很像。可是朋友也會寫「我多一張免費的票，要不要一起去」。信箱不能把有「免費」的都丟掉，也不能都留下來，它要怎麼決定？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>假設你收過的 100 封信裡，40 封是垃圾信，60 封是正常信。40 封垃圾信裡有 20 封寫了「免費」，60 封正常信裡只有 3 封寫了。現在來了一封寫著「免費」的信，它是垃圾信的機會有多大？</p><p>有人會說 40%，因為 100 封裡有 40 封是垃圾信。也有人會說 50%，因為垃圾信裡有一半寫了「免費」。試試看換一個方法：先只留下寫了「免費」的信，一共 20 加 3 是 23 封，裡面有 20 封是垃圾信，所以是 20 ÷ 23，大約 87%。</p><blockquote class="cr-quote">每看到一項證據，就只留下符合它的那些，再看裡面各占多少。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>擋垃圾信：每個字、寄件人、連結都是一項證據，合起來算出一個機率，超過一定的程度才丟進垃圾信匣。</li><li>天氣預報：降雨機率 70% 不是在猜會不會下，是照目前看到的雲和氣壓，相信到七成。</li><li>看檢查報告：檢查結果是陽性，有沒有真的生病，還要看這個病本來有多少人得，和檢查多常弄錯。</li><li>自駕車判斷前面是什麼：鏡頭說七成像行人，雷達說那邊有東西在動，兩項合起來，就更確定要停。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>上一頁的規則不是成立就是不成立。可是「有免費就是垃圾信」有時候對、有時候錯，寫成規則只會一直加例外。換一種寫法：不說「是」或「不是」，只說「有幾成可能」。</p><p>還沒看到證據之前相信的程度，叫先驗機率（prior）；看到證據之後修正過的，叫後驗機率（posterior）。這一次的後驗機率，就是下一項證據進來之前的先驗機率，所以可以一項接一項算下去。</p><p>從「垃圾信裡有幾成寫了免費」，算出「寫了免費的信有幾成是垃圾信」，這個倒過來算的方法叫貝氏定理（Bayes’ theorem），名字來自十八世紀的英國牧師貝葉斯（Thomas Bayes）。這兩個比例常常差很多，不能互相代替。</p><p>一次有好幾項證據的時候，最省事的假設是「它們互相不影響」，每一項直接乘上去就好，叫單純貝氏（naive Bayes）。現實裡它們當然會互相影響，但是這樣算很快，擋垃圾信也夠好用。要把誰影響誰畫清楚，就要用貝氏網路（Bayesian network）：每件事是一個點，箭頭代表影響。</p><p>算出機率之後，還要決定超過多少才動手，這要看錯了會怎樣。把朋友的信丟掉，比放一封垃圾信進來更糟，所以信箱通常很確定才丟。換成火災警報就反過來，寧可多響幾次。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>垃圾信有一半寫了「免費」，所以寫了「免費」的信有一半是垃圾信</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>這是兩個不同的問題。開頭的例子裡，前面那個是 50%，後面那個是 87%。要倒過來算，還得知道正常信有多少也寫了。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>檢查的準確率有九成，結果是陽性就有九成的機會生病</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還要看這個病有多常見。得的人很少的時候，被弄錯的健康人加起來，可能比真的生病的還多。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>機率 87% 的信最後是正常信，代表算錯了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>87% 的意思是這樣的信 100 封裡大約有 13 封是正常的，這封剛好是其中一封。要看很多封合起來準不準。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>看到一項很強的證據，就可以不管其他的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>沙盒裡光看「免費」有 87%，再看到寄件人是朋友，就掉到 31%。每一項都要算進去。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 每項證據在垃圾信、正常信裡各出現幾成 */
+typedef struct { const char *name; double junk, normal; } Clue;
+
+int main(void) {
+    const Clue clues[] = {{&quot;free&quot;, 0.5, 0.05}, {&quot;friend&quot;, 0.05, 0.75}, {&quot;link&quot;, 0.6, 0.1}};
+    double belief = 0.4;                               /* 還沒看證據：100 封裡 40 封是垃圾信 */
+    printf(&quot;start: %.0f%%\n&quot;, belief * 100);
+    for (int i = 0; i &lt; 3; i++) {
+        double if_junk = belief * clues[i].junk;       /* 是垃圾信，而且看得到這項證據 */
+        double if_normal = (1 - belief) * clues[i].normal;
+        belief = if_junk / (if_junk + if_normal);      /* 只看留下來的，垃圾信占多少 */
+        printf(&quot;%s: %.0f%%\n&quot;, clues[i].name, belief * 100);
+    }
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 只用整數：不算機率，算兩邊各剩下幾封。成數寫成百分之幾，乘完不除，比例還是一樣 */
+int main(void) {
+    const char *names[] = {&quot;free&quot;, &quot;friend&quot;, &quot;link&quot;};
+    const long long junk_rate[] = {50, 5, 60}, normal_rate[] = {5, 75, 10};
+    long long junk = 40, normal = 60;
+    printf(&quot;start: %lld%%\n&quot;, junk * 100 / (junk + normal));
+    for (int i = 0; i &lt; 3; i++) {
+        junk *= junk_rate[i];
+        normal *= normal_rate[i];
+        long long total = junk + normal;
+        printf(&quot;%s: %lld%%\n&quot;, names[i], (junk * 200 + total) / (total * 2));   /* 四捨五入 */
+    }
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 每項證據在垃圾信、正常信裡各出現幾成
+struct Clue { std::string name; double junk, normal; };
+
+int main() {
+    const std::vector&lt;Clue&gt; clues = {{&quot;free&quot;, 0.5, 0.05}, {&quot;friend&quot;, 0.05, 0.75}, {&quot;link&quot;, 0.6, 0.1}};
+    double belief = 0.4;  // 還沒看證據：100 封裡 40 封是垃圾信
+    std::cout &lt;&lt; &quot;start: &quot; &lt;&lt; std::round(belief * 100) &lt;&lt; &quot;%\n&quot;;
+    for (const Clue &amp;clue : clues) {
+        double if_junk = belief * clue.junk;  // 是垃圾信，而且看得到這項證據
+        double if_normal = (1 - belief) * clue.normal;
+        belief = if_junk / (if_junk + if_normal);  // 只看留下來的，垃圾信占多少
+        std::cout &lt;&lt; clue.name &lt;&lt; &quot;: &quot; &lt;&lt; std::round(belief * 100) &lt;&lt; &quot;%\n&quot;;
+    }
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 只用整數：不算機率，算兩邊各剩下幾封。成數寫成百分之幾，乘完不除，比例還是一樣
+int main() {
+    const char *names[] = {&quot;free&quot;, &quot;friend&quot;, &quot;link&quot;};
+    const long long junk_rate[] = {50, 5, 60}, normal_rate[] = {5, 75, 10};
+    long long junk = 40, normal = 60;
+    std::cout &lt;&lt; &quot;start: &quot; &lt;&lt; junk * 100 / (junk + normal) &lt;&lt; &quot;%\n&quot;;
+    for (int i = 0; i &lt; 3; i++) {
+        junk *= junk_rate[i];
+        normal *= normal_rate[i];
+        long long total = junk + normal;
+        std::cout &lt;&lt; names[i] &lt;&lt; &quot;: &quot; &lt;&lt; (junk * 200 + total) / (total * 2) &lt;&lt; &quot;%\n&quot;;  // 四捨五入
+    }
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.List;
+
+public class Main {
+    // 每項證據在垃圾信、正常信裡各出現幾成
+    record Clue(String name, double junk, double normal) {}
+
+    public static void main(String[] args) {
+        List&lt;Clue&gt; clues = List.of(new Clue(&quot;free&quot;, 0.5, 0.05), new Clue(&quot;friend&quot;, 0.05, 0.75), new Clue(&quot;link&quot;, 0.6, 0.1));
+        double belief = 0.4;  // 還沒看證據：100 封裡 40 封是垃圾信
+        System.out.println(&quot;start: &quot; + Math.round(belief * 100) + &quot;%&quot;);
+        for (Clue clue : clues) {
+            double ifJunk = belief * clue.junk();  // 是垃圾信，而且看得到這項證據
+            double ifNormal = (1 - belief) * clue.normal();
+            belief = ifJunk / (ifJunk + ifNormal);  // 只看留下來的，垃圾信占多少
+            System.out.println(clue.name() + &quot;: &quot; + Math.round(belief * 100) + &quot;%&quot;);
+        }
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 只用整數：不算機率，算兩邊各剩下幾封。成數寫成百分之幾，乘完不除，比例還是一樣
+    public static void main(String[] args) {
+        String[] names = {&quot;free&quot;, &quot;friend&quot;, &quot;link&quot;};
+        long[] junkRate = {50, 5, 60}, normalRate = {5, 75, 10};
+        long junk = 40, normal = 60;
+        System.out.println(&quot;start: &quot; + junk * 100 / (junk + normal) + &quot;%&quot;);
+        for (int i = 0; i &lt; 3; i++) {
+            junk *= junkRate[i];
+            normal *= normalRate[i];
+            long total = junk + normal;
+            System.out.println(names[i] + &quot;: &quot; + (junk * 200 + total) / (total * 2) + &quot;%&quot;);  // 四捨五入
+        }
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 每項證據在垃圾信、正常信裡各出現幾成
+CLUES = {&quot;free&quot;: (0.5, 0.05), &quot;friend&quot;: (0.05, 0.75), &quot;link&quot;: (0.6, 0.1)}
+
+belief = 0.4  # 還沒看證據：100 封裡 40 封是垃圾信
+print(f&quot;start: {belief:.0%}&quot;)
+for name, (junk, normal) in CLUES.items():
+    if_junk = belief * junk  # 是垃圾信，而且看得到這項證據
+    if_normal = (1 - belief) * normal
+    belief = if_junk / (if_junk + if_normal)  # 只看留下來的，垃圾信占多少
+    print(f&quot;{name}: {belief:.0%}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 只用整數：不算機率，算兩邊各剩下幾封。成數寫成百分之幾，乘完不除，比例還是一樣
+NAMES = [&quot;free&quot;, &quot;friend&quot;, &quot;link&quot;]
+JUNK_RATE = [50, 5, 60]
+NORMAL_RATE = [5, 75, 10]
+
+junk, normal = 40, 60
+print(f&quot;start: {junk * 100 // (junk + normal)}%&quot;)
+for i in range(3):
+    junk *= JUNK_RATE[i]
+    normal *= NORMAL_RATE[i]
+    total = junk + normal
+    print(f&quot;{NAMES[i]}: {(junk * 200 + total) // (total * 2)}%&quot;)  # 四捨五入</pre><p class="cr-out mono">輸出：start: 40%
+free: 87%
+friend: 31%
+link: 73%</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 換成另一個信箱：100 封信裡只有 10 封是垃圾信，90 封正常。10 封垃圾信裡有 5 封寫了「免費」，90 封正常信裡也有 5 封寫了。來了一封寫著「免費」的信，它是垃圾信的機會是？</p><ol class="cr-try-opts"><li>10%</li><li>50%</li><li>87%</li><li>5%</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 工廠做了 1,000 個零件，10 個是壞的。檢查機碰到壞的，十個有九個會響；碰到好的，也有十分之一會誤響。機器響了，這個零件真的壞掉的機會大約是？</p><ol class="cr-try-opts"><li>90%</li><li>50%</li><li>8%</li><li>1%</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 寄件人是聯絡人，為什麼會讓「是垃圾信」的機率往下掉？</p><ol class="cr-try-opts"><li>因為聯絡人不會寄垃圾信</li><li>因為正常信裡這種情況比垃圾信常見很多</li><li>因為信箱規定聯絡人的信都要留</li><li>因為證據越多，機率一定越低</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">信箱不是看到「免費」就下結論，它把每一項證據都算進去：「免費」讓機率往上，寄件人是朋友讓機率往下，最後看停在哪裡。下次聽到一個消息半信半疑，也可以這樣想：這種事本來常不常見？如果是假的，我還會看到這項證據嗎？證據一多，相信的程度就會自己往一邊靠。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

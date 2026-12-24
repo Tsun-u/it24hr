@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimax　對弈：極小極大｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="對弈：極小極大（Minimax）：跟朋友玩井字遊戲，你看到一格可以把兩個連在一起，開心地放下去。下一秒，對方就連成三個了。跟電腦玩卻從來贏不了它，它到底多看了什麼？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/minimax.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/minimax.html">
+<meta property="og:title" content="Minimax　對弈：極小極大｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="對弈：極小極大（Minimax）：跟朋友玩井字遊戲，你看到一格可以把兩個連在一起，開心地放下去。下一秒，對方就連成三個了。跟電腦玩卻從來贏不了它，它到底多看了什麼？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Minimax 對弈：極小極大","description":"對弈：極小極大（Minimax）：跟朋友玩井字遊戲，你看到一格可以把兩個連在一起，開心地放下去。下一秒，對方就連成三個了。跟電腦玩卻從來贏不了它，它到底多看了什麼？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/minimax.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item on" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Minimax　對弈：極小極大</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">極小極大（minimax）是兩個人輪流走的遊戲的選法：假設對手每次都挑對我最不利的，我再從剩下的結果裡挑最好的。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">跟朋友玩井字遊戲，你看到一格可以把兩個連在一起，開心地放下去。下一秒，對方就連成三個了。跟電腦玩卻從來贏不了它，它到底多看了什麼？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>現在輪到你走，有兩種選擇。走左邊，對手接下來可以讓你拿 9 分，也可以讓你只拿 1 分。走右邊，對手可以讓你拿 6 分，也可以讓你拿 5 分。對手想讓你的分數越低越好，你走哪一邊？</p><p>看到 9 分很容易就走左邊。可是下一步輪到對手，他不會讓你拿到 9 分，你真正會拿到的是 1 分。右邊最差也有 5 分。前面幾頁的搜尋每一步都由自己決定，這裡有一半的步是別人走的。</p><blockquote class="cr-quote">先替對手想他會怎麼走，再決定自己這一步。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>井字遊戲：從空的棋盤想到底，一共要看 549,946 個局面，電腦一下子就看完了。兩邊都不犯錯，結果一定是平手。</li><li>西洋棋、象棋、五子棋的程式：想不到底，就往後想固定的幾步，再替那時候的局面打分數。</li><li>遊戲裡的電腦對手：把往後想的步數調少，就變成比較好對付的難度。</li><li>兩邊利益相反的安排：安全檢查要排在哪裡，想躲的人一定會挑最弱的那一個，所以要比的是每一種排法最弱的地方。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>兩個人輪流走、一個人的好處就是另一個人的壞處，在這種遊戲裡找走法，叫對抗搜尋（adversarial search）。把每一種走法畫成一條線，就會長出一棵棋局樹：一層是我選，下一層是對手選，一直到棋局結束，每一個結局有一個分數。</p><p>分數從最底下往上算。輪到對手的那一層，他會挑分數最小的，所以把底下最小的數字寫上去；輪到我的那一層，挑最大的寫上去。一層取最小、一層取最大，名字就是這樣來的。算到最上面，就知道現在該走哪一步，最差會拿到多少。</p><p>它假設對手每一步都走得最好。對手其實會犯錯的話，你只會拿到更多，不會更少。所以極小極大給的是保底：不管對手多厲害，至少有這麼多。</p><p>麻煩的是樹長得太快。井字遊戲還能一路看到底，西洋棋每一步平均有三十幾種走法，兩邊各走幾步就看不完了。所以真正的下棋程式只往後想固定的步數，再用一個評估函數（evaluation function）替局面估分數，例如棋子還剩幾個、王安不安全。這個評估函數，現在常常是用學的。</p><p>它把每一條路都走到底再回頭，走法跟深度優先搜尋和回溯一樣，寫成遞迴最自然。 <a class="cr-link cr-see" href="../ds/graph.html" target="_blank" rel="noopener">→ 圖</a><a class="cr-link cr-see" href="../algorithms/backtracking.html" target="_blank" rel="noopener">→ 回溯</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>挑底下分數最大的那條路走</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那個分數要對手配合才拿得到。輪到他的時候，他會挑對你最小的那一個，所以要先替他算完再挑。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>對手比較弱，這個方法就不能用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還是能用，保底的分數不會變差。只是對手常犯錯的時候，它不會特地去設陷阱贏更多。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>想得越多步，就一定下得越好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>通常會比較好，但是分數打得不準，想再多步也會選錯。步數和打分數的方法要一起看。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有骰子或看不到對方手牌的遊戲也可以直接用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>擲骰子不是誰選的，看不到的牌也沒辦法一一替對手決定。這些要把「有幾成機會」算進去，要用別的方法。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+const int lines[8][3] = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+int positions;   /* 一共看了幾個局面 */
+
+/* X 連成線是 1、O 連成線是 -1、都沒有是 0 */
+int winner(const char *board) {
+    for (int i = 0; i &lt; 8; i++) {
+        char a = board[lines[i][0]];
+        if (a != '.' &amp;&amp; a == board[lines[i][1]] &amp;&amp; a == board[lines[i][2]]) return a == 'X' ? 1 : -1;
+    }
+    return 0;
+}
+
+int minimax(char *board, char turn) {
+    positions++;
+    int result = winner(board);
+    if (result != 0 || strchr(board, '.') == NULL) return result;
+    int best = turn == 'X' ? -2 : 2;                /* X 要最大、O 要最小 */
+    for (int i = 0; i &lt; 9; i++) {
+        if (board[i] != '.') continue;
+        board[i] = turn;
+        int value = minimax(board, turn == 'X' ? 'O' : 'X');
+        board[i] = '.';                             /* 試完要還原 */
+        if (turn == 'X' ? value &gt; best : value &lt; best) best = value;
+    }
+    return best;
+}
+
+int main(void) {
+    char empty[] = &quot;.........&quot;, corner[] = &quot;X.O.O...X&quot;, edge[] = &quot;XO..O...X&quot;;
+    int value = minimax(empty, 'X');
+    printf(&quot;empty board: %d (%d positions)\n&quot;, value, positions);
+    printf(&quot;O replies at a corner: %d\n&quot;, minimax(corner, 'X'));
+    printf(&quot;O replies at an edge: %d\n&quot;, minimax(edge, 'X'));
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 九格用一個整數的九個位元記：第 i 位是 1，代表那一格有放。X、O 各一個整數 */
+const int lines[8] = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+int positions;
+
+int has_line(int pieces) {
+    for (int i = 0; i &lt; 8; i++) if ((pieces &amp; lines[i]) == lines[i]) return 1;
+    return 0;
+}
+
+/* 分數站在「現在輪到的人」這邊看：贏是 1、輸是 -1，所以換人的時候加一個負號就好 */
+int negamax(int me, int other) {
+    positions++;
+    if (has_line(other)) return -1;                 /* 對方上一步剛連成線 */
+    if ((me | other) == 0777) return 0;             /* 九格都滿了 */
+    int best = -2;
+    for (int i = 0; i &lt; 9; i++) {
+        int cell = 1 &lt;&lt; i;
+        if ((me | other) &amp; cell) continue;
+        int value = -negamax(other, me | cell);
+        if (value &gt; best) best = value;
+    }
+    return best;
+}
+
+int main(void) {
+    int value = negamax(0, 0);
+    printf(&quot;empty board: %d (%d positions)\n&quot;, value, positions);
+    int x = 1 &lt;&lt; 0 | 1 &lt;&lt; 8, o = 1 &lt;&lt; 4;            /* X 在兩個對角、O 在中間 */
+    printf(&quot;O replies at a corner: %d\n&quot;, negamax(x, o | 1 &lt;&lt; 2));
+    printf(&quot;O replies at an edge: %d\n&quot;, negamax(x, o | 1 &lt;&lt; 1));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+const int lines[8][3] = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+int positions = 0;  // 一共看了幾個局面
+
+// X 連成線是 1、O 連成線是 -1、都沒有是 0
+int winner(const std::string &amp;board) {
+    for (const auto &amp;line : lines) {
+        char a = board[line[0]];
+        if (a != '.' &amp;&amp; a == board[line[1]] &amp;&amp; a == board[line[2]]) return a == 'X' ? 1 : -1;
+    }
+    return 0;
+}
+
+int minimax(std::string board, char turn) {
+    positions++;
+    int result = winner(board);
+    if (result != 0 || board.find('.') == std::string::npos) return result;
+    int best = turn == 'X' ? -2 : 2;  // X 要最大、O 要最小
+    for (int i = 0; i &lt; 9; i++) {
+        if (board[i] != '.') continue;
+        board[i] = turn;
+        int value = minimax(board, turn == 'X' ? 'O' : 'X');
+        board[i] = '.';               // 試完要還原
+        best = turn == 'X' ? std::max(best, value) : std::min(best, value);
+    }
+    return best;
+}
+
+int main() {
+    int value = minimax(&quot;.........&quot;, 'X');
+    std::cout &lt;&lt; &quot;empty board: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+    std::cout &lt;&lt; &quot;O replies at a corner: &quot; &lt;&lt; minimax(&quot;X.O.O...X&quot;, 'X') &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;O replies at an edge: &quot; &lt;&lt; minimax(&quot;XO..O...X&quot;, 'X') &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 九格用一個整數的九個位元記：第 i 位是 1，代表那一格有放。X、O 各一個整數
+const int lines[8] = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+int positions = 0;
+
+bool has_line(int pieces) {
+    for (int line : lines) if ((pieces &amp; line) == line) return true;
+    return false;
+}
+
+// 分數站在「現在輪到的人」這邊看：贏是 1、輸是 -1，所以換人的時候加一個負號就好
+int negamax(int me, int other) {
+    positions++;
+    if (has_line(other)) return -1;      // 對方上一步剛連成線
+    if ((me | other) == 0777) return 0;  // 九格都滿了
+    int best = -2;
+    for (int i = 0; i &lt; 9; i++) {
+        int cell = 1 &lt;&lt; i;
+        if ((me | other) &amp; cell) continue;
+        int value = -negamax(other, me | cell);
+        if (value &gt; best) best = value;
+    }
+    return best;
+}
+
+int main() {
+    int value = negamax(0, 0);
+    std::cout &lt;&lt; &quot;empty board: &quot; &lt;&lt; value &lt;&lt; &quot; (&quot; &lt;&lt; positions &lt;&lt; &quot; positions)\n&quot;;
+    int x = 1 &lt;&lt; 0 | 1 &lt;&lt; 8, o = 1 &lt;&lt; 4;  // X 在兩個對角、O 在中間
+    std::cout &lt;&lt; &quot;O replies at a corner: &quot; &lt;&lt; negamax(x, o | 1 &lt;&lt; 2) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;O replies at an edge: &quot; &lt;&lt; negamax(x, o | 1 &lt;&lt; 1) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    static final int[][] LINES = {{0,1,2},{3,4,5},{6,7,8},{0,3,6},{1,4,7},{2,5,8},{0,4,8},{2,4,6}};
+    static int positions = 0;  // 一共看了幾個局面
+
+    // X 連成線是 1、O 連成線是 -1、都沒有是 0
+    static int winner(char[] board) {
+        for (int[] line : LINES) {
+            char a = board[line[0]];
+            if (a != '.' &amp;&amp; a == board[line[1]] &amp;&amp; a == board[line[2]]) return a == 'X' ? 1 : -1;
+        }
+        return 0;
+    }
+
+    static int minimax(char[] board, char turn) {
+        positions++;
+        int result = winner(board);
+        if (result != 0 || new String(board).indexOf('.') &lt; 0) return result;
+        int best = turn == 'X' ? -2 : 2;  // X 要最大、O 要最小
+        for (int i = 0; i &lt; 9; i++) {
+            if (board[i] != '.') continue;
+            board[i] = turn;
+            int value = minimax(board, turn == 'X' ? 'O' : 'X');
+            board[i] = '.';               // 試完要還原
+            best = turn == 'X' ? Math.max(best, value) : Math.min(best, value);
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        int value = minimax(&quot;.........&quot;.toCharArray(), 'X');
+        System.out.println(&quot;empty board: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+        System.out.println(&quot;O replies at a corner: &quot; + minimax(&quot;X.O.O...X&quot;.toCharArray(), 'X'));
+        System.out.println(&quot;O replies at an edge: &quot; + minimax(&quot;XO..O...X&quot;.toCharArray(), 'X'));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 九格用一個整數的九個位元記：第 i 位是 1，代表那一格有放。X、O 各一個整數
+    static final int[] LINES = {0007, 0070, 0700, 0111, 0222, 0444, 0421, 0124};
+    static int positions = 0;
+
+    static boolean hasLine(int pieces) {
+        for (int line : LINES) if ((pieces &amp; line) == line) return true;
+        return false;
+    }
+
+    // 分數站在「現在輪到的人」這邊看：贏是 1、輸是 -1，所以換人的時候加一個負號就好
+    static int negamax(int me, int other) {
+        positions++;
+        if (hasLine(other)) return -1;       // 對方上一步剛連成線
+        if ((me | other) == 0777) return 0;  // 九格都滿了
+        int best = -2;
+        for (int i = 0; i &lt; 9; i++) {
+            int cell = 1 &lt;&lt; i;
+            if (((me | other) &amp; cell) != 0) continue;
+            int value = -negamax(other, me | cell);
+            if (value &gt; best) best = value;
+        }
+        return best;
+    }
+
+    public static void main(String[] args) {
+        int value = negamax(0, 0);
+        System.out.println(&quot;empty board: &quot; + value + &quot; (&quot; + positions + &quot; positions)&quot;);
+        int x = 1 &lt;&lt; 0 | 1 &lt;&lt; 8, o = 1 &lt;&lt; 4;  // X 在兩個對角、O 在中間
+        System.out.println(&quot;O replies at a corner: &quot; + negamax(x, o | 1 &lt;&lt; 2));
+        System.out.println(&quot;O replies at an edge: &quot; + negamax(x, o | 1 &lt;&lt; 1));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+positions = 0  # 一共看了幾個局面
+
+
+def winner(board):
+    &quot;&quot;&quot;X 連成線是 1、O 連成線是 -1、都沒有是 0&quot;&quot;&quot;
+    for a, b, c in LINES:
+        if board[a] != &quot;.&quot; and board[a] == board[b] == board[c]:
+            return 1 if board[a] == &quot;X&quot; else -1
+    return 0
+
+
+def minimax(board, turn):
+    global positions
+    positions += 1
+    result = winner(board)
+    if result or &quot;.&quot; not in board:
+        return result
+    other = &quot;O&quot; if turn == &quot;X&quot; else &quot;X&quot;
+    values = [minimax(board[:i] + turn + board[i + 1:], other) for i in range(9) if board[i] == &quot;.&quot;]
+    return max(values) if turn == &quot;X&quot; else min(values)  # X 要最大、O 要最小
+
+
+value = minimax(&quot;.........&quot;, &quot;X&quot;)
+print(f&quot;empty board: {value} ({positions} positions)&quot;)
+print(&quot;O replies at a corner:&quot;, minimax(&quot;X.O.O...X&quot;, &quot;X&quot;))
+print(&quot;O replies at an edge:&quot;, minimax(&quot;XO..O...X&quot;, &quot;X&quot;))</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 九格用一個整數的九個位元記：第 i 位是 1，代表那一格有放。X、O 各一個整數
+LINES = [0o007, 0o070, 0o700, 0o111, 0o222, 0o444, 0o421, 0o124]
+positions = 0
+
+
+def has_line(pieces):
+    for line in LINES:
+        if pieces &amp; line == line:
+            return True
+    return False
+
+
+def negamax(me, other):
+    &quot;&quot;&quot;分數站在「現在輪到的人」這邊看：贏是 1、輸是 -1，所以換人的時候加一個負號就好&quot;&quot;&quot;
+    global positions
+    positions += 1
+    if has_line(other):
+        return -1               # 對方上一步剛連成線
+    if me | other == 0o777:
+        return 0                # 九格都滿了
+    best = -2
+    for i in range(9):
+        cell = 1 &lt;&lt; i
+        if (me | other) &amp; cell:
+            continue
+        value = -negamax(other, me | cell)
+        if value &gt; best:
+            best = value
+    return best
+
+
+value = negamax(0, 0)
+print(f&quot;empty board: {value} ({positions} positions)&quot;)
+x, o = 1 &lt;&lt; 0 | 1 &lt;&lt; 8, 1 &lt;&lt; 4  # X 在兩個對角、O 在中間
+print(&quot;O replies at a corner:&quot;, negamax(x, o | 1 &lt;&lt; 2))
+print(&quot;O replies at an edge:&quot;, negamax(x, o | 1 &lt;&lt; 1))</pre><p class="cr-out mono">輸出：empty board: 0 (549946 positions)
+O replies at a corner: 1
+O replies at an edge: 0</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 輪到你走，有三種選擇，括號裡是對手接下來能讓你拿到的分數。對手會挑對你最不利的，你該走哪一個？</p><ol class="cr-try-opts"><li>左邊（10、2）</li><li>中間（5、4）</li><li>右邊（8、3）</li><li>三個都一樣</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 井字遊戲裡，X 先佔了左上角和右下角，O 在中間，現在輪到 O。範例程式算出 O 走角落是 1、走邊邊是 0（1 是 X 贏、0 是平手）。O 應該走哪裡？</p><ol class="cr-try-opts"><li>角落，因為 1 比較大</li><li>邊邊，因為 0 對 O 比較好</li><li>都可以</li><li>應該投降</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 下棋程式往後想五步就停下來，這時候棋局還沒結束。它要怎麼替這個局面打分數？</p><ol class="cr-try-opts"><li>一律當成平手</li><li>用評估函數估一個分數，例如看剩下的棋子和位置</li><li>隨便給一個數字</li><li>不能停，一定要想到結束</li></ol></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>每一步有 b 種走法、往後想 m 步，要看的局面數</td><td class="mono">O(b^m)</td></tr><tr><td>同樣的情況，要記住的東西（只記目前這條路）</td><td class="mono">O(b × m)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">電腦從來不輸，因為它不只看「我放這裡會連成兩個」，它還替你想了你會怎麼回，再想它自己怎麼回，一直想到棋局結束。下次要跟人談條件、比賽、下棋，也可以先問一句：如果對方選對我最不利的那一種，我手上還剩多少？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

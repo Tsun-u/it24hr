@@ -93,7 +93,7 @@
       { wrong: '向量就是平面上的箭頭，只有兩個分量', right: '箭頭是兩個、三個分量時畫得出來的樣子。分量可以有任意多個，加法和純量乘法的算法都一樣。' },
     ],
     code: {
-      c: `#include <math.h>
+      c: `#include <math.h>   /* 在 Linux 上用 gcc 編譯要加 -lm，才會連結數學函式庫 */
 #include <stdio.h>
 
 int main(void) {

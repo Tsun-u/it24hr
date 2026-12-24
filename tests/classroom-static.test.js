@@ -56,3 +56,17 @@ test('舊網址 csie.html#課/頁 轉到新網址；講義頁的路徑認得出�
   assert.strictEqual(Csie.parsePath('/it24hr/csie/ds/index.html'), null);
   assert.strictEqual(Csie.parsePath('/it24hr/csie.html'), null);
 });
+
+test('頁首的提醒：有寫 notice 的頁，靜態頁在標題後面有那段文字和最後更新日期；沒寫的頁沒有這一塊', () => {
+  const page = Classroom.PAGES.ds.stack;
+  page.notice = { text: '這一頁的內容變動很快，僅供參考。', updated: '2026-12-25' };
+  const html = staticPages().find(p => p.path === 'csie/ds/stack.html').html;
+  delete page.notice;
+  assert.match(html, /<h3 class="cr-title">[^<]*<\/h3>\s*<aside class="cr-notice" role="note"><span>這一頁的內容變動很快，僅供參考。<\/span><span class="cr-notice-date">最後更新：<time datetime="2026-12-25">2026 年 12 月 25 日<\/time><\/span><\/aside>/);
+  for (const p of pages) {
+    const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); if (!m || m[2] === 'index') continue;
+    const notice = Classroom.PAGES[m[1]][m[2]].notice;
+    if (!notice) { assert.ok(!p.html.includes('cr-notice'), `${p.path} 沒寫 notice 卻有提醒`); continue; }
+    assert.ok(p.html.includes(notice.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) && p.html.includes(`<time datetime="${notice.updated}">`), `${p.path} 少了提醒或日期`);
+  }
+});

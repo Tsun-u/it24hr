@@ -12,6 +12,7 @@ const RUNNERS = {
   js: (dir, src, stdin) => { fs.writeFileSync(path.join(dir, 'main.js'), src); return run('node', ['main.js'], dir, stdin); },
   // 原始檔是 UTF-8（範例有中文註解）；JDK 17 以前的 javac 預設用系統編碼讀，要明講
   java: (dir, src, stdin) => { fs.writeFileSync(path.join(dir, 'Main.java'), src); run('javac', ['-encoding', 'UTF-8', 'Main.java'], dir); return run('java', ['-cp', dir, 'Main'], dir, stdin); },
+  // -lm：Linux 的 gcc 要另外連數學函式庫（sqrt 等），放在原始檔後面；MinGW 也接受
   c: (dir, src, stdin) => { fs.writeFileSync(path.join(dir, 'main.c'), src); run('gcc', ['-std=c11', '-o', 'main.exe', 'main.c', '-lm'], dir); return run(path.join(dir, 'main.exe'), [], dir, stdin); },
   cpp: (dir, src, stdin) => { fs.writeFileSync(path.join(dir, 'main.cpp'), src); run('g++', ['-std=c++17', '-o', 'main.exe', 'main.cpp'], dir); return run(path.join(dir, 'main.exe'), [], dir, stdin); },
 };
