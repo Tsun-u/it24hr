@@ -38,7 +38,7 @@
       'App 平常住在櫃子裡。打開 App，是從櫃子拿一份攤到桌面上；滑掉 App，是把桌面上那一份收走，櫃子裡的還在，所以下次照樣打得開。拍好的照片和影片也收進櫃子。櫃子塞滿了，手機就說「儲存空間不足」，這時候桌面收得再乾淨，櫃子也不會多出位子。',
       { text: '那桌面滿了會怎樣？手機多半會自己把比較久沒用的 App 收掉，騰出位子給你正在用的，所以切回去的時候，它有時要重新載入。電腦則常把暫時用不到的部分先搬去櫃子，要用再搬回來。櫃子比桌面慢很多，搬來搬去的時候，你就會覺得卡。', see: 'os/page_replacement' },
       { text: '既然桌面比較快，為什麼不全部都做成桌面？因為記憶體比較貴，而且一斷電，裡面的東西就不見了。儲存裝置慢一些，但同樣的錢買得到大得多的容量，關機之後東西也還在。兩種各有拿手的事，所以一台機器裡兩種都放。', see: 'co/cache' },
-      '看規格的時候，常會看到「8GB／256GB」這樣兩個數字。小的那個是記憶體，大的那個是儲存空間。',
+      { text: '看規格的時候，常會看到「8GB／256GB」這樣兩個數字。小的那個是記憶體，大的那個是儲存空間。', see: 'specs' },
     ],
     // 桌面和櫃子的沙盒：開 App 拿一份到桌面，滿了就收掉最久沒用的；影片放進櫃子，放不下就是「儲存空間不足」
     sandbox: {
@@ -143,7 +143,7 @@
       const W = 320, H = 264; const svg = svgEl(W, H); const rc = rough.svg(svg);
       const TOP = 52, ROW = 34, GAP = 4, DESK_X = 12, DESK_W = 104, SHELF_X = 140, SHELF_W = 168;
       const box = (x, y, w, fill, seed, text) => {
-        svg.append(rc.rectangle(x, y, w, ROW - GAP, { stroke: INK, fill, fillStyle: 'solid', roughness: 0.7, seed }));
+        svg.append(rc.rectangle(x, y, w, ROW - GAP, { stroke: INK, strokeWidth: 1.4, fill, fillStyle: 'solid', roughness: 0.9, seed }));
         if (text) svgText(svg, x + w / 2, y + (ROW - GAP) / 2, text, 13);
       };
       const full = s.error === 'full', touched = (name) => s.changed.includes(name);
