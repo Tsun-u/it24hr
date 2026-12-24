@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proposition &amp; Truth Table　命題與真值表｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="命題與真值表（Proposition &amp; Truth Table）：領錢要卡片對，而且密碼也對。進大樓刷卡或者按密碼，一種就行。兩句話各有四種情況，哪幾種過得了，可以列成一張表。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/proposition.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/proposition.html">
+<meta property="og:title" content="Proposition &amp; Truth Table　命題與真值表｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="命題與真值表（Proposition &amp; Truth Table）：領錢要卡片對，而且密碼也對。進大樓刷卡或者按密碼，一種就行。兩句話各有四種情況，哪幾種過得了，可以列成一張表。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Proposition & Truth Table 命題與真值表","description":"命題與真值表（Proposition & Truth Table）：領錢要卡片對，而且密碼也對。進大樓刷卡或者按密碼，一種就行。兩句話各有四種情況，哪幾種過得了，可以列成一張表。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/proposition.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item on" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Proposition &amp; Truth Table　命題與真值表</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">命題（proposition）是一句只有「對」或「錯」兩種可能的話。真值表（truth table）把幾個命題所有的對錯組合列出來，一列是一種情況。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">領錢要卡片對，而且密碼也對。進大樓刷卡或者按密碼，一種就行。兩句話各有四種情況，哪幾種過得了，可以列成一張表。</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>「現在在下雨」「2 + 2 = 5」都是命題：一句是對是錯要看窗外，一句一定是錯的，但它們都只有對、錯兩種可能。「幾點了？」「請關門」不是命題，問句和請求沒有對錯。「x &gt; 3」在還不知道 x 是多少之前也不是命題。</p><p>一個命題是對的，就說它的真值是真（true，寫成 T）；是錯的，真值是假（false，寫成 F）。習慣上用大寫字母 P、Q 代表命題，這樣不管句子內容是什麼，都可以用同一套規則算。</p><p>用三個連接詞把命題接起來，就得到新的命題。否定 ¬P（not）：P 是真它就是假，P 是假它就是真。且 P ∧ Q（and）：兩個都是真才是真。或 P ∨ Q（or）：至少一個是真就是真，兩個都是真的時候也是真。開頭的領錢是「卡片對 ∧ 密碼對」，門禁是「刷卡 ∨ 按密碼」。</p><p>真值表把所有情況列完。兩個命題各有真、假兩種可能，所以有 2 × 2 = 4 列；三個命題有 2 × 2 × 2 = 8 列；n 個命題有 2ⁿ 列。式子比較長的時候，先算括號裡面的，¬ 只管緊接在它後面的那一個。</p><p>兩個式子的真值表每一列結果都一樣，就說它們邏輯等價（logically equivalent），寫成 ≡。最常用的一組是笛摩根定律（De Morgan's laws）：¬(P ∧ Q) ≡ ¬P ∨ ¬Q，¬(P ∨ Q) ≡ ¬P ∧ ¬Q。白話是：否定要分給括號裡的每一個，而且「且」和「或」要互換。</p><p>不管 P 是真是假，結果永遠是真的式子叫恆真句（tautology），例如 P ∨ ¬P。永遠是假的叫矛盾（contradiction），例如 P ∧ ¬P。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>「或者」是二選一，兩個都對就不算</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>邏輯的「或」包含兩個都對的情況：P、Q 都是 T 時 P ∨ Q 是 T。日常說「咖啡或紅茶」的那種二選一另外有名字，叫互斥或（exclusive or，XOR）。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>¬(P ∧ Q) 就是 ¬P ∧ ¬Q，把否定分進去就好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>否定分進去的時候，「且」要換成「或」：¬(P ∧ Q) ≡ ¬P ∨ ¬Q。「不是兩個都對」的意思是至少有一個錯，不一定兩個都錯。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>錯的句子不是命題</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>「2 + 2 = 5」是命題，它的真值是假。是不是命題看的是有沒有對錯可言，跟它對不對沒有關係。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>三個命題的真值表有 6 列</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每多一個命題，列數乘以 2：三個命題是 2 × 2 × 2 = 8 列，不是 2 × 3。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>程式裡 a &amp;&amp; b || c 是從左到右隨便算</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>多數語言裡「而且」比「或者」先算，a &amp;&amp; b || c 是 (a &amp;&amp; b) || c。寫的時候加上括號，讀的人不用背順序。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：用真值表檢查笛摩根定律 ¬(P ∧ Q) ≡ ¬P ∨ ¬Q</p><ol class="cr-steps"><li><div class="cr-lines mono">P  Q  |  P∧Q
+T  T  |   T
+T  F  |   F
+F  T  |   F
+F  F  |   F</div><p class="cr-step-why">先列出 P、Q 的四種組合，算括號裡面的 P ∧ Q：只有兩個都是 T 的那一列是 T。</p></li><li><div class="cr-lines mono">P  Q  |  ¬(P∧Q)
+T  T  |    F
+T  F  |    T
+F  T  |    T
+F  F  |    T</div><p class="cr-step-why">左邊的式子是把上一欄整欄反過來。</p></li><li><div class="cr-lines mono">P  Q  |  ¬P  ¬Q  |  ¬P∨¬Q
+T  T  |  F   F   |    F
+T  F  |  F   T   |    T
+F  T  |  T   F   |    T
+F  F  |  T   T   |    T</div><p class="cr-step-why">右邊的式子先各自否定，再用「或」接起來：¬P、¬Q 至少一個是 T 就是 T。</p></li></ol><p class="cr-example-answer">兩邊的最後一欄都是 F、T、T、T，四列完全一樣，所以 ¬(P ∧ Q) ≡ ¬P ∨ ¬Q。</p></div><div class="cr-example"><p class="cr-sub">例題 2：折扣規則寫的是「不是（會員而且消費滿千）就收運費」，什麼人要付運費？</p><ol class="cr-steps"><li><div class="cr-lines">P：是會員　　Q：消費滿千</div><p class="cr-step-why">先把句子裡的兩個條件各用一個字母代表。</p></li><li><div class="cr-lines">收運費 ≡ ¬(P ∧ Q)</div><p class="cr-step-why">「不是（……而且……）」就是把整個括號否定。</p></li><li><div class="cr-lines">¬(P ∧ Q) ≡ ¬P ∨ ¬Q</div><p class="cr-step-why">用笛摩根定律把否定分進去，「且」換成「或」。</p></li></ol><p class="cr-example-answer">不是會員，或者沒有滿千，只要符合一個就要付運費。只有「是會員而且滿千」的人免運。</p></div><div class="cr-example"><p class="cr-sub">例題 3（反過來問）：已知 P ∧ Q 是假，P ∨ Q 是真。P、Q 各是真還是假？</p><ol class="cr-steps"><li><div class="cr-lines">P ∨ Q 是真 → P、Q 至少一個是真</div><p class="cr-step-why">「或」只有兩個都假的時候是假，所以先排除 P、Q 都是假。</p></li><li><div class="cr-lines">P ∧ Q 是假 → P、Q 不是兩個都真</div><p class="cr-step-why">「且」只有兩個都真的時候是真，所以再排除 P、Q 都是真。</p></li><li><div class="cr-lines">剩下：P 真 Q 假，或者 P 假 Q 真</div><p class="cr-step-why">四列真值表去掉第一列和最後一列，剩中間兩列。</p></li></ol><p class="cr-example-answer">一真一假，但從這兩個條件看不出是哪一個真。「至少一個真、而且不是兩個都真」就是日常說的二選一。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 下面哪一句是命題？</p><ol class="cr-try-opts"><li>今天晚餐吃什麼？</li><li>請把門帶上。</li><li>台北 101 有 200 層樓。</li><li>x + 1 = 5</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. P 是真、Q 是假的時候，下面哪一個式子是真？</p><ol class="cr-try-opts"><li>P ∧ Q</li><li>¬P ∨ Q</li><li>¬(P ∨ Q)</li><li>P ∧ ¬Q</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 程式裡有一行條件，想改寫成不用最外面那個驚嘆號的寫法，哪一個跟它等價？</p><div class="cr-lines mono">if (!(age &gt;= 18 || with_parent))</div><ol class="cr-try-opts"><li>age &lt; 18 || !with_parent</li><li>age &lt; 18 &amp;&amp; !with_parent</li><li>age &gt;= 18 &amp;&amp; with_parent</li><li>age &lt; 18 &amp;&amp; with_parent</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    bool values[] = {true, false};
+    int same = 0;
+
+    /* 兩個命題各有真假兩種可能，兩層迴圈列出 4 種組合 */
+    for (int i = 0; i &lt; 2; i++) {
+        for (int j = 0; j &lt; 2; j++) {
+            bool p = values[i], q = values[j];
+            bool left = !(p &amp;&amp; q);   /* ¬(P ∧ Q) */
+            bool right = !p || !q;   /* ¬P ∨ ¬Q */
+            printf(&quot;%c %c -&gt; %c %c\n&quot;, p ? 'T' : 'F', q ? 'T' : 'F', left ? 'T' : 'F', right ? 'T' : 'F');
+            if (left == right) same++;
+        }
+    }
+    printf(&quot;same rows: %d / 4\n&quot;, same);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+char mark(bool value) { return value ? 'T' : 'F'; }
+
+int main() {
+    int same = 0;
+
+    // 兩個命題各有真假兩種可能，兩層迴圈列出 4 種組合
+    for (bool p : {true, false}) {
+        for (bool q : {true, false}) {
+            bool left = !(p &amp;&amp; q);   // ¬(P ∧ Q)
+            bool right = !p || !q;   // ¬P ∨ ¬Q
+            std::cout &lt;&lt; mark(p) &lt;&lt; ' ' &lt;&lt; mark(q) &lt;&lt; &quot; -&gt; &quot; &lt;&lt; mark(left) &lt;&lt; ' ' &lt;&lt; mark(right) &lt;&lt; &quot;\n&quot;;
+            if (left == right) same++;
+        }
+    }
+    std::cout &lt;&lt; &quot;same rows: &quot; &lt;&lt; same &lt;&lt; &quot; / 4\n&quot;;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    static char mark(boolean value) {
+        return value ? 'T' : 'F';
+    }
+
+    public static void main(String[] args) {
+        boolean[] values = {true, false};
+        int same = 0;
+
+        // 兩個命題各有真假兩種可能，兩層迴圈列出 4 種組合
+        for (boolean p : values) {
+            for (boolean q : values) {
+                boolean left = !(p &amp;&amp; q);   // ¬(P ∧ Q)
+                boolean right = !p || !q;   // ¬P ∨ ¬Q
+                System.out.println(mark(p) + &quot; &quot; + mark(q) + &quot; -&gt; &quot; + mark(left) + &quot; &quot; + mark(right));
+                if (left == right) same++;
+            }
+        }
+        System.out.println(&quot;same rows: &quot; + same + &quot; / 4&quot;);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def mark(value):
+    return &quot;T&quot; if value else &quot;F&quot;
+
+
+same = 0
+
+# 兩個命題各有真假兩種可能，兩層迴圈列出 4 種組合
+for p in (True, False):
+    for q in (True, False):
+        left = not (p and q)        # ¬(P ∧ Q)
+        right = (not p) or (not q)  # ¬P ∨ ¬Q
+        print(mark(p), mark(q), &quot;-&gt;&quot;, mark(left), mark(right))
+        if left == right:
+            same += 1
+
+print(f&quot;same rows: {same} / 4&quot;)</pre><p class="cr-out mono">輸出：T T -&gt; F F
+T F -&gt; T T
+F T -&gt; T T
+F F -&gt; T T
+same rows: 4 / 4</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>購物網站勾「免運」和「四星以上」，出來的是兩個條件都符合的商品，這是「而且」。搜尋時打兩個關鍵字中間加 OR，符合任何一個的都會出現，這是「或者」。</li><li>試算表的 AND、OR、NOT 函數：=AND(B2&gt;=60, C2&gt;=60) 兩科都及格才是 TRUE。</li><li>程式的 if 條件：&amp;&amp;（Python 寫 and）是「而且」，||（or）是「或者」，!（not）是「不是」。條件寫錯常常是把這三個接錯了。 <a class="cr-link cr-see" href="../programming/selection.html" target="_blank" rel="noopener">→ 條件判斷</a></li><li>處理器裡最小的零件是邏輯閘：AND 閘兩個輸入都是 1 才輸出 1，OR 閘有一個是 1 就輸出 1。每一個閘的行為就是一張真值表。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">領錢是「而且」，四種情況只有一種過得了；門禁是「或者」，四種裡有三種過得了。下次看到 if 裡面一長串 &amp;&amp; 和 ||、購物網站一口氣勾了三個篩選條件，你就知道：把每個條件的對錯列成表，一列一列算，結果不用猜。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

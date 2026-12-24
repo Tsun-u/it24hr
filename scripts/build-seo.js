@@ -41,7 +41,7 @@ function blocks(list = []) {
 }
 
 // 每頁共用的 <head>：標題、描述、canonical、Open Graph、JSON-LD；資源路徑照頁面深度寫相對路徑
-function head({ file, title, description, type = 'website', jsonld }) {
+function head({ file, title, description, type = 'website', jsonld, styles = [] }) {
   const url = SITE + (file === 'index.html' ? '' : file);
   const rel = up(file);
   return [
@@ -65,6 +65,7 @@ function head({ file, title, description, type = 'website', jsonld }) {
     `<link rel="icon" href="${rel}assets/favicon-32.png" sizes="32x32" type="image/png">`,
     `<link rel="apple-touch-icon" href="${rel}assets/apple-touch-icon.png">`,
     `<link rel="stylesheet" href="${rel}styles.css">`,
+    ...styles.map(s => `<link rel="stylesheet" href="${rel}${s}">`),   // 那一頁另外要的樣式（套件的 CSS）
   ].join('\n');
 }
 
@@ -180,7 +181,7 @@ function classroomPages() {
   const Static = require(file);
   return Static.staticPages().map(p => ({
     file: p.path, heading: p.heading || 'CSIE 課程', main: p.html, mainId: 'csie', mainClass: p.mainClass || 'csie-main',
-    scripts: p.scripts || [], title: p.title, description: p.description, type: p.type || 'article', jsonld: p.jsonld,
+    scripts: p.scripts || [], styles: p.styles || [], title: p.title, description: p.description, type: p.type || 'article', jsonld: p.jsonld,
   }));
 }
 

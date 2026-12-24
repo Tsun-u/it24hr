@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Euler Path　一筆畫與尤拉路徑｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="一筆畫與尤拉路徑（Euler Path）：拿一枝筆寫「日」這個字：筆尖不離開紙，每一段線只能畫一次，畫得出來嗎？換成「田」呢？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/euler_path.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/euler_path.html">
+<meta property="og:title" content="Euler Path　一筆畫與尤拉路徑｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="一筆畫與尤拉路徑（Euler Path）：拿一枝筆寫「日」這個字：筆尖不離開紙，每一段線只能畫一次，畫得出來嗎？換成「田」呢？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Euler Path 一筆畫與尤拉路徑","description":"一筆畫與尤拉路徑（Euler Path）：拿一枝筆寫「日」這個字：筆尖不離開紙，每一段線只能畫一次，畫得出來嗎？換成「田」呢？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/euler_path.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item on" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Euler Path　一筆畫與尤拉路徑</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">尤拉路徑（Euler path，Euler 也譯作歐拉）是把一張圖的每一條邊都剛好走過一次的走法。走完剛好回到出發的點，叫尤拉迴路（Euler circuit）。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">拿一枝筆寫「日」這個字：筆尖不離開紙，每一段線只能畫一次，畫得出來嗎？換成「田」呢？</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>把問題畫成圖（graph）：交叉的地方是點（vertex），連接兩個點的線是邊（edge）。一個點接了幾條邊，叫它的度數（degree）。「日」字有 6 個點、7 條邊，四個角的度數是 2，中間橫線兩端的點度數是 3。</p><p>判斷的方法只看度數是奇數的點有幾個（圖要是連在一起的）。0 個：有尤拉迴路，從哪一點出發都可以，走完回到原點。剛好 2 個：有尤拉路徑，一定要從其中一個出發，在另一個結束。其他情況：一筆畫不完。</p><p>為什麼看奇數？走的時候每經過一個點，都是「從一條邊進來、從另一條邊出去」，一次用掉那個點的兩條邊。所以中途經過的點，邊一定是成對用掉的，度數要是偶數。只有起點（第一步只出去）和終點（最後一步只進來）可以多出一條。</p><p>每條邊有兩端，會讓兩個點的度數各加 1，所以整張圖的度數加起來一定是邊數的兩倍，是偶數。這表示度數是奇數的點一定有偶數個：可能是 0、2、4 個，不會是 1 個或 3 個。</p><p>要小心另一個長得很像的問題：每個「點」剛好經過一次，叫漢米爾頓路徑（Hamiltonian path）。它沒有這種數一數就知道的判斷方法，是有名的難題。 <a class="cr-link cr-see" href="../algorithms/np_complete.html" target="_blank" rel="noopener">→ NP 完全</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>尤拉路徑是每個點都剛好經過一次</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>是每條「邊」剛好走一次，點可以重複經過。每個點剛好經過一次的是漢米爾頓路徑，是另一個問題。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有兩個奇數的點的時候，從哪裡出發都可以</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一定要從其中一個奇數的點出發。從別的點出發，那個點的邊會成對用完，最後一定有邊走不到。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>邊數是偶數的圖就可以一筆畫</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>看的是每個點的度數，不是邊的總數。「田」字有 12 條邊，是偶數，可是有 4 個點的度數是奇數，畫不完。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>可能剛好只有一個點的度數是奇數</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>不可能。所有點的度數加起來是邊數的兩倍，一定是偶數，所以奇數的點一定成雙出現。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每個點的度數都是偶數，就一定能一筆畫完</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還要整張圖是連在一起的。兩個分開的「口」每個點度數都是 2，可是筆不離開紙沒辦法從一個跳到另一個。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：「日」字可以一筆畫完嗎？要從哪裡下筆？</p><ol class="cr-steps"><li><div class="cr-lines">6 個點：四個角，加上中間橫線的左右兩端</div><p class="cr-step-why">先找出所有交叉和轉彎的地方當作點。</p></li><li><div class="cr-lines">四個角：度數 2　　中間兩點：度數 3</div><p class="cr-step-why">數每個點接了幾段線。角只接兩段，中間的點往上、往下、往旁邊各一段。</p></li><li><div class="cr-lines">度數是奇數的點：2 個</div><p class="cr-step-why">剛好 2 個，有尤拉路徑。</p></li></ol><p class="cr-example-answer">可以。要從中間橫線的一端下筆，最後會停在另一端。從角落下筆一定畫不完。</p></div><div class="cr-example"><p class="cr-sub">例題 2：「田」字可以一筆畫完嗎？不行的話，最少要幾筆？</p><ol class="cr-steps"><li><div class="cr-lines">9 個點：四個角、四邊的中點、正中央</div><p class="cr-step-why">一樣先找點。</p></li><li><div class="cr-lines">角：度數 2　　四邊的中點：度數 3　　正中央：度數 4</div><p class="cr-step-why">邊上的中點往兩旁各一段、往中央一段，共三段。</p></li><li><div class="cr-lines">度數是奇數的點：4 個</div><p class="cr-step-why">不是 0 個也不是 2 個，一筆畫不完。</p></li><li><div class="cr-lines">4 ÷ 2 = 2 筆</div><p class="cr-step-why">每一筆有一個起點和一個終點，最多「消掉」兩個奇數的點。4 個奇數的點至少要 2 筆。</p></li></ol><p class="cr-example-answer">不行，最少要 2 筆。</p></div><div class="cr-example"><p class="cr-sub">例題 3（反過來問）：「田」字一筆畫不完。最少要再加幾條線，才能一筆畫完，而且回到起筆的地方？</p><ol class="cr-steps"><li><div class="cr-lines">目標：度數是奇數的點變成 0 個</div><p class="cr-step-why">要畫完又回到起點，需要尤拉迴路，每個點的度數都得是偶數。</p></li><li><div class="cr-lines">加一條線，兩端的點度數各加 1</div><p class="cr-step-why">所以一條線最多把兩個奇數的點變成偶數。</p></li><li><div class="cr-lines">4 個奇數的點 ÷ 2 = 2 條線</div><p class="cr-step-why">四邊的中點兩個兩個連起來，例如上邊中點連左邊中點、右邊中點連下邊中點。</p></li></ol><p class="cr-example-answer">最少 2 條。加完之後每個點的度數都是偶數，從哪裡起筆都能畫完並回到原點。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 一張連在一起的圖有 5 個點，度數分別是 2、2、3、3、4。下面哪一句對？</p><ol class="cr-try-opts"><li>有尤拉迴路</li><li>有尤拉路徑，但沒有尤拉迴路</li><li>兩種都沒有</li><li>這樣的圖不存在</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 有人說他畫了一張圖，裡面剛好有 3 個點的度數是奇數。這句話？</p><ol class="cr-try-opts"><li>可能是真的，只是沒有尤拉路徑</li><li>可能是真的，而且有尤拉路徑</li><li>一定是假的</li><li>要看圖有幾條邊</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 一個社區的街道圖裡，有 6 個路口接了奇數條街。垃圾車想把每條街剛好走一次，最少要分成幾趟（每趟一條不重複的路線）？</p><ol class="cr-try-opts"><li>1 趟</li><li>2 趟</li><li>3 趟</li><li>6 趟</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+/* 一張圖用邊的清單表示，每條邊是兩個字母（兩端的點）。數每個點接了幾條邊，再數其中幾個是奇數 */
+void report(const char *name, const char *edges[], int edge_count) {
+    int degree[26] = {0};
+    for (int i = 0; i &lt; edge_count; i++) {
+        degree[edges[i][0] - 'A']++;
+        degree[edges[i][1] - 'A']++;
+    }
+    int odd = 0;
+    for (int v = 0; v &lt; 26; v++) {
+        if (degree[v] % 2 == 1) odd++;
+    }
+    const char *verdict = odd == 0 ? &quot;circuit&quot; : odd == 2 ? &quot;path&quot; : &quot;none&quot;;
+    printf(&quot;%s: odd vertices %d -&gt; %s\n&quot;, name, odd, verdict);
+}
+
+int main(void) {
+    const char *kou[] = {&quot;AB&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;AC&quot;};
+    const char *ri[] = {&quot;AB&quot;, &quot;AC&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;CE&quot;, &quot;DF&quot;, &quot;EF&quot;};
+    const char *tian[] = {&quot;AB&quot;, &quot;BC&quot;, &quot;DE&quot;, &quot;EF&quot;, &quot;GH&quot;, &quot;HI&quot;, &quot;AD&quot;, &quot;DG&quot;, &quot;BE&quot;, &quot;EH&quot;, &quot;CF&quot;, &quot;FI&quot;};
+    report(&quot;kou&quot;, kou, 4);
+    report(&quot;ri&quot;, ri, 7);
+    report(&quot;tian&quot;, tian, 12);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 一張圖用邊的清單表示，每條邊是兩個字母（兩端的點）。數每個點接了幾條邊，再數其中幾個是奇數
+void report(const std::string &amp;name, const std::vector&lt;std::string&gt; &amp;edges) {
+    std::map&lt;char, int&gt; degree;
+    for (const std::string &amp;edge : edges) {
+        degree[edge[0]]++;
+        degree[edge[1]]++;
+    }
+    int odd = 0;
+    for (const auto &amp;entry : degree) {
+        if (entry.second % 2 == 1) odd++;
+    }
+    std::string verdict = odd == 0 ? &quot;circuit&quot; : odd == 2 ? &quot;path&quot; : &quot;none&quot;;
+    std::cout &lt;&lt; name &lt;&lt; &quot;: odd vertices &quot; &lt;&lt; odd &lt;&lt; &quot; -&gt; &quot; &lt;&lt; verdict &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    report(&quot;kou&quot;, {&quot;AB&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;AC&quot;});
+    report(&quot;ri&quot;, {&quot;AB&quot;, &quot;AC&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;CE&quot;, &quot;DF&quot;, &quot;EF&quot;});
+    report(&quot;tian&quot;, {&quot;AB&quot;, &quot;BC&quot;, &quot;DE&quot;, &quot;EF&quot;, &quot;GH&quot;, &quot;HI&quot;, &quot;AD&quot;, &quot;DG&quot;, &quot;BE&quot;, &quot;EH&quot;, &quot;CF&quot;, &quot;FI&quot;});
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    // 一張圖用邊的清單表示，每條邊是兩個字母（兩端的點）。數每個點接了幾條邊，再數其中幾個是奇數
+    static void report(String name, String[] edges) {
+        Map&lt;Character, Integer&gt; degree = new HashMap&lt;&gt;();
+        for (String edge : edges) {
+            degree.merge(edge.charAt(0), 1, Integer::sum);
+            degree.merge(edge.charAt(1), 1, Integer::sum);
+        }
+        int odd = 0;
+        for (int count : degree.values()) {
+            if (count % 2 == 1) odd++;
+        }
+        String verdict = odd == 0 ? &quot;circuit&quot; : odd == 2 ? &quot;path&quot; : &quot;none&quot;;
+        System.out.println(name + &quot;: odd vertices &quot; + odd + &quot; -&gt; &quot; + verdict);
+    }
+
+    public static void main(String[] args) {
+        report(&quot;kou&quot;, new String[] {&quot;AB&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;AC&quot;});
+        report(&quot;ri&quot;, new String[] {&quot;AB&quot;, &quot;AC&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;CE&quot;, &quot;DF&quot;, &quot;EF&quot;});
+        report(&quot;tian&quot;, new String[] {&quot;AB&quot;, &quot;BC&quot;, &quot;DE&quot;, &quot;EF&quot;, &quot;GH&quot;, &quot;HI&quot;, &quot;AD&quot;, &quot;DG&quot;, &quot;BE&quot;, &quot;EH&quot;, &quot;CF&quot;, &quot;FI&quot;});
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">from collections import Counter
+
+
+def report(name, edges):
+    &quot;&quot;&quot;一張圖用邊的清單表示，每條邊是兩個字母（兩端的點）。數每個點接了幾條邊，再數其中幾個是奇數&quot;&quot;&quot;
+    degree = Counter()
+    for edge in edges:
+        degree[edge[0]] += 1
+        degree[edge[1]] += 1
+    odd = sum(1 for count in degree.values() if count % 2 == 1)
+    verdict = &quot;circuit&quot; if odd == 0 else &quot;path&quot; if odd == 2 else &quot;none&quot;
+    print(f&quot;{name}: odd vertices {odd} -&gt; {verdict}&quot;)
+
+
+report(&quot;kou&quot;, [&quot;AB&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;AC&quot;])
+report(&quot;ri&quot;, [&quot;AB&quot;, &quot;AC&quot;, &quot;BD&quot;, &quot;CD&quot;, &quot;CE&quot;, &quot;DF&quot;, &quot;EF&quot;])
+report(&quot;tian&quot;, [&quot;AB&quot;, &quot;BC&quot;, &quot;DE&quot;, &quot;EF&quot;, &quot;GH&quot;, &quot;HI&quot;, &quot;AD&quot;, &quot;DG&quot;, &quot;BE&quot;, &quot;EH&quot;, &quot;CF&quot;, &quot;FI&quot;])</pre><p class="cr-out mono">輸出：kou: odd vertices 0 -&gt; circuit
+ri: odd vertices 2 -&gt; path
+tian: odd vertices 4 -&gt; none</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>一筆畫的益智遊戲：能不能畫完、該從哪裡下筆，數一下每個點接了幾條線就知道。</li><li>郵差送信、垃圾車收垃圾、剷雪車清馬路，都希望每一條街剛好走一次。街道是邊，路口是點，問的就是有沒有尤拉迴路。</li><li>繪圖機、雷射切割機要畫一個圖案，筆或雷射頭抬起來再放下去都要花時間。圖案能一筆畫完，就不用抬。</li><li>把路口和街道畫成點和邊之後怎麼存進電腦、怎麼一個一個走過去，是資料結構的圖那一頁在講的。 <a class="cr-link cr-see" href="../ds/graph.html" target="_blank" rel="noopener">→ 圖</a></li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">「日」畫得出來，「田」畫不出來。看每個交叉點接了幾段線：「日」只有中間那兩個點接了三段，從其中一個起筆、在另一個收筆就行；「田」有四個點接了三段，一筆畫不完。下次遇到一筆畫的遊戲，或是要排一條每條街剛好走一次的路線，你就知道不用一條一條試：數每個點接了幾條邊，奇數的點有幾個就知道答案。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

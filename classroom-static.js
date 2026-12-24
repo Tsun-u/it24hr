@@ -19,7 +19,7 @@ const written = (course) => Classroom.items(course).filter(it => Classroom.PAGES
 // 講義頁要載的 JS：共用的幾支、這門課 classroom/<課>/ 底下每一頁、畫面
 function lessonScripts(course) {
   const files = fs.readdirSync(path.join(__dirname, 'classroom', course)).filter(f => f.endsWith('.js')).sort();
-  return ['vendor/rough.js', 'icons.js', 'verdict.js', 'classroom.js', ...files.map(f => `classroom/${course}/${f}`), 'classroom-view.js', 'csie.js'];
+  return ['vendor/rough.js', ...Classroom.vendorOf(course).scripts, 'icons.js', 'verdict.js', 'classroom.js', ...files.map(f => `classroom/${course}/${f}`), 'classroom-view.js', 'csie.js'];
 }
 
 // ── 講義頁的內文，段落和 classroom-view.js 的 pageNode 一樣；圖、沙盒、追蹤器只有互動版 ──
@@ -82,6 +82,7 @@ function lessonBody(course, id, page) {
       ...(page.extra ? [sec('課外補充', ...page.extra.map(t => prose('p', t) + (t.code ? program(t.code) : '')))] : []),
     ];
   }
+  if (page.layout === 'math') return mathBody(course, page, { sec, langs, pre, stdin, output });
   const stamp = page.stamp && NAMES[page.stamp];
   const code = langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
     + text('p', 'cr-sub', `${label}：自己刻（考試要手寫）`) + pre(page.code[v].handmade)).join('');
@@ -95,6 +96,46 @@ function lessonBody(course, id, page) {
     traps: () => sec('常見誤解', traps),
     code: () => sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
     complexity: () => page.complexity && sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
+    summary: () => sec('總結', hook(page.summary)),
+    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),
+  };
+  return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
+}
+
+// 數學課（layout: 'math'）的內文：$…$ 的式子在建置時用 KaTeX 排好（vendor 裡有才排，沒有就照原樣）；圖解和沙盒只有互動版
+const katex = fs.existsSync(path.join(__dirname, 'vendor', 'katex', 'katex.min.js')) ? require('./vendor/katex/katex.min.js') : null;
+function mathBody(course, page, { sec, langs, pre, stdin, output }) {
+  const rich = (name, cls, s) => tag(name, cls, Classroom.mathParts(s).map(part => (part.text !== undefined ? esc(part.text)
+    : katex ? katex.renderToString(part.tex, { throwOnError: false }) : text('span', 'cr-tex', part.tex))).join(''));
+  const prose = (name, t) => {
+    if (typeof t === 'string') return rich(name, '', t);
+    const links = [].concat(t.see || []).map((to) => {
+      const [c, pid] = to.includes('/') ? to.split('/') : [course, to];
+      return `<a class="cr-link cr-see" href="${Classroom.href(course, c, pid)}" target="_blank" rel="noopener">→ ${esc(Classroom.item(c, pid).zh)}</a>`;
+    });
+    return rich(name, '', `${t.text} `).replace(/<\/[a-z]+>$/, end => links.join('') + end);
+  };
+  const hook = (s) => rich('p', 'cr-hook', s);
+  const lines = (x, mono) => rich('div', `cr-lines${mono ? ' mono' : ''}`, Classroom.linesOf(x).join('\n'));
+  const build = {
+    definition: () => page.definition && sec('一句話定義', hook(page.definition)),
+    analogy: () => sec('生活比喻', hook(page.analogy)),
+    review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
+    uses: () => sec('什麼時候會用到', tag('ul', '', page.uses.map(t => prose('li', t)).join(''))),
+    concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
+    examples: () => sec('例題', ...page.examples.map(({ title, steps, answer }) => tag('div', 'cr-example', rich('p', 'cr-sub', title)
+      + tag('ol', 'cr-steps', steps.map(({ line, why, mono }) => tag('li', '', lines(line, mono) + rich('p', 'cr-step-why', why))).join(''))
+      + (answer ? rich('p', 'cr-example-answer', answer) : '')))),
+    traps: () => sec('常見誤解', tag('div', 'cr-traps', page.traps.map(({ wrong, right, see }) => tag('div', 'cr-trap',
+      tag('p', 'cr-trap-line wrong', `${text('span', 'cr-sr', '誤解：')}${rich('span', '', wrong)}`)
+      + tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`))).join(''))),
+    code: () => page.code && sec(Classroom.codeTitle(course), tag('div', 'cr-code', langs.map(([v, label]) => text('p', 'cr-sub', label) + pre(page.code[v])).join('') + stdin(page.code.stdin) + output(page.code.output))),
+    // 試試看只放題目和選項：答案和說明留給互動版
+    tryit: () => sec('試試看', ...page.tryit.map((q, k) => {
+      const [first, ...rest] = Classroom.linesOf(q.prompt);
+      return tag('div', 'cr-try', rich('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
+        + tag('ol', 'cr-try-opts', q.options.map(o => rich('li', '', o)).join('')));
+    })),
     summary: () => sec('總結', hook(page.summary)),
     extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),
   };
@@ -128,7 +169,7 @@ function lessonPage(c, it) {
   ].join('\n');
   return {
     path: `csie/${c.id}/${it.id}.html`, title: `${it.name}　${it.zh}｜${c.name}｜CSIE 課程｜IT24hr`, description, html,
-    scripts: lessonScripts(c.id),
+    scripts: lessonScripts(c.id), styles: Classroom.vendorOf(c.id).styles,
     jsonld: { '@type': 'Article', headline: `${it.name} ${it.zh}`, description, inLanguage: 'zh-Hant-TW', author: AUTHORS, image: `${SITE}assets/og-image.jpg`,
       isPartOf: { '@type': 'Course', name: c.name, url: `${SITE}csie/${c.id}/index.html` } },
   };

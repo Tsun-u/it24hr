@@ -43,8 +43,8 @@ if (require.main === module) {
     const [course, id] = key.split('/');
     const page = CR.PAGES[course][id];
     for (const [lang, kind, src] of sources(course, page.code)) check(key, `${id} ${lang}${kind ? ` ${kind}` : ''}`, src, lang, page.code.output, page.code.stdin);
-    // 程式設計課的試試看：每題驗算用的完整程式（讀輸入的題目寫 stdin）
-    (page.tryit || []).forEach((q, k) => {
+    // 程式設計課的試試看：每題驗算用的完整程式（讀輸入的題目寫 stdin）；數學課的試試看沒有程式
+    (page.tryit || []).filter(q => q.program).forEach((q, k) => {
       for (const [lang] of CR.LANGS[course]) check(key, `${id} 試試看 ${k + 1} ${lang}`, q.program[lang], lang, q.output, q.stdin);
     });
     // 課外補充帶的範例程式

@@ -1429,7 +1429,7 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-tab { border: 1px solid #d8cfbd; background: transparent; color: inherit; border-radius: 6px; padding: 4px 12px; font-size: 13px; cursor: pointer; }
 .cr-tab.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .cr-pre { margin: 0; padding: 12px 14px; background: #1f2328; color: #e6e8ee; border-radius: 8px; font-family: var(--mono); font-size: 13px; line-height: 1.55; overflow-x: auto; }
-.cr-out { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.cr-out { margin: 6px 0 0; font-size: 13px; color: var(--muted); white-space: pre-wrap; }   /* 輸出有好幾行的照樣分行 */
 .cr-page pre, .cr-page .mono { font-variant-ligatures: none; }   /* 程式字型的連字會把 <= 畫成 ≤，初學者會以為要打那個符號 */
 /* 程式設計課：追蹤器左邊程式、右邊變數和輸出 */
 .cr-sec p.cr-tr-empty { margin: 0; font-size: 13px; color: var(--muted); }
@@ -1463,6 +1463,20 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-try-opt.picked .cr-trap-icon { color: #c0392b; }
 .cr-try-why { padding: 8px 12px; border-left: 3px solid #2e7d4f; background: rgba(46, 125, 79, .06); }
 .cr-sec .cr-try-why p { margin: 0 0 4px; } .cr-sec p.cr-try-answer { font-weight: 700; }
+/* 數學課：例題一步一行式子加一句為什麼；式子保留空白和換行，太寬就自己那一塊橫向捲動 */
+.cr-example { display: grid; gap: 8px; margin-bottom: 16px; padding: 12px; border: 1px solid #d9d2c4; border-radius: 8px; background: rgba(255, 255, 255, .55); }
+.cr-steps { margin: 0; padding-left: 1.6em; display: grid; gap: 10px; }
+.cr-lines { white-space: pre-wrap; font-size: 17px; line-height: 1.7; overflow-x: auto; } .cr-lines.mono { font-family: var(--mono); font-size: 15px; white-space: pre; }
+.cr-sec p.cr-step-why { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.cr-sec p.cr-example-answer { margin: 0; padding-top: 8px; border-top: 1px dashed #d8cfbd; font-weight: 700; }
+.cr-try-others { margin-top: 6px; font-size: 14px; } .cr-try-others summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.cr-sec p.cr-try-q.math { display: block; }
+.cr-tex { font-family: var(--mono); }
+/* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
+.cr-board { width: 320px; max-width: 100%; aspect-ratio: 1 / 1; border: 1px solid #d9d2c4; border-radius: 8px; background: #fff; pointer-events: none; }
+.cr-board.live { pointer-events: auto; }
+/* 座標圖配一塊式子（高斯消去法：圖和矩陣一起看） */
+.cr-figure { display: grid; gap: 6px; justify-items: center; } .cr-figure-tex { font-size: 15px; } .cr-figure-tex .katex-display { margin: 0; }
 .stamp-link { cursor: pointer; } .stamp-link:hover, .stamp-link:focus-visible { filter: brightness(1.15); outline: 2px dashed #b3261e; outline-offset: 4px; }
 @media (max-width: 699px) {
   .cr-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }

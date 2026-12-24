@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function　函數：一對一與映成｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="函數：一對一與映成（Function）：電影院劃位：每位客人恰好一個座位。有沒有兩個人被劃到同一個位子，和有沒有位子空著，是兩件不同的事。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/function.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/function.html">
+<meta property="og:title" content="Function　函數：一對一與映成｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="函數：一對一與映成（Function）：電影院劃位：每位客人恰好一個座位。有沒有兩個人被劃到同一個位子，和有沒有位子空著，是兩件不同的事。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Function 函數：一對一與映成","description":"函數：一對一與映成（Function）：電影院劃位：每位客人恰好一個座位。有沒有兩個人被劃到同一個位子，和有沒有位子空著，是兩件不同的事。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/function.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item on" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Function　函數：一對一與映成</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">函數（function）是一種對應的規則：左邊集合的每一個元素，都恰好對到右邊集合的一個元素。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">電影院劃位：每位客人恰好一個座位。有沒有兩個人被劃到同一個位子，和有沒有位子空著，是兩件不同的事。</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>函數 f 從集合 A 對到集合 B，寫成 f : A → B。A 叫定義域（domain），B 叫對應域（codomain）。a 對到的那個元素寫成 f(a)。函數只有一個要求：A 的每個元素都要有對象，而且只能有一個。</p><p>B 裡面不一定每個元素都被對到。真的被對到的那些元素組成的集合叫值域（range），它是對應域的子集合。</p><p>一對一（one-to-one，也叫單射 injective）：不同的輸入一定對到不同的輸出。換句話說，f(a) = f(b) 的話，a 和 b 一定是同一個。</p><p>映成（onto，也叫滿射 surjective）：B 的每個元素都至少被一個輸入對到，也就是值域等於對應域。</p><p>兩個都成立叫一對一且映成（也叫雙射 bijective），這時 A 和 B 的元素一個配一個，沒有落單的。它可以倒過來對回去，倒過來的函數叫反函數（inverse function）。</p><p>元素個數有限的時候，一對一表示 A 的元素不比 B 多，映成表示 A 的元素不比 B 少，兩個都成立就一樣多。所以要比較兩個集合是不是一樣大，找一個一對一且映成的函數就行了。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩個輸入對到同一個輸出，就不是函數了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那還是函數，只是不是一對一。不是函數的情況是一個輸入對到兩個輸出，或者有輸入沒有對象。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>函數一定寫得出公式</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>任何「每個輸入恰好一個輸出」的對應都是函數。一張座位表、一份學號對姓名的名單都是函數，不需要公式。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>一對一的意思是每個輸出都有被用到</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那是映成。一對一只說「不會撞在一起」，沒有說「全部用到」。有空位的劃位是一對一但不是映成。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>值域和對應域是同一個東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>對應域是事先講好「輸出會落在哪個集合」，值域是實際被對到的那些。兩個一樣的時候，這個函數才是映成。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>同一個公式，一對一或映成的答案是固定的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要看定義域和對應域。f(x) = x² 從整數對到整數不是一對一（2 和 -2 都對到 4）；定義域改成 0 以上的整數，就是一對一了。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：f(x) = 2x，從整數對到整數。它是一對一嗎？是映成嗎？</p><ol class="cr-steps"><li><div class="cr-lines">假設 f(a) = f(b)，也就是 2a = 2b</div><p class="cr-step-why">檢查一對一：假設兩個輸入對到同一個輸出，看能不能推出它們是同一個。</p></li><li><div class="cr-lines">兩邊除以 2，得到 a = b</div><p class="cr-step-why">同一個輸出只可能來自同一個輸入，所以是一對一。</p></li><li><div class="cr-lines">找 x 讓 2x = 3：x = 1.5，不是整數</div><p class="cr-step-why">檢查映成：對應域的 3 沒有任何整數對得到它。一個沒被對到的元素就夠說明不是映成。</p></li></ol><p class="cr-example-answer">一對一，但不是映成。值域是所有偶數，比對應域（所有整數）小。</p></div><div class="cr-example"><p class="cr-sub">例題 2：g(x) = x 除以 3 的餘數，從 {0, 1, 2, 3, 4, 5} 對到 {0, 1, 2}。它是一對一嗎？是映成嗎？</p><ol class="cr-steps"><li><div class="cr-lines">g(0) = 0，g(3) = 0</div><p class="cr-step-why">0 和 3 是不同的輸入，卻對到同一個輸出，所以不是一對一。</p></li><li><div class="cr-lines">g(0) = 0，g(1) = 1，g(2) = 2</div><p class="cr-step-why">對應域的 0、1、2 都有輸入對到，所以是映成。</p></li></ol><p class="cr-example-answer">映成，但不是一對一。6 個輸入要對到 3 個輸出，本來就不可能一對一。</p></div><div class="cr-example"><p class="cr-sub">例題 3（反過來問）：A 有 4 個元素。想要一個從 A 對到 B、一對一且映成的函數，B 要有幾個元素？這樣的函數有幾個？</p><ol class="cr-steps"><li><div class="cr-lines">一對一 → B 至少 4 個　　映成 → B 最多 4 個</div><p class="cr-step-why">一對一表示 A 的 4 個元素要對到 4 個不同的輸出；映成表示 B 的每個元素都要被對到，B 不能比 A 多。</p></li><li><div class="cr-lines">B 剛好 4 個元素</div><p class="cr-step-why">兩個條件一起成立，只能一樣多。</p></li><li><div class="cr-lines">4 × 3 × 2 × 1 = 24</div><p class="cr-step-why">A 的第一個元素有 4 個對象可以選，第二個要避開已經用掉的，剩 3 個，再來 2 個、1 個。</p></li></ol><p class="cr-example-answer">B 要有 4 個元素，這樣的函數有 24 個，就是把 4 個東西排順序的方法數。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 下面哪一個對應「不是」函數？</p><ol class="cr-try-opts"><li>每個學生對到他的學號</li><li>每個人對到他的生日</li><li>每個人對到他的手機號碼（有人有兩支手機，有人沒有手機）</li><li>每本書對到它的頁數</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 函數 f 從 5 個元素的集合對到 3 個元素的集合。下面哪一句一定對？</p><ol class="cr-try-opts"><li>f 是一對一</li><li>f 不是一對一</li><li>f 是映成</li><li>f 不是映成</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. f(x) = x + 1，從整數對到整數。下面哪一個說法正確？</p><ol class="cr-try-opts"><li>一對一，但不是映成</li><li>映成，但不是一對一</li><li>一對一且映成</li><li>兩個都不是</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+#define DOMAIN 6  /* 定義域是 0 到 5 */
+
+int f(int x) { return 2 * x % 7; }    /* 對到 0～6 */
+int g(int x) { return x % 3; }        /* 對到 0～2 */
+int h(int x) { return (x + 2) % 6; }  /* 對到 0～5 */
+
+/* 數每個輸出被對到幾次：超過一次就不是一對一，有 0 次的就不是映成 */
+void report(const char *name, int (*map)(int), int codomain) {
+    int hits[7] = {0};
+    for (int x = 0; x &lt; DOMAIN; x++) hits[map(x)]++;
+
+    bool injective = true, surjective = true;
+    for (int y = 0; y &lt; codomain; y++) {
+        if (hits[y] &gt; 1) injective = false;
+        if (hits[y] == 0) surjective = false;
+    }
+    printf(&quot;%s: one-to-one %s, onto %s\n&quot;, name, injective ? &quot;yes&quot; : &quot;no&quot;, surjective ? &quot;yes&quot; : &quot;no&quot;);
+}
+
+int main(void) {
+    report(&quot;2x mod 7&quot;, f, 7);
+    report(&quot;x mod 3&quot;, g, 3);
+    report(&quot;(x + 2) mod 6&quot;, h, 6);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+const int DOMAIN = 6;  // 定義域是 0 到 5
+
+// 數每個輸出被對到幾次：超過一次就不是一對一，有 0 次的就不是映成
+void report(const std::string &amp;name, const std::function&lt;int(int)&gt; &amp;map, int codomain) {
+    std::vector&lt;int&gt; hits(codomain, 0);
+    for (int x = 0; x &lt; DOMAIN; x++) hits[map(x)]++;
+
+    bool injective = true, surjective = true;
+    for (int count : hits) {
+        if (count &gt; 1) injective = false;
+        if (count == 0) surjective = false;
+    }
+    std::cout &lt;&lt; name &lt;&lt; &quot;: one-to-one &quot; &lt;&lt; (injective ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;, onto &quot; &lt;&lt; (surjective ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    report(&quot;2x mod 7&quot;, [](int x) { return 2 * x % 7; }, 7);
+    report(&quot;x mod 3&quot;, [](int x) { return x % 3; }, 3);
+    report(&quot;(x + 2) mod 6&quot;, [](int x) { return (x + 2) % 6; }, 6);
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">import java.util.function.IntUnaryOperator;
+
+public class Main {
+    static final int DOMAIN = 6;  // 定義域是 0 到 5
+
+    // 數每個輸出被對到幾次：超過一次就不是一對一，有 0 次的就不是映成
+    static void report(String name, IntUnaryOperator map, int codomain) {
+        int[] hits = new int[codomain];
+        for (int x = 0; x &lt; DOMAIN; x++) hits[map.applyAsInt(x)]++;
+
+        boolean injective = true, surjective = true;
+        for (int count : hits) {
+            if (count &gt; 1) injective = false;
+            if (count == 0) surjective = false;
+        }
+        System.out.println(name + &quot;: one-to-one &quot; + (injective ? &quot;yes&quot; : &quot;no&quot;) + &quot;, onto &quot; + (surjective ? &quot;yes&quot; : &quot;no&quot;));
+    }
+
+    public static void main(String[] args) {
+        report(&quot;2x mod 7&quot;, x -&gt; 2 * x % 7, 7);
+        report(&quot;x mod 3&quot;, x -&gt; x % 3, 3);
+        report(&quot;(x + 2) mod 6&quot;, x -&gt; (x + 2) % 6, 6);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">DOMAIN = range(6)  # 定義域是 0 到 5
+
+
+def yes_no(value):
+    return &quot;yes&quot; if value else &quot;no&quot;
+
+
+def report(name, mapping, codomain):
+    &quot;&quot;&quot;數每個輸出被對到幾次：超過一次就不是一對一，有 0 次的就不是映成&quot;&quot;&quot;
+    hits = [0] * codomain
+    for x in DOMAIN:
+        hits[mapping(x)] += 1
+
+    injective = all(count &lt;= 1 for count in hits)
+    surjective = all(count &gt;= 1 for count in hits)
+    print(f&quot;{name}: one-to-one {yes_no(injective)}, onto {yes_no(surjective)}&quot;)
+
+
+report(&quot;2x mod 7&quot;, lambda x: 2 * x % 7, 7)
+report(&quot;x mod 3&quot;, lambda x: x % 3, 3)
+report(&quot;(x + 2) mod 6&quot;, lambda x: (x + 2) % 6, 6)</pre><p class="cr-out mono">輸出：2x mod 7: one-to-one yes, onto no
+x mod 3: one-to-one no, onto yes
+(x + 2) mod 6: one-to-one yes, onto yes</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>身分證字號對到人是一對一的：不會有兩個人同一個號碼。生日對到人就不是，同一天生日的人很多。</li><li>程式裡的函式名字就是從這裡來的。同樣的輸入每次都得到同樣的輸出，這樣的函式最好測試；會偷看時間、亂數或外面變數的就不符合。 <a class="cr-link cr-see" href="../programming/functions.html" target="_blank" rel="noopener">→ 函式</a></li><li>雜湊函數把很多種資料對到少少的幾個格子，格子比資料少，所以一定不是一對一，兩筆資料撞到同一格叫碰撞。 <a class="cr-link cr-see" href="../ds/hashing.html" target="_blank" rel="noopener">→ 雜湊</a></li><li>加密和無失真壓縮都要能還原，所以一定要是一對一：兩份不同的原文如果變成同一份結果，就不知道要還原成哪一份了。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">每位客人恰好一個座位，這是函數。沒有兩個人同一個位子，叫一對一；沒有空位，叫映成；兩個都做到，客人和座位就一個配一個，人數一定跟座位數一樣。下次看到帳號配密碼、學號配學生、雜湊表把資料丟進格子，你就可以問這兩件事：會不會撞在一起？有沒有用不到的？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -48,16 +48,19 @@ const PROGRAM = ['analogy', 'figure', 'uses', 'concept', 'trace', 'traps', 'code
 const programPages = () => allPages().filter(([, , p]) => p.layout === 'program');
 // 演算法進階篇的觀念頁：段落順序跟程式設計課一樣，圖解和動手的地方換成沙盒；實作（code）和試試看（tryit）有才放
 const CONCEPT = ['analogy', 'review', 'frames', 'concept', 'uses', 'howto', 'sandbox', 'traps', 'summary'];
+// 數學課：多了例題（examples）和試試看（tryit）；複習、實作、課外補充有才放
+const MATH = ['analogy', 'frames', 'uses', 'concept', 'sandbox', 'examples', 'traps', 'tryit', 'summary'];
+const mathPages = () => allPages().filter(([, , p]) => p.layout === 'math');
 
 test('每頁的段落都在；資料結構的頁四種語言各有內建和自己刻兩份、有沙盒會畫圖', () => {
   for (const [course, id, p] of allPages()) {
-    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT }[p.layout] || LESSON;
+    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: MATH }[p.layout] || LESSON;
     for (const k of fields) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
     if (p.layout === 'program') continue;
     if (course === 'ds' && !p.layout) assert.ok(p.complexity, `${course}/${id} 少了 complexity`);   // 資料結構每頁都有可以估的操作；其他課有才放
-    if (!p.layout && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
+    if ((!p.layout || p.layout === 'math') && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
     assert.strictEqual(typeof p.draw, 'function', `${course}/${id} 少了 draw`);
-    if (!p.code || p.layout === 'concept') continue;
+    if (!p.code || p.layout === 'concept' || p.layout === 'math') continue;
     for (const [lang] of CR.LANGS[course]) assert.ok(p.code[lang].builtin && p.code[lang].handmade, `${course}/${id} ${lang}`);
     assert.ok(p.code.output);
   }
@@ -91,7 +94,7 @@ test('程式設計課的圖解是一張概念示意圖：figure(kit) 畫成 SVG�
 });
 
 test('試試看：四個選項、答案在選項裡；題目上的程式片段每一行都在驗算用的完整程式裡', () => {
-  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit)) p.tryit.forEach((q, k) => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit && page.layout !== 'math')) p.tryit.forEach((q, k) => {
     const where = `${course}/${id} 試試看第 ${k + 1} 題`;
     assert.ok(q.kind && q.prompt && q.why, where);
     assert.strictEqual(q.options.length, 4, where);
@@ -101,4 +104,36 @@ test('試試看：四個選項、答案在選項裡；題目上的程式片段�
       for (const line of q.code[lang].split('\n').map(l => l.trim()).filter(Boolean)) assert.ok(program.includes(line), `${where}（${lang}）的「${line}」不在完整程式裡`);
     }
   });
+});
+
+test('數學課：例題每題至少兩步、每步有式子和為什麼；試試看四個選項各有一句說明、不帶程式', () => {
+  for (const [course, id, p] of mathPages()) {
+    p.examples.forEach((ex, k) => {
+      const where = `${course}/${id} 例題第 ${k + 1} 題`;
+      assert.ok(ex.title && ex.steps.length >= 2, where);
+      for (const step of ex.steps) assert.ok(CR.linesOf(step.line).every(Boolean) && step.why, where);
+    });
+    p.tryit.forEach((q, k) => {
+      const where = `${course}/${id} 試試看第 ${k + 1} 題`;
+      assert.ok(CR.linesOf(q.prompt).every(Boolean), where);
+      assert.strictEqual(q.options.length, 4, where);
+      assert.ok(Array.isArray(q.why) && q.why.length === 4 && q.why.every(Boolean), where);
+      assert.ok(Number.isInteger(q.answer) && q.options[q.answer] !== undefined, where);
+    });
+  }
+});
+
+test('數學課：實作（有才放）每種語言一份完整程式，有 output', () => {
+  for (const [course, id, p] of mathPages().filter(([, , page]) => page.code)) {
+    for (const [lang] of CR.LANGS[course]) assert.strictEqual(typeof p.code[lang], 'string', `${course}/${id} 實作少了 ${lang}`);
+    assert.ok(p.code.output, `${course}/${id} 實作少了 output`);
+  }
+});
+
+test('數學頁的文字切成一般文字和式子：$…$ 是式子，\\$ 是錢字號，沒有 $ 的照原樣', () => {
+  assert.deepStrictEqual(CR.mathParts('p ∧ q 為真'), [{ text: 'p ∧ q 為真' }]);
+  assert.deepStrictEqual(CR.mathParts('長度是 $\\lVert v \\rVert$，'), [{ text: '長度是 ' }, { tex: '\\lVert v \\rVert' }, { text: '，' }]);
+  assert.deepStrictEqual(CR.mathParts('一杯 \\$30'), [{ text: '一杯 $30' }]);
+  assert.deepStrictEqual(CR.mathParts('$a$$b$'), [{ tex: 'a' }, { tex: 'b' }]);
+  assert.deepStrictEqual(CR.mathParts('落單的 $ 照原樣'), [{ text: '落單的 $ 照原樣' }]);
 });

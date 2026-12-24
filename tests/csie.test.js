@@ -5,7 +5,7 @@ const C = require('../csie.js');
 test('CSIE 課程：七門課，APCS 程式設計排第一；目前可以讀的是 APCS 程式設計、資料結構、演算法、作業系統和計算機組織', () => {
   assert.strictEqual(C.COURSES.length, 7);
   assert.strictEqual(C.COURSES[0].id, 'programming');
-  assert.deepStrictEqual(C.COURSES.filter(c => c.ready).map(c => c.id), ['programming', 'ds', 'algorithms', 'os', 'co']);
+  assert.deepStrictEqual(C.COURSES.filter(c => c.ready).map(c => c.id), ['programming', 'ds', 'algorithms', 'os', 'co', 'discrete', 'linear']);
 });
 
 test('網址：#課程/頁 拆成課程和頁；沒有 # 是課程目錄', () => {

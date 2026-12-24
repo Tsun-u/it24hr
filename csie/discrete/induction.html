@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathematical Induction　數學歸納法｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="數學歸納法（Mathematical Induction）：有人告訴你，1 + 2 + 3 + … + n 可以直接用 n × (n + 1) ÷ 2 算。你拿 n = 1 到 10 驗算，都對。可是 n 有無限多個，要怎麼確定每一個都對？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/induction.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/induction.html">
+<meta property="og:title" content="Mathematical Induction　數學歸納法｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="數學歸納法（Mathematical Induction）：有人告訴你，1 + 2 + 3 + … + n 可以直接用 n × (n + 1) ÷ 2 算。你拿 n = 1 到 10 驗算，都對。可是 n 有無限多個，要怎麼確定每一個都對？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mathematical Induction 數學歸納法","description":"數學歸納法（Mathematical Induction）：有人告訴你，1 + 2 + 3 + … + n 可以直接用 n × (n + 1) ÷ 2 算。你拿 n = 1 到 10 驗算，都對。可是 n 有無限多個，要怎麼確定每一個都對？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/induction.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item on" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Mathematical Induction　數學歸納法</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">數學歸納法（mathematical induction）用來證明一句話對每一個正整數 n 都成立。它只做兩件事：證明 n = 1 的時候成立，再證明「n = k 成立的話，n = k + 1 也成立」。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">有人告訴你，1 + 2 + 3 + … + n 可以直接用 n × (n + 1) ÷ 2 算。你拿 n = 1 到 10 驗算，都對。可是 n 有無限多個，要怎麼確定每一個都對？</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>要證的句子長這樣：對每一個正整數 n，某件事成立。把「n 的時候這件事成立」簡寫成 P(n)，要證的就是 P(1)、P(2)、P(3)…全部是真。</p><p>第一步叫基底（basis step）：直接驗算 P(1) 是真。第二步叫歸納步驟（inductive step）：假設 P(k) 是真，推出 P(k + 1) 也是真。這裡的假設叫歸納假設（inductive hypothesis），k 是任何一個正整數。</p><p>為什麼兩步就夠？想成一排骨牌，第 n 張代表 P(n)。基底是「第一張會倒」，歸納步驟是「任何一張倒了，都會撞倒下一張」。兩件事都確定，第一張倒、撞倒第二張、第二張撞倒第三張，隨便指哪一張，它都會倒。</p><p>歸納步驟沒有假設「全部都成立」，它只證了一句「若 P(k) 則 P(k + 1)」。前面講過，證「若…則…」本來就是從假設前提開始，所以這不是拿結論來證結論。</p><p>起點不一定是 1。要證「n ≥ 5 的時候 2ⁿ &gt; n²」，基底就驗 n = 5，歸納步驟的 k 也從 5 起算。有些題目推 P(k + 1) 時要用到前面好幾項，可以把歸納假設換成「P(1) 到 P(k) 全部成立」，這叫強歸納法（strong induction）。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>歸納步驟一開始就假設結論成立，這是拿結論證結論</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>假設的是「n = k 的時候成立」，要推的是「n = k + 1 的時候成立」。證出來的是一句「若 P(k) 則 P(k + 1)」，並沒有假設每一個 n 都成立。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>歸納步驟推得出來，基底就可以省略</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>兩步都要有。「1 + 2 + … + n = n(n + 1) / 2 + 1」這個錯的公式，歸納步驟一樣推得過去，可是 n = 1 的時候左邊是 1、右邊是 2，基底不成立，整排骨牌沒有人推第一張。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>多驗算幾個 n 就可以代替歸納步驟</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>驗算 n = 1 到 10 只是推倒前十張。沒有「每一張都會撞倒下一張」這件事，第十一張之後沒有保證。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>數學歸納法只能從 n = 1 開始</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>起點可以是任何整數，從 0、從 5 都可以，基底驗那個起點就好。結論也只對起點之後的 n 成立。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>歸納法證明了 n 是無限大的時候也成立</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它證的是每一個正整數 n 都成立。每一個 n 都是有限的數，無限大不是其中之一。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：證明對每一個正整數 n，1 + 2 + … + n = n(n + 1) / 2</p><ol class="cr-steps"><li><div class="cr-lines">n = 1：左邊 = 1，右邊 = 1 × 2 / 2 = 1</div><p class="cr-step-why">基底：直接代 n = 1，兩邊相等。</p></li><li><div class="cr-lines">假設 1 + 2 + … + k = k(k + 1) / 2</div><p class="cr-step-why">歸納假設：假設 n = k 的時候成立。</p></li><li><div class="cr-lines">1 + 2 + … + k + (k + 1)
+= k(k + 1) / 2 + (k + 1)</div><p class="cr-step-why">要證 n = k + 1 的情況。左邊比 n = k 的時候多加一項 (k + 1)，前面那一段用歸納假設換掉。</p></li><li><div class="cr-lines">= (k + 1)(k / 2 + 1)
+= (k + 1)(k + 2) / 2</div><p class="cr-step-why">把 (k + 1) 提出來。得到的式子正好是把 n = k + 1 代進右邊的樣子。</p></li></ol><p class="cr-example-answer">基底和歸納步驟都成立，所以公式對每一個正整數 n 都成立。</p></div><div class="cr-example"><p class="cr-sub">例題 2：證明前 n 個奇數的和是 n²，也就是 1 + 3 + 5 + … + (2n - 1) = n²</p><ol class="cr-steps"><li><div class="cr-lines">n = 1：左邊 = 1，右邊 = 1² = 1</div><p class="cr-step-why">基底。</p></li><li><div class="cr-lines">假設 1 + 3 + … + (2k - 1) = k²</div><p class="cr-step-why">歸納假設。</p></li><li><div class="cr-lines">1 + 3 + … + (2k - 1) + (2k + 1)
+= k² + (2k + 1)
+= (k + 1)²</div><p class="cr-step-why">第 k + 1 個奇數是 2(k + 1) - 1 = 2k + 1。前面那一段用歸納假設換成 k²，再配成完全平方。</p></li></ol><p class="cr-example-answer">得到的就是 n = k + 1 時的右邊，所以公式對每一個正整數 n 都成立。</p></div><div class="cr-example"><p class="cr-sub">例題 3（反過來問）：2ⁿ &gt; n² 從哪一個 n 開始，之後每一個正整數都成立？</p><ol class="cr-steps"><li><div class="cr-lines">n = 1：2 &gt; 1 成立　　n = 2：4 &gt; 4 不成立
+n = 3：8 &gt; 9 不成立　n = 4：16 &gt; 16 不成立
+n = 5：32 &gt; 25 成立</div><p class="cr-step-why">先一個一個代。n = 1 成立，接著卻連續三個不成立，所以起點不能選 1。從 n = 5 開始試著證。</p></li><li><div class="cr-lines">假設 2ᵏ &gt; k²（k ≥ 5）</div><p class="cr-step-why">歸納假設。基底是剛剛驗過的 n = 5。</p></li><li><div class="cr-lines">2ᵏ⁺¹ = 2 × 2ᵏ &gt; 2k²</div><p class="cr-step-why">要證 n = k + 1 的情況。左邊是 2ᵏ 的兩倍，用歸納假設換掉。</p></li><li><div class="cr-lines">2k² - (k + 1)² = k² - 2k - 1 = (k - 1)² - 2 &gt; 0</div><p class="cr-step-why">還要說明 2k² 比 (k + 1)² 大。k ≥ 5 的時候 (k - 1)² 至少是 16，減 2 還是正的。</p></li></ol><p class="cr-example-answer">從 n = 5 開始。兩個式子接起來是 2ᵏ⁺¹ &gt; 2k² &gt; (k + 1)²，歸納步驟成立。前幾個成立不代表後面都成立，起點要挑對。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 用數學歸納法證明「對每一個正整數 n，P(n) 成立」，歸納步驟要證的是哪一句？</p><ol class="cr-try-opts"><li>P(1) 成立</li><li>對每一個 k，P(k) 成立</li><li>如果 P(k) 成立，那麼 P(k + 1) 成立</li><li>如果 P(k + 1) 成立，那麼 P(k) 成立</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 小明想證明「每一個正整數 n 都滿足 n = n + 1」。他寫：假設 k = k + 1，兩邊各加 1，得到 k + 1 = k + 2，所以 n = k + 1 的時候也成立。這個「證明」錯在哪裡？</p><ol class="cr-try-opts"><li>歸納步驟的計算有錯</li><li>沒有做基底，而且 n = 1 的時候 1 = 2 不成立</li><li>歸納假設不能寫成等式</li><li>應該用強歸納法</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 已經證明了兩件事：P(3) 成立；對每一個 k ≥ 3，P(k) 成立的話 P(k + 1) 也成立。可以確定下面哪一個成立？</p><ol class="cr-try-opts"><li>P(1)</li><li>P(2)</li><li>P(100)</li><li>以上全部</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    bool sum_ok = true, odd_ok = true;
+    long long sum = 0, odd_sum = 0;
+
+    /* 一項一項加上去，每加一項就跟公式比一次 */
+    for (long long n = 1; n &lt;= 1000; n++) {
+        sum += n;              /* 1 + 2 + ... + n */
+        odd_sum += 2 * n - 1;  /* 1 + 3 + ... + (2n - 1) */
+        if (sum != n * (n + 1) / 2) sum_ok = false;
+        if (odd_sum != n * n) odd_ok = false;
+    }
+    printf(&quot;1 + 2 + ... + n = n(n + 1) / 2 for n = 1..1000: %s\n&quot;, sum_ok ? &quot;yes&quot; : &quot;no&quot;);
+    printf(&quot;1 + 3 + ... + (2n - 1) = n * n for n = 1..1000: %s\n&quot;, odd_ok ? &quot;yes&quot; : &quot;no&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+int main() {
+    bool sum_ok = true, odd_ok = true;
+    long long sum = 0, odd_sum = 0;
+
+    // 一項一項加上去，每加一項就跟公式比一次
+    for (long long n = 1; n &lt;= 1000; n++) {
+        sum += n;              // 1 + 2 + ... + n
+        odd_sum += 2 * n - 1;  // 1 + 3 + ... + (2n - 1)
+        if (sum != n * (n + 1) / 2) sum_ok = false;
+        if (odd_sum != n * n) odd_ok = false;
+    }
+    std::cout &lt;&lt; &quot;1 + 2 + ... + n = n(n + 1) / 2 for n = 1..1000: &quot; &lt;&lt; (sum_ok ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;1 + 3 + ... + (2n - 1) = n * n for n = 1..1000: &quot; &lt;&lt; (odd_ok ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        boolean sumOk = true, oddOk = true;
+        long sum = 0, oddSum = 0;
+
+        // 一項一項加上去，每加一項就跟公式比一次
+        for (long n = 1; n &lt;= 1000; n++) {
+            sum += n;             // 1 + 2 + ... + n
+            oddSum += 2 * n - 1;  // 1 + 3 + ... + (2n - 1)
+            if (sum != n * (n + 1) / 2) sumOk = false;
+            if (oddSum != n * n) oddOk = false;
+        }
+        System.out.println(&quot;1 + 2 + ... + n = n(n + 1) / 2 for n = 1..1000: &quot; + (sumOk ? &quot;yes&quot; : &quot;no&quot;));
+        System.out.println(&quot;1 + 3 + ... + (2n - 1) = n * n for n = 1..1000: &quot; + (oddOk ? &quot;yes&quot; : &quot;no&quot;));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">sum_ok = True
+odd_ok = True
+total = 0
+odd_total = 0
+
+# 一項一項加上去，每加一項就跟公式比一次
+for n in range(1, 1001):
+    total += n              # 1 + 2 + ... + n
+    odd_total += 2 * n - 1  # 1 + 3 + ... + (2n - 1)
+    if total != n * (n + 1) // 2:
+        sum_ok = False
+    if odd_total != n * n:
+        odd_ok = False
+
+print(&quot;1 + 2 + ... + n = n(n + 1) / 2 for n = 1..1000:&quot;, &quot;yes&quot; if sum_ok else &quot;no&quot;)
+print(&quot;1 + 3 + ... + (2n - 1) = n * n for n = 1..1000:&quot;, &quot;yes&quot; if odd_ok else &quot;no&quot;)</pre><p class="cr-out mono">輸出：1 + 2 + ... + n = n(n + 1) / 2 for n = 1..1000: yes
+1 + 3 + ... + (2n - 1) = n * n for n = 1..1000: yes</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>接力傳話：要確定最後一個人會收到消息，不用問每一個人，只要確定第一個人有說，而且每個人都會告訴下一個人。</li><li>遞迴函式為什麼是對的：最小的情況直接給答案（對應第一步），其他情況假設「小一號的呼叫是對的」，再說明這一層也會對（對應第二步）。 <a class="cr-link cr-see" href="../programming/recursion.html" target="_blank" rel="noopener">→ 遞迴</a></li><li>迴圈跑完之後某件事一定成立：先確定進迴圈之前成立，再確定每跑一圈都會保持成立。</li><li>資料結構裡「n 個節點的樹剛好有 n - 1 條邊」這類結論，是對節點數做歸納證出來的。 <a class="cr-link cr-see" href="../ds/tree.html" target="_blank" rel="noopener">→ 樹</a></li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">不用一個一個驗。確定第一個是對的，再確定「前一個對，下一個就跟著對」，從 1 開始一路推下去，每一個 n 都會被推到。下次看到遞迴函式、一路傳下去的交接、會跑一億次的迴圈，你就知道該問哪兩件事：起點對不對，還有每一步會不會把「對」傳給下一步。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

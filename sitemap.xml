@@ -82,4 +82,29 @@
   <url><loc>https://tsun-u.github.io/it24hr/csie/co/pipeline.html</loc></url>
   <url><loc>https://tsun-u.github.io/it24hr/csie/co/pipeline_hazard.html</loc></url>
   <url><loc>https://tsun-u.github.io/it24hr/csie/co/cache.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/index.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/proposition.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/implication.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/proof.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/induction.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/set.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/relation.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/function.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/pigeonhole.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/counting.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/inclusion_exclusion.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/recurrence.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/discrete/euler_path.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/index.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/vector.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/linear_combination.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/linear_transformation.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/matrix_multiplication.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/gaussian_elimination.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/determinant.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/inverse.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/basis.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/rank.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/dot_product.html</loc></url>
+  <url><loc>https://tsun-u.github.io/it24hr/csie/linear/eigen.html</loc></url>
 </urlset>

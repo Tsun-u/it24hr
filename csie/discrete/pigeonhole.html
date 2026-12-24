@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pigeonhole Principle　鴿籠原理｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="鴿籠原理（Pigeonhole Principle）：抽屜裡黑襪子和白襪子混在一起，停電了什麼都看不到。至少要摸幾隻出來，才保證裡面有一雙同色的？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/pigeonhole.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/pigeonhole.html">
+<meta property="og:title" content="Pigeonhole Principle　鴿籠原理｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="鴿籠原理（Pigeonhole Principle）：抽屜裡黑襪子和白襪子混在一起，停電了什麼都看不到。至少要摸幾隻出來，才保證裡面有一雙同色的？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Pigeonhole Principle 鴿籠原理","description":"鴿籠原理（Pigeonhole Principle）：抽屜裡黑襪子和白襪子混在一起，停電了什麼都看不到。至少要摸幾隻出來，才保證裡面有一雙同色的？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/pigeonhole.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item on" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Pigeonhole Principle　鴿籠原理</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">鴿籠原理（pigeonhole principle）：把 n + 1 個東西放進 n 個格子，一定有一個格子裡至少有兩個。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">抽屜裡黑襪子和白襪子混在一起，停電了什麼都看不到。至少要摸幾隻出來，才保證裡面有一雙同色的？</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>把東西想成鴿子，格子想成鴿籠。鴿子比鴿籠多一隻，每隻都要進籠子，就一定有一個籠子擠了兩隻以上。</p><p>為什麼一定？用反證法想：假設每個格子最多只有一個，那 n 個格子合起來最多只有 n 個東西，可是明明有 n + 1 個，矛盾。</p><p>它可以推廣：把 N 個東西放進 k 個格子，一定有一個格子至少有 N ÷ k 無條件進位那麼多個。9 個東西放進 4 個格子，9 ÷ 4 = 2.25，進位是 3，所以一定有一格至少 3 個。道理一樣：如果每格最多 2 個，4 格最多只裝得下 8 個。</p><p>用的時候要講清楚三件事：誰是鴿子、誰是鴿籠、每隻鴿子怎麼決定進哪一籠。襪子題的鴿子是摸出來的襪子，鴿籠是顏色。上一頁的說法是：從鴿子到鴿籠的函數，鴿子比較多的時候不可能是一對一。</p><p>鴿籠原理只保證「有」，不會告訴你是哪一格，也不會告訴你那一格到底有幾個。這種只說存在的結論，在離散數學裡很常見。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>要放到 n + 1 個，才會出現兩個在同一格</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>n + 1 是「保證」會出現的數量。更少也可能出現：兩隻襪子就可能剛好同色，只是不保證。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>鴿籠原理會告訴你是哪一格擠了兩個</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只說「一定有這樣的格子」，是哪一格、擠了幾個都不知道。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>東西比格子多的時候，每一格都至少有一個</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>不保證。全部放進同一格也是一種放法，其他格子可以是空的。鴿籠原理說的是最滿的那一格，沒有說最空的那一格。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>23 個人就有一半的機會兩人同生日，所以 23 個人就夠了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那是機率的結論（生日問題），說的是「很可能」。鴿籠原理說的是「一定」，要保證有兩人同一天生日需要 367 個人。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>9 個東西放進 4 格，一定有一格至少 9 ÷ 4 = 2 個</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>除不盡的時候要無條件進位，不是捨去。9 ÷ 4 = 2.25，一定有一格至少 3 個；如果每格最多 2 個，最多只放得下 8 個。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：抽屜裡有黑、白兩種顏色的襪子，至少要摸幾隻才保證有一雙同色？</p><ol class="cr-steps"><li><div class="cr-lines">鴿子：摸出來的襪子　　鴿籠：顏色（2 個）</div><p class="cr-step-why">先講清楚誰是鴿子、誰是鴿籠。每隻襪子照自己的顏色進籠子。</p></li><li><div class="cr-lines">摸 2 隻：可能一黑一白</div><p class="cr-step-why">兩隻襪子、兩個籠子，有可能剛好一籠一隻，所以 2 隻不保證。</p></li><li><div class="cr-lines">摸 3 隻：3 &gt; 2</div><p class="cr-step-why">襪子比顏色多一隻，一定有一個顏色至少兩隻。</p></li></ol><p class="cr-example-answer">至少 3 隻。注意題目問的是「保證」，所以要用最不巧的情況來想。</p></div><div class="cr-example"><p class="cr-sub">例題 2：襪子有黑、白、灰三種顏色，至少要摸幾隻才保證有 3 隻同色？</p><ol class="cr-steps"><li><div class="cr-lines">最不巧的情況：每種顏色都剛好 2 隻</div><p class="cr-step-why">想讓「3 隻同色」越晚發生越好，就是每個顏色都停在差一隻的地方。</p></li><li><div class="cr-lines">這時一共有 3 × 2 = 6 隻</div><p class="cr-step-why">3 種顏色，各 2 隻。6 隻還不保證。</p></li><li><div class="cr-lines">再摸 1 隻：6 + 1 = 7</div><p class="cr-step-why">第 7 隻不管是什麼顏色，那個顏色都會變成 3 隻。</p></li></ol><p class="cr-example-answer">至少 7 隻。用推廣的鴿籠原理驗算：7 ÷ 3 = 2.33…，無條件進位是 3。</p></div><div class="cr-example"><p class="cr-sub">例題 3（反過來問）：有 10 顆球。箱子最多可以有幾個，還能保證「一定有一箱至少 4 顆」？</p><ol class="cr-steps"><li><div class="cr-lines">3 個箱子：10 ÷ 3 = 3.33…，進位是 4</div><p class="cr-step-why">代推廣的鴿籠原理：一定有一箱至少 4 顆。如果每箱最多 3 顆，3 箱只裝得下 9 顆。</p></li><li><div class="cr-lines">4 個箱子：10 ÷ 4 = 2.5，進位是 3</div><p class="cr-step-why">只保證有一箱至少 3 顆。實際上可以放成 3、3、2、2，沒有任何一箱到 4 顆。</p></li></ol><p class="cr-example-answer">最多 3 個箱子。箱子越多，保證得到的數字越小。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 一個班有 30 個學生。下面哪一句「一定」對？</p><ol class="cr-try-opts"><li>有兩個人同一天生日</li><li>有三個人同一個月生日</li><li>每個月都有人生日</li><li>有五個人同一個月生日</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 撲克牌有 4 種花色。至少要抽幾張，才保證有 2 張同花色？</p><ol class="cr-try-opts"><li>2 張</li><li>4 張</li><li>5 張</li><li>14 張</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 要用鴿籠原理說明「任意 6 個整數裡，一定有兩個除以 5 的餘數相同」，鴿子和鴿籠各是什麼？</p><ol class="cr-try-opts"><li>鴿子是 5 種餘數，鴿籠是 6 個整數</li><li>鴿子是 6 個整數，鴿籠是 5 種餘數</li><li>鴿子是 6 個整數，鴿籠是所有整數</li><li>鴿子是 5，鴿籠是 6</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 最不巧的摸法：每次都摸到目前最少的那個顏色，數到有一個顏色達到 need 隻為止 */
+int worst_case(int colors, int need) {
+    int count[12] = {0};
+    int drawn = 0;
+    while (1) {
+        int fewest = 0;
+        for (int c = 1; c &lt; colors; c++) {
+            if (count[c] &lt; count[fewest]) fewest = c;
+        }
+        count[fewest]++;
+        drawn++;
+        if (count[fewest] == need) return drawn;
+    }
+}
+
+int main(void) {
+    printf(&quot;2 colors, 2 of a kind: %d\n&quot;, worst_case(2, 2));
+    printf(&quot;3 colors, 3 of a kind: %d\n&quot;, worst_case(3, 3));
+    printf(&quot;12 months, 2 in the same month: %d\n&quot;, worst_case(12, 2));
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// 最不巧的摸法：每次都摸到目前最少的那個顏色，數到有一個顏色達到 need 隻為止
+int worst_case(int colors, int need) {
+    std::vector&lt;int&gt; count(colors, 0);
+    int drawn = 0;
+    while (true) {
+        auto fewest = std::min_element(count.begin(), count.end());
+        (*fewest)++;
+        drawn++;
+        if (*fewest == need) return drawn;
+    }
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;2 colors, 2 of a kind: &quot; &lt;&lt; worst_case(2, 2) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;3 colors, 3 of a kind: &quot; &lt;&lt; worst_case(3, 3) &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;12 months, 2 in the same month: &quot; &lt;&lt; worst_case(12, 2) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // 最不巧的摸法：每次都摸到目前最少的那個顏色，數到有一個顏色達到 need 隻為止
+    static int worstCase(int colors, int need) {
+        int[] count = new int[colors];
+        int drawn = 0;
+        while (true) {
+            int fewest = 0;
+            for (int c = 1; c &lt; colors; c++) {
+                if (count[c] &lt; count[fewest]) fewest = c;
+            }
+            count[fewest]++;
+            drawn++;
+            if (count[fewest] == need) return drawn;
+        }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;2 colors, 2 of a kind: &quot; + worstCase(2, 2));
+        System.out.println(&quot;3 colors, 3 of a kind: &quot; + worstCase(3, 3));
+        System.out.println(&quot;12 months, 2 in the same month: &quot; + worstCase(12, 2));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">def worst_case(colors, need):
+    &quot;&quot;&quot;最不巧的摸法：每次都摸到目前最少的那個顏色，數到有一個顏色達到 need 隻為止&quot;&quot;&quot;
+    count = [0] * colors
+    drawn = 0
+    while True:
+        fewest = count.index(min(count))
+        count[fewest] += 1
+        drawn += 1
+        if count[fewest] == need:
+            return drawn
+
+
+print(&quot;2 colors, 2 of a kind:&quot;, worst_case(2, 2))
+print(&quot;3 colors, 3 of a kind:&quot;, worst_case(3, 3))
+print(&quot;12 months, 2 in the same month:&quot;, worst_case(12, 2))</pre><p class="cr-out mono">輸出：2 colors, 2 of a kind: 3
+3 colors, 3 of a kind: 7
+12 months, 2 in the same month: 13</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>13 個人裡面一定有兩個人同一個月生日：月份只有 12 個。367 個人裡面一定有兩個人同一天生日：連 2 月 29 日算進去也只有 366 天。</li><li>提款卡密碼是四位數，只有 10,000 種。一家銀行只要有 10,001 個客戶，就一定有兩個人密碼一樣。</li><li>雜湊表把很多種可能的資料放進固定幾個格子，資料的種類比格子多，所以不管雜湊函數設計得多好，一定存在會撞在同一格的兩筆資料。 <a class="cr-link cr-see" href="../ds/hashing.html" target="_blank" rel="noopener">→ 雜湊</a></li><li>無失真壓縮不可能把每一個檔案都變小：長度 n 個位元的檔案有 2ⁿ 種，比它短的檔案全部加起來只有 2ⁿ - 1 種，一定有兩個不同的檔案被壓成同一個結果，那就還原不回來了。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">三隻。顏色只有黑、白兩種，就算前兩隻運氣差到一黑一白，第三隻不管是哪一色，都會跟其中一隻湊成一雙。下次聽到「雜湊表一定會碰撞」「沒有壓縮軟體能把每個檔案都變小」，你就知道背後是同一件事：東西比格子多，一定有擠在一起的，而且不用知道是哪一格。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

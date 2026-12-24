@@ -113,6 +113,45 @@
       { id: 'pipeline_hazard', name: 'Pipeline Hazards', zh: '管線危障' },
       { id: 'cache', name: 'Cache', zh: '快取' },
     ] },
+  ],
+  // 離散數學：先學怎麼把話說準、怎麼證明，再認識集合和關係，然後學怎麼數，最後是圖
+  discrete: [
+    { group: '邏輯與證明', items: [
+      { id: 'proposition', name: 'Proposition & Truth Table', zh: '命題與真值表' },
+      { id: 'implication', name: 'Implication', zh: '若 P 則 Q' },
+      { id: 'proof', name: 'Proof Methods', zh: '證明的三種走法' },
+      { id: 'induction', name: 'Mathematical Induction', zh: '數學歸納法' },
+    ] },
+    { group: '集合、關係、函數', items: [
+      { id: 'set', name: 'Set', zh: '集合' },
+      { id: 'relation', name: 'Relation', zh: '關係與等價關係' },
+      { id: 'function', name: 'Function', zh: '函數：一對一與映成' },
+    ] },
+    { group: '計數', items: [
+      { id: 'pigeonhole', name: 'Pigeonhole Principle', zh: '鴿籠原理' },
+      { id: 'counting', name: 'Permutation & Combination', zh: '排列與組合' },
+      { id: 'inclusion_exclusion', name: 'Inclusion–Exclusion', zh: '排容原理' },
+      { id: 'recurrence', name: 'Recurrence Relation', zh: '遞迴關係' },
+    ] },
+    { group: '圖論', items: [
+      { id: 'euler_path', name: 'Euler Path', zh: '一筆畫與尤拉路徑' },
+    ] },
+  ],
+  // 線性代數：先用箭頭和格線看懂矩陣是一個動作，再學手算（消去法、行列式、反矩陣），最後是空間有多大和特別的方向
+  linear: [
+    { group: '基礎篇', items: [
+      { id: 'vector', name: 'Vector', zh: '向量' },
+      { id: 'linear_combination', name: 'Linear Combination & Span', zh: '線性組合與生成' },
+      { id: 'linear_transformation', name: 'Linear Transformation', zh: '線性變換與矩陣' },
+      { id: 'matrix_multiplication', name: 'Matrix Multiplication', zh: '矩陣乘法' },
+      { id: 'gaussian_elimination', name: 'Gaussian Elimination', zh: '線性方程組與高斯消去法' },
+      { id: 'determinant', name: 'Determinant', zh: '行列式' },
+      { id: 'inverse', name: 'Inverse Matrix', zh: '反矩陣' },
+      { id: 'basis', name: 'Basis & Dimension', zh: '線性獨立、基底與維度' },
+      { id: 'rank', name: 'Rank & Null Space', zh: '秩與零空間' },
+      { id: 'dot_product', name: 'Dot Product & Projection', zh: '內積、正交與投影' },
+      { id: 'eigen', name: 'Eigenvalue & Eigenvector', zh: '特徵值與特徵向量' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -126,6 +165,8 @@
     algorithms: APCS_LANGS,
     os: APCS_LANGS,
     co: APCS_LANGS,
+    discrete: APCS_LANGS,
+    linear: APCS_LANGS,
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
@@ -134,8 +175,34 @@
     default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
+    // 數學課（layout: 'math'）：多了例題（examples）和試試看（tryit），實作每種語言一份、有才放。
+    // 兩門都照教學怪物數學教案的排法：先有畫面（圖解、觀念、動手）再進手算，常見誤解在例題前面，生活應用是收尾、放後段。
+    // 離散數學的圖本身就是符號（真值表的欄名、文氏圖的 ∪∩），所以先給定義、觀念在圖解前面；線性代數的圖是平面上的箭頭，先上圖
+    discrete: ['definition', 'analogy', 'concept', 'frames', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
+    linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
   };
   const lessonOrder = (course) => LESSON_ORDER[course] || LESSON_ORDER.default;
+  // 數學課「實作」那段的標題：離散數學的程式是拿來檢查結論的
+  const CODE_TITLE = { discrete: '用程式驗算' };
+  const codeTitle = (course) => CODE_TITLE[course] || '實作';
+  // 那門課的講義頁另外要載的套件（相對網站根目錄）：線性代數用 KaTeX 排式子、用 JSXGraph 畫座標圖
+  const VENDOR = { linear: { scripts: ['vendor/katex/katex.min.js', 'vendor/jsxgraph/jsxgraphcore.js'], styles: ['vendor/katex/katex.min.css', 'vendor/jsxgraph/jsxgraph.css'] } };
+  const vendorOf = (course) => VENDOR[course] || { scripts: [], styles: [] };
+  // 數學頁的一段文字切成一般文字和式子：$…$ 包起來的是 TeX（交給 KaTeX 排），要寫錢字號寫 \$
+  function mathParts(s) {
+    const parts = []; let text = '';
+    const push = (part) => { if (part.text !== '' && part.tex !== '') parts.push(part); };
+    for (let i = 0; i < s.length; i += 1) {
+      if (s[i] === '\\' && s[i + 1] === '$') { text += '$'; i += 1; continue; }
+      const end = s[i] === '$' ? s.indexOf('$', i + 1) : -1;
+      if (end < 0) { text += s[i]; continue; }
+      push({ text }); text = ''; push({ tex: s.slice(i + 1, end) }); i = end;
+    }
+    push({ text });
+    return parts;
+  }
+  // 例題的一步、試試看的題目可以寫一行（字串）或好幾行（字串陣列）
+  const linesOf = (x) => [].concat(x);
 
   // 登記好的頁：PAGES[課程][頁 id]
   const PAGES = {};
@@ -228,7 +295,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

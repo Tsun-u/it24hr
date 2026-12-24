@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inclusion–Exclusion　排容原理｜離散數學｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="排容原理（Inclusion–Exclusion）：聚餐問卷可以複選：18 個人勾了火鍋，15 個人勾了燒肉。可是填問卷的只有 25 個人，而且每個人至少勾了一個。18 + 15 = 33，多出來的 8 是哪來的？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/discrete/inclusion_exclusion.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/discrete/inclusion_exclusion.html">
+<meta property="og:title" content="Inclusion–Exclusion　排容原理｜離散數學｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="排容原理（Inclusion–Exclusion）：聚餐問卷可以複選：18 個人勾了火鍋，15 個人勾了燒肉。可是填問卷的只有 25 個人，而且每個人至少勾了一個。18 + 15 = 33，多出來的 8 是哪來的？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Inclusion–Exclusion 排容原理","description":"排容原理（Inclusion–Exclusion）：聚餐問卷可以複選：18 個人勾了火鍋，15 個人勾了燒肉。可是填問卷的只有 25 個人，而且每個人至少勾了一個。18 + 15 = 33，多出來的 8 是哪來的？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"離散數學","url":"https://tsun-u.github.io/it24hr/csie/discrete/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/discrete/inclusion_exclusion.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 離散數學</a>
+<h2 class="csie-course-title">離散數學</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">邏輯與證明</p><a class="cr-item" href="proposition.html"><span class="mono">Proposition &amp; Truth Table</span><small>命題與真值表</small></a><a class="cr-item" href="implication.html"><span class="mono">Implication</span><small>若 P 則 Q</small></a><a class="cr-item" href="proof.html"><span class="mono">Proof Methods</span><small>證明的三種走法</small></a><a class="cr-item" href="induction.html"><span class="mono">Mathematical Induction</span><small>數學歸納法</small></a><p class="cr-group">集合、關係、函數</p><a class="cr-item" href="set.html"><span class="mono">Set</span><small>集合</small></a><a class="cr-item" href="relation.html"><span class="mono">Relation</span><small>關係與等價關係</small></a><a class="cr-item" href="function.html"><span class="mono">Function</span><small>函數：一對一與映成</small></a><p class="cr-group">計數</p><a class="cr-item" href="pigeonhole.html"><span class="mono">Pigeonhole Principle</span><small>鴿籠原理</small></a><a class="cr-item" href="counting.html"><span class="mono">Permutation &amp; Combination</span><small>排列與組合</small></a><a class="cr-item on" href="inclusion_exclusion.html"><span class="mono">Inclusion–Exclusion</span><small>排容原理</small></a><a class="cr-item" href="recurrence.html"><span class="mono">Recurrence Relation</span><small>遞迴關係</small></a><p class="cr-group">圖論</p><a class="cr-item" href="euler_path.html"><span class="mono">Euler Path</span><small>一筆畫與尤拉路徑</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Inclusion–Exclusion　排容原理</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">排容原理（inclusion–exclusion principle）是數「好幾群合起來一共有多少」的方法，群和群之間有重疊的時候用。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">聚餐問卷可以複選：18 個人勾了火鍋，15 個人勾了燒肉。可是填問卷的只有 25 個人，而且每個人至少勾了一個。18 + 15 = 33，多出來的 8 是哪來的？</p></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>兩個集合合起來的元素個數：|A ∪ B| = |A| + |B| - |A ∩ B|。把 |A| 和 |B| 加起來的時候，同時在兩邊的元素被算了兩次，扣掉一次交集，每個元素就恰好算一次。</p><p>三個集合的時候：|A ∪ B ∪ C| = |A| + |B| + |C| - |A ∩ B| - |A ∩ C| - |B ∩ C| + |A ∩ B ∩ C|。三個相加之後，在兩個集合裡的元素被算了 2 次，在三個集合裡的被算了 3 次。扣掉三個兩兩的交集之後，在兩個集合裡的變成 1 次，可是三個都在的被扣了 3 次，變成 0 次，所以最後要把三個的交集加回來。</p><p>規律是：一個一個的加、兩個兩個的交集扣、三個三個的交集加、四個四個的再扣，一加一扣輪流下去。名字裡的「排」是扣掉，「容」是加進來。</p><p>它也常常倒過來用。要算「兩種都不是」的有幾個，先用排容算出「至少是其中一種」的個數，再用全部去扣。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩群合起來的人數，就是兩群的人數相加</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>只有兩群完全沒有重疊的時候才對。有重疊的話，重疊的人被算了兩次，要扣掉一次。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>三個集合的時候，把兩兩的交集都扣掉就好了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>三個集合都在的元素，加了 3 次、又被扣了 3 次，變成沒有算到。最後要把三個的交集加回來。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩個集合沒有重疊的時候，這個公式不能用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>照樣能用，交集的個數是 0，公式就變成單純的相加。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>|A| + |B| - |A ∩ B| 算的是「只在其中一邊」的個數</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它算的是「至少在一邊」的個數，兩邊都在的也算在內（算一次）。只在其中一邊的要再扣一次交集：|A| + |B| - 2|A ∩ B|。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>2 的倍數或 3 的倍數，重複算的是 2 × 3 = 6 個</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>重複算的是「6 的倍數」有幾個，不是 6 這個數字。1 到 100 裡 6 的倍數有 16 個。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：18 個人勾火鍋，15 個人勾燒肉，一共 25 個人填問卷，每個人至少勾一個。有幾個人兩個都勾？</p><ol class="cr-steps"><li><div class="cr-lines">|A ∪ B| = |A| + |B| - |A ∩ B|</div><p class="cr-step-why">A 是勾火鍋的人，B 是勾燒肉的人。每個人至少勾一個，所以 A ∪ B 就是全部 25 個人。</p></li><li><div class="cr-lines">25 = 18 + 15 - |A ∩ B|</div><p class="cr-step-why">把知道的三個數字代進去。</p></li><li><div class="cr-lines">|A ∩ B| = 18 + 15 - 25 = 8</div><p class="cr-step-why">移項，算出交集。</p></li></ol><p class="cr-example-answer">有 8 個人兩個都勾。</p></div><div class="cr-example"><p class="cr-sub">例題 2：1 到 100 的整數裡，是 2 的倍數或 3 的倍數的有幾個？</p><ol class="cr-steps"><li><div class="cr-lines">2 的倍數：100 ÷ 2 = 50 個</div><p class="cr-step-why">A 是 2 的倍數。</p></li><li><div class="cr-lines">3 的倍數：100 ÷ 3 = 33.3…，有 33 個</div><p class="cr-step-why">B 是 3 的倍數。除不盡的時候捨去小數，最後一個是 99。</p></li><li><div class="cr-lines">同時是 2 和 3 的倍數：100 ÷ 6 = 16.6…，有 16 個</div><p class="cr-step-why">A ∩ B 是 6 的倍數，這些數在前兩步各被算了一次。</p></li><li><div class="cr-lines">50 + 33 - 16 = 67</div><p class="cr-step-why">代進公式，扣掉重複算的。</p></li></ol><p class="cr-example-answer">67 個。所以兩種倍數都不是的有 100 - 67 = 33 個。</p></div><div class="cr-example"><p class="cr-sub">例題 3（三群）：32 個人填問卷，18 人勾火鍋、15 人勾燒肉、12 人勾甜點；火鍋和燒肉都勾的 8 人，火鍋和甜點 6 人，燒肉和甜點 5 人，三個都勾的 3 人。有幾個人一個都沒勾？</p><ol class="cr-steps"><li><div class="cr-lines">18 + 15 + 12 = 45</div><p class="cr-step-why">先把三群各自加起來。</p></li><li><div class="cr-lines">45 - 8 - 6 - 5 = 26</div><p class="cr-step-why">扣掉兩兩重疊的。這時三個都勾的人被加了 3 次、扣了 3 次，變成沒有算到。</p></li><li><div class="cr-lines">26 + 3 = 29</div><p class="cr-step-why">把三個都勾的 3 個人加回來。至少勾一個的有 29 人。</p></li><li><div class="cr-lines">32 - 29 = 3</div><p class="cr-step-why">全部的人扣掉至少勾一個的。</p></li></ol><p class="cr-example-answer">有 3 個人一個都沒勾。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 班上 40 個人，25 個人會騎腳踏車，20 個人會游泳，10 個人兩個都會。兩個都不會的有幾個人？</p><ol class="cr-try-opts"><li>0 個</li><li>5 個</li><li>10 個</li><li>15 個</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 三個集合相加之後、扣掉三個兩兩的交集，這時候「三個集合都在」的元素被算了幾次？</p><ol class="cr-try-opts"><li>3 次</li><li>1 次</li><li>0 次</li><li>-1 次</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 1 到 60 的整數裡，是 4 的倍數或 6 的倍數的有幾個？</p><ol class="cr-try-opts"><li>25 個</li><li>23 個</li><li>20 個</li><li>15 個</li></ol></div></section>
+<section class="cr-sec"><h4>用程式驗算</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+int main(void) {
+    /* 直接一個一個數：是 2 或 3 的倍數、是 2 或 3 或 5 的倍數 */
+    int two_or_three = 0, any_of_three = 0;
+    for (int n = 1; n &lt;= 100; n++) {
+        if (n % 2 == 0 || n % 3 == 0) two_or_three++;
+        if (n % 2 == 0 || n % 3 == 0 || n % 5 == 0) any_of_three++;
+    }
+
+    /* 用排容原理算：100 / k 是 1 到 100 裡 k 的倍數有幾個（整數除法會捨去小數） */
+    int by_formula_two = 100 / 2 + 100 / 3 - 100 / 6;
+    int by_formula_three = 100 / 2 + 100 / 3 + 100 / 5 - 100 / 6 - 100 / 10 - 100 / 15 + 100 / 30;
+
+    printf(&quot;2 or 3: counted %d, formula %d\n&quot;, two_or_three, by_formula_two);
+    printf(&quot;2 or 3 or 5: counted %d, formula %d\n&quot;, any_of_three, by_formula_three);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+int main() {
+    // 直接一個一個數：是 2 或 3 的倍數、是 2 或 3 或 5 的倍數
+    int two_or_three = 0, any_of_three = 0;
+    for (int n = 1; n &lt;= 100; n++) {
+        if (n % 2 == 0 || n % 3 == 0) two_or_three++;
+        if (n % 2 == 0 || n % 3 == 0 || n % 5 == 0) any_of_three++;
+    }
+
+    // 用排容原理算：100 / k 是 1 到 100 裡 k 的倍數有幾個（整數除法會捨去小數）
+    int by_formula_two = 100 / 2 + 100 / 3 - 100 / 6;
+    int by_formula_three = 100 / 2 + 100 / 3 + 100 / 5 - 100 / 6 - 100 / 10 - 100 / 15 + 100 / 30;
+
+    std::cout &lt;&lt; &quot;2 or 3: counted &quot; &lt;&lt; two_or_three &lt;&lt; &quot;, formula &quot; &lt;&lt; by_formula_two &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;2 or 3 or 5: counted &quot; &lt;&lt; any_of_three &lt;&lt; &quot;, formula &quot; &lt;&lt; by_formula_three &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        // 直接一個一個數：是 2 或 3 的倍數、是 2 或 3 或 5 的倍數
+        int twoOrThree = 0, anyOfThree = 0;
+        for (int n = 1; n &lt;= 100; n++) {
+            if (n % 2 == 0 || n % 3 == 0) twoOrThree++;
+            if (n % 2 == 0 || n % 3 == 0 || n % 5 == 0) anyOfThree++;
+        }
+
+        // 用排容原理算：100 / k 是 1 到 100 裡 k 的倍數有幾個（整數除法會捨去小數）
+        int byFormulaTwo = 100 / 2 + 100 / 3 - 100 / 6;
+        int byFormulaThree = 100 / 2 + 100 / 3 + 100 / 5 - 100 / 6 - 100 / 10 - 100 / 15 + 100 / 30;
+
+        System.out.println(&quot;2 or 3: counted &quot; + twoOrThree + &quot;, formula &quot; + byFormulaTwo);
+        System.out.println(&quot;2 or 3 or 5: counted &quot; + anyOfThree + &quot;, formula &quot; + byFormulaThree);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">numbers = range(1, 101)
+
+# 直接一個一個數：是 2 或 3 的倍數、是 2 或 3 或 5 的倍數
+two_or_three = sum(1 for n in numbers if n % 2 == 0 or n % 3 == 0)
+any_of_three = sum(1 for n in numbers if n % 2 == 0 or n % 3 == 0 or n % 5 == 0)
+
+# 用排容原理算：100 // k 是 1 到 100 裡 k 的倍數有幾個（// 會捨去小數）
+by_formula_two = 100 // 2 + 100 // 3 - 100 // 6
+by_formula_three = 100 // 2 + 100 // 3 + 100 // 5 - 100 // 6 - 100 // 10 - 100 // 15 + 100 // 30
+
+print(f&quot;2 or 3: counted {two_or_three}, formula {by_formula_two}&quot;)
+print(f&quot;2 or 3 or 5: counted {any_of_three}, formula {by_formula_three}&quot;)</pre><p class="cr-out mono">輸出：2 or 3: counted 67, formula 67
+2 or 3 or 5: counted 74, formula 74</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>複選題的統計：每個選項的人數加起來常常超過填答人數，因為勾了兩個選項的人被算了兩次。</li><li>把兩份會員名單合併，合併後的人數是兩份的人數相加，再扣掉同時在兩份名單上的人。</li><li>資料庫的 UNION 會去掉重複的列，UNION ALL 不會。兩個結果的筆數差多少，就是重疊的部分有多少。</li><li>算機率的時候，「A 發生或 B 發生」的機率是兩個機率相加，再扣掉兩個同時發生的機率，是同一條式子。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">多出來的 8，是兩個都勾的那 8 個人，他們在火鍋那邊算了一次，在燒肉那邊又算了一次。下次要把兩份名單合起來算人數、統計複選題、算「是 2 的倍數或 3 的倍數」有幾個，你就知道：全部加起來之後，重疊的部分要扣回去；扣過頭的，再加回來。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/discrete/counting.js"></script>
+<script src="../../classroom/discrete/euler_path.js"></script>
+<script src="../../classroom/discrete/function.js"></script>
+<script src="../../classroom/discrete/implication.js"></script>
+<script src="../../classroom/discrete/inclusion_exclusion.js"></script>
+<script src="../../classroom/discrete/induction.js"></script>
+<script src="../../classroom/discrete/pigeonhole.js"></script>
+<script src="../../classroom/discrete/proof.js"></script>
+<script src="../../classroom/discrete/proposition.js"></script>
+<script src="../../classroom/discrete/recurrence.js"></script>
+<script src="../../classroom/discrete/relation.js"></script>
+<script src="../../classroom/discrete/set.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

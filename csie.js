@@ -9,8 +9,8 @@
     { id: 'algorithms', name: '演算法', note: '前綴和、雙指標、二分搜尋答案、回溯、分治、貪婪、動態規劃：APCS 實作中高級的解題方法。跟 APCS 程式設計一樣，每頁有程式追蹤器、四種語言的程式和試試看。進階篇是研究所考試的範圍：主定理、排序的下界、攤銷分析、KMP、網路流、NP 完全。', ready: true },
     { id: 'os', name: '作業系統', note: '行程、執行緒、CPU 排程、競爭條件、死結、記憶體分頁：電腦怎麼同時做好多件事。每頁有圖解、可以按的沙盒和 C／C++／Java／Python 四種語言的程式。', ready: true },
     { id: 'co', name: '計算機組織', note: '2 的補數、浮點數、指令、管線、快取：程式最後怎麼在硬體上跑。每頁有圖解、可以按的沙盒和 C／C++／Java／Python 四種語言的程式。', ready: true },
-    { id: 'discrete', name: '離散數學', note: '邏輯、集合、排列組合、遞迴關係、圖論。' },
-    { id: 'linear', name: '線性代數', note: '向量、矩陣、線性變換、特徵值。' },
+    { id: 'discrete', name: '離散數學', note: '命題與證明、數學歸納法、集合與關係、排列組合、鴿籠原理、遞迴關係、一筆畫：寫程式的人為什麼要學這種不用算數字的數學。每頁有圖解、可以按的沙盒、例題和試試看。', ready: true },
+    { id: 'linear', name: '線性代數', note: '向量、矩陣、線性變換、行列式、特徵值：一格一格的數字怎麼搬動整張平面。每頁有準確的座標圖、可以拖的箭頭、例題和試試看。', ready: true },
   ];
   const parseHash = (hash) => { const [course = '', page = ''] = hash.replace(/^#/, '').split('/'); return { course, page }; };
   const course = (id) => COURSES.find(c => c.id === id) || null;

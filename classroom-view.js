@@ -11,30 +11,64 @@
   // 每頁畫圖用的工具：page.draw(kit, state, { sandbox }) 把沙盒的一個狀態畫成 SVG（分格圖每一步畫一次，沙盒呼叫時 sandbox 是 true，各圖自己決定大小）。
   // 顏色：INK 線、FILL 一般的格子、NEW 這一步動到的
   const kit = { h, svgEl, svgText, rough: root.rough, INK: '#1f2328', FILL: '#9cc3f5', NEW: '#ffd166' };
+  // 準確的座標圖（線性代數）：回傳一個正方形的容器，掛上畫面後才建立 JSXGraph 的圖板（它要量容器的大小），再呼叫 build(board) 畫內容。
+  // range 是座標軸的範圍（−range～range）；live 是可以拖的圖，其他的圖不吃滑鼠和觸控，手指滑過去照常捲動頁面
+  kit.board = ({ range, live = false }, build) => {
+    const box = h('div', `cr-board jxgbox${live ? ' live' : ''}`);
+    const start = () => {
+      if (!box.isConnected) { requestAnimationFrame(start); return; }
+      const board = root.JXG.JSXGraph.initBoard(box, {
+        boundingbox: [-range, range, range, -range], keepAspectRatio: true, axis: true, grid: true,
+        showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }, browserPan: true,
+      });
+      build(board);
+    };
+    start();
+    return box;
+  };
+  // 箭頭端的點：互動圖（live）可以拖，吸附整數格、夾在 −limit～limit，放開時把位置交給 onUp；其他的圖是看不見的固定點
+  kit.tip = (board, xy, { live, limit, color, onUp }) => {
+    const point = board.create('point', xy, { name: '', size: live ? 5 : 0, color, fixed: !live, snapToGrid: true, showInfobox: false });
+    if (!live) return point;
+    const clamp = (n) => Math.max(-limit, Math.min(limit, Math.round(n)));
+    point.on('drag', () => { if (clamp(point.X()) !== point.X() || clamp(point.Y()) !== point.Y()) point.moveTo([clamp(point.X()), clamp(point.Y())]); });
+    point.on('up', () => onUp(point.X(), point.Y()));
+    return point;
+  };
+  // 圖旁邊的一塊式子（TeX 寫法，獨立一行的大小），例如跟著每一步變的矩陣
+  kit.tex = (tex) => { const el = h('div', 'cr-figure-tex'); root.katex.render(tex, el, { displayMode: true, throwOnError: false }); return el; };
+  // 被線性變換搬動的平面：e1、e2 是兩枝基本箭頭新位置的點（JSXGraph 的 point）。畫出搬動之後的格線（原本的 −span～span），
+  // 回傳 moved(x, y)：原本在 (x, y) 的點現在的位置（一個看不見的點，跟著 e1、e2 動）
+  kit.movedPlane = (board, e1, e2, { span = 8, color = '#8fb8ee' } = {}) => {
+    const moved = (x, y) => board.create('point', [() => x * e1.X() + y * e2.X(), () => x * e1.Y() + y * e2.Y()], { visible: false });
+    const line = (from, to) => board.create('segment', [from, to], { strokeColor: color, strokeWidth: 1, fixed: true, highlight: false });
+    for (let k = -span; k <= span; k += 1) { line(moved(k, -span), moved(k, span)); line(moved(-span, k), moved(span, k)); }
+    return moved;
+  };
 
   function section(title, ...children) { const sec = h('section', 'cr-sec'); sec.append(h('h4', '', title), ...children); return sec; }
   // 連到另一頁講義的連結
   const pageLink = (cls, text, c, id) => { const a = h('a', cls, text); a.href = root.Classroom.href(course, c, id); return a; };
   // 一段文字；寫成 { text, see } 時後面多幾個翻到別頁的連結。see 是一個或一串頁 id；
   // 同一門課寫頁 id，別門課寫「課程/頁 id」（例：ds/stack）
+  const seeLinks = (see) => [].concat(see || []).map((to) => {
+    const [c, id] = to.includes('/') ? to.split('/') : [course, to];
+    const link = pageLink('cr-link cr-see', `→ ${root.Classroom.item(c, id).zh}`, c, id);
+    link.target = '_blank'; link.rel = 'noopener';   // 開新分頁，兩頁可以對照著看
+    return link;
+  });
   function prose(tag, t) {
     if (typeof t === 'string') return h(tag, '', t);
-    const el = h(tag, '', `${t.text} `);
-    for (const to of [].concat(t.see || [])) {
-      const [c, id] = to.includes('/') ? to.split('/') : [course, to];
-      const link = pageLink('cr-link cr-see', `→ ${root.Classroom.item(c, id).zh}`, c, id);
-      link.target = '_blank'; link.rel = 'noopener';   // 開新分頁，兩頁可以對照著看
-      el.append(link);
-    }
+    const el = h(tag, '', `${t.text} `); el.append(...seeLinks(t.see));
     return el;
   }
   const ul = (arr) => { const l = h('ul'); for (const t of arr) l.append(prose('li', t)); return l; };
 
   // 常見誤解：一條一張小卡，上面是誤解、下面是正解
-  function trapsNode(traps) {
+  function trapsNode(traps, say = prose) {   // say：怎麼排一段文字（數學頁的要認得式子）
     const line = (kind, icon, label, text) => {
       const p = h('p', `cr-trap-line ${kind}`);
-      p.append(root.Icons.el(icon, 'cr-trap-icon'), h('span', 'cr-sr', label), prose('span', text));
+      p.append(root.Icons.el(icon, 'cr-trap-icon'), h('span', 'cr-sr', label), say('span', text));
       return p;
     };
     const list = h('div', 'cr-traps');
@@ -48,7 +82,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -59,13 +93,15 @@
   // 自己按的小沙盒：操作鈕＋目前的樣子＋這一步發生什麼；沙盒的 errors 可以換掉或補上錯誤訊息
   function sandboxNode(page) {
     const box = page.sandbox; let s = box.init();
-    const wrap = h('div', 'cr-sandbox'); const stage = h('div', 'cr-stage'); const note = h('p', 'cr-note mono', '按下面的鈕試試看。');
+    const wrap = h('div', 'cr-sandbox'); const stage = h('div', 'cr-stage'); const note = h('p', 'cr-note mono', box.hint || '按下面的鈕試試看。');   // hint：圖上也能操作的沙盒自己寫開場那句
     const ops = h('div', 'cr-ops');
     const ERR = { underflow: '空的，沒東西可以拿（underflow）', overflow: `滿了，容量 ${box.capacity}（overflow）`, ...box.errors };
-    const draw = () => { stage.replaceChildren(page.draw(kit, s, { sandbox: true })); };
+    // act：做一個操作再重畫；鈕按下去走它，圖上的操作（拖箭頭）也從 draw 的 act 回報
+    const act = (op) => { s = box.apply(s, op); note.textContent = s.error ? ERR[s.error] : box.label(op, s); draw(); };
+    const draw = () => { stage.replaceChildren(page.draw(kit, s, { sandbox: true, act })); };
     for (const { op, label } of box.ops) {
       const b = h('button', 'btn', label); b.type = 'button';
-      b.addEventListener('click', () => { s = box.apply(s, op); note.textContent = s.error ? ERR[s.error] : box.label(op, s); draw(); });
+      b.addEventListener('click', () => act(op));
       ops.append(b);
     }
     const reset = h('button', 'btn ghost', '重來'); reset.type = 'button';
@@ -315,10 +351,82 @@
     ];
   }
 
+  // ── 數學課（layout: 'math'）：式子、例題、不帶程式的試試看；段落順序照那門課的 lessonOrder ──
+  // 一段可以夾式子的文字：$…$ 的部分用 KaTeX 排（那門課有載才排，沒載就照原樣顯示）
+  function rich(tag, cls, s) {
+    const el = h(tag, cls);
+    for (const part of root.Classroom.mathParts(s)) {
+      if (part.text !== undefined) { el.append(part.text); continue; }
+      const span = h('span', 'cr-tex');
+      if (root.katex) root.katex.render(part.tex, span, { throwOnError: false }); else span.textContent = part.tex;
+      el.append(span);
+    }
+    return el;
+  }
+  // 數學頁的一段文字；{ text, see } 後面多幾個翻到別頁的連結
+  function mathProse(tag, t) {
+    if (typeof t === 'string') return rich(tag, '', t);
+    const el = rich(tag, '', `${t.text} `); el.append(...seeLinks(t.see));
+    return el;
+  }
+  // 一行或好幾行式子：保留空白和換行；mono 的用等寬字（真值表、要對齊的式子）
+  const linesNode = (lines, mono) => rich('div', `cr-lines${mono ? ' mono' : ''}`, root.Classroom.linesOf(lines).join('\n'));
+  // 例題：標題、一步一行式子加一句為什麼、最後的結論（有才放）
+  function exampleNode({ title, steps, answer }) {
+    const wrap = h('div', 'cr-example'); const list = h('ol', 'cr-steps');
+    for (const { line, why, mono } of steps) { const li = h('li'); li.append(linesNode(line, mono), rich('p', 'cr-step-why', why)); list.append(li); }
+    wrap.append(rich('p', 'cr-sub', title), list, ...(answer ? [rich('p', 'cr-example-answer', answer)] : []));
+    return wrap;
+  }
+  // 數學課的試試看：選了就標出答案，先講你選的那一項、再講答案，其他選項收在下面
+  function mathTryNode(q, n) {
+    const card = h('div', 'cr-try');
+    const [first, ...rest] = root.Classroom.linesOf(q.prompt);
+    const opts = h('div', 'cr-try-opts'); const why = h('div', 'cr-try-why'); why.hidden = true;
+    const letter = (k) => `(${'ABCD'[k]})`;
+    const reason = (k) => rich('p', '', `${letter(k)} ${q.why[k]}`);
+    q.options.forEach((text, k) => {
+      const b = h('button', 'cr-try-opt'); b.type = 'button'; b.append(h('span', 'mono', letter(k)), rich('span', '', text));
+      b.addEventListener('click', () => {
+        [...opts.children].forEach((o, j) => {
+          o.disabled = true;
+          if (j === q.answer) { o.classList.add('answer'); o.prepend(root.Icons.el('circle-check', 'cr-trap-icon')); }
+          else if (j === k) { o.classList.add('picked'); o.prepend(root.Icons.el('circle-x', 'cr-trap-icon')); }
+        });
+        const others = h('details', 'cr-try-others'); others.append(h('summary', '', '其他選項為什麼不對'), ...q.options.map((_, j) => j).filter(j => j !== k && j !== q.answer).map(reason));
+        why.replaceChildren(h('p', 'cr-try-answer', `答案是 ${letter(q.answer)}。`), ...(k === q.answer ? [] : [reason(k)]), reason(q.answer), others); why.hidden = false;
+      });
+      opts.append(b);
+    });
+    card.append(rich('p', 'cr-try-q math', `${n}. ${first}`), ...(rest.length ? [linesNode(rest)] : []), ...(q.lines ? [linesNode(q.lines, q.mono)] : []), opts, why);
+    return card;
+  }
+  function mathSections(id, page) {
+    const ui = langSwitch(); const hook = (s) => rich('p', 'cr-hook', s);
+    const list = (arr) => { const l = h('ul'); for (const t of arr) l.append(mathProse('li', t)); return l; };
+    const build = {
+      definition: () => page.definition && section('一句話定義', hook(page.definition)),
+      analogy: () => section('生活比喻', hook(page.analogy)),
+      review: () => page.review && section('複習', ...page.review.map(t => (t.quote ? rich('blockquote', 'cr-quote', t.quote) : mathProse('p', t)))),
+      frames: () => section('圖解', framesNode(id, page)),
+      uses: () => section('什麼時候會用到', list(page.uses)),
+      concept: () => section('核心觀念', ...page.concept.map(t => mathProse('p', t))),
+      examples: () => section('例題', ...page.examples.map(exampleNode)),
+      sandbox: () => section('自己按按看', sandboxNode(page)),
+      traps: () => section('常見誤解', trapsNode(page.traps, mathProse)),
+      code: () => page.code && section(root.Classroom.codeTitle(course), ui.tabs(), programCodeNode(page.code, ui)),
+      tryit: () => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1))),
+      summary: () => section('總結', hook(page.summary)),
+      extra: () => page.extra && section('課外補充', ...page.extra.map(t => mathProse('p', t))),
+    };
+    return root.Classroom.lessonOrder(course).map(key => build[key]()).filter(Boolean);
+  }
+
   function pageNode(id) {
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
     const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
+    if (page.layout === 'math') { art.append(...mathSections(id, page)); return art; }
     if (page.layout === 'reference') { art.append(...referenceSections(id, page)); return art; }
     if (page.layout === 'program') { art.append(...programSections(page)); return art; }
     if (page.layout === 'concept') { art.append(...conceptSections(id, page)); return art; }
