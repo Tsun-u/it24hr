@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "17c0123",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程分成四區，八門新課先列為籌備中"
+  },
+  {
     "hash": "7ad20eb",
     "date": "2026-12-25",
     "subject": "CSIE 課程開設線性代數小教室（十一頁）"
