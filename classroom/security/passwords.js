@@ -5,7 +5,7 @@
   const KINDS = {
     lower: { name: '隨機的小寫字母', choices: 26, sizes: [6, 8, 12, 15, 20], unit: '個字', cells: [...'tqvmzkeyhwabnrpfsuxj'] },
     mixed: { name: '隨機的大小寫、數字、符號', choices: 94, sizes: [6, 8, 12, 15, 20], unit: '個字', cells: [...'k7#Rw!x2Qe%9mZ&t4Hb@'] },
-    phrase: { name: '隨機抽的詞', choices: WORDS, sizes: [3, 4, 5, 6, 7], unit: '個詞', cells: ['雨傘', '隧道', '芒果', '輪胎', '合唱', '冰塊', '郵差'] },
+    phrase: { name: '隨機抽的詞', choices: WORDS, sizes: [3, 4, 5, 6, 7], unit: '個詞', cells: ['umbrella', 'tunnel', 'mango', 'tire', 'chorus', 'ice', 'postman'] },
     habit: { name: '照習慣改的 Password1!', cells: [...'Password1!'] },
   };
   const LAST = 4, ZEROS_MAX = 40;
@@ -39,10 +39,11 @@
     frames: ['mixed', 'habit', 'lower', 'longer', 'longer', 'phrase'],
     concept: [
       '猜密碼的人不會從 aaaaaa 開始一個一個試，那樣太慢。他們先試大家最常用的，再試常見的改法。登入的畫面通常試錯幾次就會擋下來，比較麻煩的是網站的密碼資料外流：對方可以把資料帶回去，用電腦慢慢試，沒有人會喊停。',
-      { text: '所以第一件事是「別人想不到」。美國國家標準與技術研究院（NIST，替美國政府訂技術標準的機關）的文件舉過一個例子：本來想用 password 的人，被要求加上大寫和數字，很可能就變成 Password1；再要求加符號，就變成 Password1!。規定都做到了，結果還是很好猜。', cite: ['nist'] },
+      { text: '所以第一件事是「別人想不到」。美國國家標準與技術研究院（NIST，替美國政府訂技術標準的機關）的文件舉過一個例子：本來想用 password 的人，被要求加上大寫和數字，很可能就變成 Password1；再要求加符號，就變成 Password1!。規定都做到了，結果還是很好猜：在專門收集外洩密碼的 Have I Been Pwned 網站上，Password1! 出現過 58 萬多次（2026 年 12 月查）。', cite: ['nist', 'hibp'] },
       { text: '換密碼也是一樣。NIST 的常見問答提到，知道很快又要換的時候，大家傾向選比較弱的密碼，換的時候也常只是把數字加一。舊的那組要是外流了，對方照樣加一就猜到，換過只是讓人覺得比較安全。', cite: ['faq'] },
-      { text: '第二件事是「夠長」。每多一個字，要試的組合就多乘一次。只用小寫字母，8 個字大約有 2 後面接 11 個 0 那麼多種，拉長到 15 個字，就變成 2 後面接 21 個 0。我們的資通安全署和 NIST 都把 15 個字當作基準：資安署建議至少 15 碼，NIST 要求只靠密碼登入的系統，至少要設 15 個字。', cite: ['guide', 'nist'] },
-      { text: '又長又隨機，怎麼記得住？可以用密碼短語（passphrase）：隨機抽幾個彼此沒有關係的詞，編成一個奇怪的畫面。「雨傘、隧道、芒果、輪胎、合唱、冰塊」，你腦中是不是已經有畫面了？記得用抽的，自己想很容易想到有關聯的詞。這六個寫在網頁上，大家都看過了，要另外抽自己的。', cite: ['guide', 'cisa'] },
+      { text: '第二件事是「夠長」。每多一個字，要試的組合就多乘一次。只用小寫字母，8 個字大約有 2 後面接 11 個 0 那麼多種，拉長到 15 個字，就變成大約 2 後面接 21 個 0。我們的資通安全署和 NIST 都把 15 個字當作基準：資安署建議至少 15 碼，NIST 要求只靠密碼登入的系統，至少要設 15 個字。', cite: ['guide', 'nist'] },
+      { text: '又長又隨機，怎麼記得住？可以用密碼短語（passphrase）：隨機抽幾個彼此沒有關係的詞，編成一個奇怪的畫面。雨傘撐進隧道，芒果卡在輪胎裡，一群人對著冰塊合唱，你腦中是不是已經有畫面了？記得用抽的，自己想很容易想到有關聯的詞。', cite: ['guide', 'cisa'] },
+      '實際輸入的時候打英文，因為很多網站的密碼欄打不了中文，英文在手機和電腦上也都好打：umbrella tunnel mango tire chorus ice。網站不收空格，就用減號隔開，或全部連在一起；網站限制長度、放不下六個詞，就請密碼管理工具產生一組隨機的。上面這六個詞大家都看過了，要另外抽自己的。',
       { text: '帳號那麼多，不可能每一個都編一個畫面。剩下的可以交給密碼管理工具：它替你產生又長又隨機的密碼，也替你記住。你只要記牢打開它的那一組。', cite: ['guide', 'cisa'] },
     ],
     // 比較四種密碼的沙盒：換種類、加長、縮短，看組合數怎麼變；照習慣改的那一種不算組合數
@@ -82,6 +83,7 @@
       },
     ],
     traps: [
+      { wrong: '用注音鍵打一句中文，看起來像亂碼，就沒人猜得到', right: '要看打的是什麼。ji32k7au4a83 看起來很亂，其實是在英文鍵盤上用注音打「我的密碼」，2019 年還因此上過外國新聞。它在 Have I Been Pwned 收集的外洩密碼裡出現過 7 千多次（2026 年 12 月查）。', cite: ['verge', 'hibp'] },
       { wrong: '大寫、數字、符號都有，就是強密碼', right: '要看是不是隨機挑的。Password1! 三種都有，還是在猜的人會先試的那一批裡。NIST 現在要求系統不要硬性規定混用字元，改成擋掉常見的和外洩過的密碼。', cite: ['nist'] },
       { wrong: '密碼要定期換才安全', right: '說法改過。資安署 2024 年的宣導有「定期更新密碼」，2026 年 1 月報導的三項原則改成長度和複雜度、兩步驟驗證、定期看登入紀錄；NIST 則要求系統不要強迫定期換，有外洩跡象才一定要換。公司或學校有規定就照規定，換的時候整組重新產生，別只改最後一個數字。', cite: ['acs2024', 'acs2026', 'nist'] },
       { wrong: '密碼都放在管理工具裡，反而更危險', right: '它確實要好好守住，所以打開它的那一組要夠長，也要開兩步驟驗證。換來的是每個帳號都能用又長又不一樣的密碼。NIST 的文件要求系統要讓人使用密碼管理工具，也提到它讓人更可能選出比較強的密碼。', cite: ['nist'] },
@@ -128,6 +130,8 @@
     sources: [
       { id: 'nist', title: '美國國家標準與技術研究院（NIST）《數位身分指引：驗證與驗證工具管理》SP 800-63B-4，2025 年 7 月（英文）', url: 'https://pages.nist.gov/800-63-4/sp800-63b.html' },
       { id: 'faq', title: 'NIST《數位身分指引》常見問答 Q-B05（英文，依 SP 800-63B 前一版撰寫）', url: 'https://pages.nist.gov/800-63-FAQ/#q-b05' },
+      { id: 'hibp', title: 'Have I Been Pwned〈Pwned Passwords〉外洩密碼的出現次數（英文，2026 年 12 月 25 日查）', url: 'https://haveibeenpwned.com/Passwords' },
+      { id: 'verge', title: 'The Verge〈ji32k7au4a83 is a surprisingly bad password〉，2019 年 3 月 5 日（英文）', url: 'https://www.theverge.com/tldr/2019/3/5/18252150/bad-password-security-data-breach-taiwan-ji32k7au4a83-have-i-been-pwned' },
       { id: 'guide', title: '數位發展部資通安全署《中小企業基本資安防護指引》，2026 年 3 月', url: 'https://www-api.moda.gov.tw/File/Get/acs/zh-tw/1rpP5Mb1iyZwZUF' },
       { id: 'acs2026', title: '科技新報〈資安署示警帳密攻擊升溫，三大防護原則成關鍵〉，2026 年 1 月 12 日', url: 'https://infosecu.technews.tw/2026/01/12/taiwan-credential-attacks-escalate/' },
       { id: 'acs2024', title: 'ETtoday 財經雲〈新春滑手機資安亮紅燈 掌握四不六要護隱私安全〉，2024 年 2 月 14 日', url: 'https://finance.ettoday.net/news/2682300' },
@@ -144,7 +148,7 @@
       cells.forEach((c, i) => {
         const x = 12 + (i % perRow) * cellW, y = 28 + Math.floor(i / perRow) * 34;
         svg.append(rc.rectangle(x + 1, y, cellW - 3, 30, { ...opt, fill: habit ? '#f6b8a8' : FILL, seed: 3 + i }));
-        svgText(svg, x + cellW / 2, y + 15, c, 14);
+        svgText(svg, x + cellW / 2, y + 15, c, words ? 12 : 14);
       });
       const LEFT = 12, BAR_Y = 128, FULL = 296, at = (n) => LEFT + (Math.log10(n) / ZEROS_MAX) * FULL;
       svgText(svg, W / 2, 112, habit ? '猜的人會先試這種，組合數派不上用場' : '要試的組合後面有幾個 0（多一個 0 就是十倍）', 12);

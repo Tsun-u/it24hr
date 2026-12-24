@@ -57,3 +57,11 @@ test('先猜猜看：答案是六個隨機的詞，試試看有一題是它的�
   const cited = [...page.concept, ...page.traps, ...page.extra].flatMap(part => part.cite ?? []);
   assert.deepStrictEqual([...new Set(cited)].sort(), [...ids].sort());
 });
+
+test('密碼短語：圖上和正文用同一組英文詞，任何密碼欄都打得進去；注音的例子真的是「我的密碼」', () => {
+  const words = 'umbrella tunnel mango tire chorus ice';
+  assert.ok(page.concept.some(p => typeof p === 'string' && p.includes(words)));
+  const ZHUYIN = { j: 'ㄨ', i: 'ㄛ', 3: 'ˇ', 2: 'ㄉ', k: 'ㄜ', 7: '˙', a: 'ㄇ', u: 'ㄧ', 4: 'ˋ', 8: 'ㄚ' };
+  assert.strictEqual([...'ji32k7au4a83'].map(c => ZHUYIN[c]).join(''), 'ㄨㄛˇㄉㄜ˙ㄇㄧˋㄇㄚˇ');
+  assert.ok(page.traps.some(t => t.right.includes('ji32k7au4a83')));
+});
