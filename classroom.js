@@ -225,6 +225,38 @@
       { id: 'home_pocket', name: 'Into Homes & Pockets', zh: '走進家裡和口袋' },
       { id: 'taiwan', name: 'Taiwan & Computing', zh: '台灣和電腦' },
     ] },
+  ],
+  // 資訊安全：前三組是每個人每天用得到的，第四組講背後的道理，最後一組是故事頁
+  security: [
+    { group: '守住帳號', items: [
+      { id: 'passwords', name: 'Passwords', zh: '密碼怎麼設' },
+      { id: 'reuse', name: 'Password Reuse', zh: '一組密碼用到底' },
+      { id: 'two_step', name: 'Two-Step Verification', zh: '兩步驟驗證' },
+      { id: 'hacked', name: 'When an Account Is Hacked', zh: '帳號被盜了，先做什麼' },
+    ] },
+    { group: '認出假的', items: [
+      { id: 'phishing', name: 'Phishing', zh: '釣魚訊息' },
+      { id: 'scams', name: 'Why Scams Work', zh: '詐騙為什麼有效' },
+      { id: 'public_wifi', name: 'Public Wi-Fi', zh: '公共 Wi-Fi 能不能用' },
+      { id: 'personal_data', name: 'Personal Data', zh: '你的資料怎麼流出去的' },
+    ] },
+    { group: '守住裝置和資料', items: [
+      { id: 'updates', name: 'Software Updates', zh: '為什麼一直要更新' },
+      { id: 'malware', name: 'Malware', zh: '惡意程式從哪裡來' },
+      { id: 'backup', name: 'Ransomware & Backup', zh: '勒索軟體和備份' },
+      { id: 'lost_phone', name: 'A Lost Phone', zh: '手機掉了' },
+    ] },
+    { group: '背後的道理', items: [
+      { id: 'cia', name: 'Confidentiality, Integrity, Availability', zh: '資安在保護哪三件事' },
+      { id: 'encryption', name: 'Encryption', zh: '加密：鑰匙怎麼交給對方' },
+      { id: 'hashing', name: 'Hashing', zh: '網站不知道你的密碼' },
+      { id: 'quantum', name: 'Quantum Computers', zh: '量子電腦來了，鎖還鎖得住嗎' },
+      { id: 'web_safety', name: 'Web Safety', zh: '寫網站的人怎麼防' },
+      { id: 'captcha', name: 'CAPTCHA', zh: '我不是機器人' },
+    ] },
+    { group: '故事', items: [
+      { id: 'incidents', name: 'Incidents That Taught Us', zh: '那些讓大家學會防備的事件' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -242,6 +274,7 @@
     network: APCS_LANGS,
     linear: APCS_LANGS,
     intro: [],   // 計算機概論不放程式
+    security: [],   // 資訊安全也不放程式
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
@@ -262,17 +295,21 @@
   // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
   LESSON_ORDER.intro = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra'];
   LESSON_ORDER['intro/story'] = ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra'];
+  // 資訊安全沿用計算機概論的編排；它的一般頁也會引用來源，所以多一段資料來源（有寫 sources 才出現），位置跟故事頁一樣在總結後面
+  LESSON_ORDER.security = LESSON_ORDER.intro.flatMap(key => (key === 'extra' ? ['sources', 'extra'] : [key]));
+  LESSON_ORDER['security/story'] = LESSON_ORDER['intro/story'];
   // 那一頁的段落順序：那門課的那種版面有自己的順序就用它（鍵是「課程/版面」），沒有就用那門課的，再沒有用預設的
   const lessonOrder = (course, layout) => LESSON_ORDER[`${course}/${layout}`] || LESSON_ORDER[course] || LESSON_ORDER.default;
   // 段落的標題：那門課有自己的叫法就用它
-  const SECTION_TITLE = { intro: { analogy: '生活應用' } };
+  const SECTION_TITLE = { intro: { analogy: '生活應用' }, security: { analogy: '生活應用' } };
   const sectionTitle = (course, key, usual) => (SECTION_TITLE[course] || {})[key] || usual;
-  // 故事頁的引用編號：頁檔裡只寫來源的代號（story、traps、extra 的一條可以帶 cite: ['id', …]），
-  // 編號照畫面上第一次出現的順序排（故事 → 常見誤解 → 課外補充），同一個來源用同一個號碼。
-  // 回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
-  function citations(page) {
+  // 引用編號（故事頁，以及有寫 sources 的一般講義頁）：頁檔裡只寫來源的代號，段落裡的一條可以帶 cite: ['id', …]；
+  // 編號照畫面上第一次出現的順序排，同一個來源用同一個號碼。order 是那一頁的段落順序（lessonOrder），
+  // 會帶引用的段落是 CITED 這幾個。回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
+  const CITED = ['story', 'uses', 'concept', 'traps', 'extra'];
+  function citations(page, order = CITED) {
     const numberOf = {};
-    for (const part of [...(page.story || []), ...(page.traps || []), ...(page.extra || [])]) {
+    for (const part of order.filter(key => CITED.includes(key)).flatMap(key => page[key] || [])) {
       for (const id of (part && part.cite) || []) if (!numberOf[id]) numberOf[id] = Object.keys(numberOf).length + 1;
     }
     for (const src of page.sources || []) if (!numberOf[src.id]) numberOf[src.id] = Object.keys(numberOf).length + 1;
@@ -394,7 +431,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

@@ -22,6 +22,22 @@ function lessonScripts(course) {
   return ['vendor/rough.js', ...Classroom.vendorOf(course).scripts, 'icons.js', 'verdict.js', 'classroom.js', ...files.map(f => `classroom/${course}/${f}`), 'classroom-view.js', 'csie.js'];
 }
 
+// 引用編號（同互動版）：cited(html, ids) 在一段文字最後接一組 [1][3]，每個來源第一次出現的那一個帶錨點；
+// sources() 是頁尾照編號排的資料來源，各有一個跳回第一次引用處的「↩」。order 是那一頁的段落順序
+function citer(page, order) {
+  const cites = Classroom.citations(page, order); const seen = new Set();
+  const cited = (html, ids) => {
+    if (!ids || !ids.length) return html;
+    const group = tag('span', 'cr-cites', ids.map((id) => {
+      const anchor = seen.has(id) ? '' : ` id="cite-${esc(id)}"`; seen.add(id);
+      return `<a class="cr-cite"${anchor} href="#src-${esc(id)}" aria-label="資料來源 ${cites.numberOf[id]}">[${cites.numberOf[id]}]</a>`;
+    }).join(''));
+    return html.replace(/<\/[a-z]+>$/, end => group + end);
+  };
+  const sources = () => tag('ol', 'cr-sources', cites.ordered.map(({ id, title, url }) => `<li id="src-${esc(id)}"><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a><a class="cr-cite-back" href="#cite-${esc(id)}" aria-label="回到第一次引用的地方">↩</a></li>`).join(''));
+  return { cited, sources };
+}
+
 // ── 講義頁的內文，段落和 classroom-view.js 的 pageNode 一樣；圖、沙盒、追蹤器只有互動版 ──
 function lessonBody(course, id, page) {
   const langs = Classroom.LANGS[course];
@@ -86,8 +102,14 @@ function lessonBody(course, id, page) {
   const stamp = page.stamp && NAMES[page.stamp];
   const code = langs.map(([v, label]) => text('p', 'cr-sub', `${label}：用內建的`) + pre(page.code[v].builtin)
     + text('p', 'cr-sub', `${label}：自己刻（考試要手寫）`) + pre(page.code[v].handmade)).join('');
+  // 引用編號（有寫 sources 的頁才有）
+  const { cited, sources: sourceList } = citer(page, Classroom.lessonOrder(course));
+  const citedTraps = () => tag('div', 'cr-traps', page.traps.map(({ wrong, right, see, cite }) => tag('div', 'cr-trap',
+    tag('p', 'cr-trap-line wrong', `${text('span', 'cr-sr', '誤解：')}${text('span', '', wrong)}`)
+    + cited(tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`), cite))).join(''));
   // 段落順序跟互動版同一份（Classroom.lessonOrder）；圖解和沙盒要 JS 才畫得出來，靜態頁沒有
   const build = {
+    sources: () => page.sources && sec('資料來源', sourceList()),
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
     analogy: () => sec('生活比喻', hook(page.analogy)),
     review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? text('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
@@ -98,14 +120,14 @@ function lessonBody(course, id, page) {
       return tag('div', 'cr-try', text('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
         + tag('ol', 'cr-try-opts', q.options.map(o => text('li', '', o)).join('')));
     })),
-    uses: () => sec('什麼時候會用到', ul(page.uses)),
-    concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
+    uses: () => sec('什麼時候會用到', tag('ul', '', page.uses.map(t => cited(prose('li', t), t.cite)).join(''))),
+    concept: () => sec('核心觀念', ...page.concept.map(t => cited(prose('p', t), t.cite))),
     game: () => page.game && sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game)),
-    traps: () => sec('常見誤解', traps),
+    traps: () => sec('常見誤解', citedTraps()),
     code: () => sec('實作', tag('div', 'cr-code', code + output(page.code.output))),
     complexity: () => page.complexity && sec('時間複雜度', table(page.complexity), text('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
     summary: () => sec('總結', hook(page.summary)),
-    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => prose('p', t))),
+    extra: () => page.extra && sec('課外補充', ...page.extra.map(t => cited(prose('p', t), t.cite))),
   };
   return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
@@ -125,16 +147,7 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
     return rich(name, '', `${t.text} `).replace(/<\/[a-z]+>$/, end => links.join('') + end);
   };
   const hook = (s) => rich('p', 'cr-hook', s);
-  // 故事頁的引用編號（同互動版）：一段文字最後接一組 [1][3]，第一次出現的那一個帶錨點
-  const cites = Classroom.citations(page); const seen = new Set();
-  const cited = (html, ids) => {
-    if (!ids || !ids.length) return html;
-    const group = tag('span', 'cr-cites', ids.map((id) => {
-      const anchor = seen.has(id) ? '' : ` id="cite-${esc(id)}"`; seen.add(id);
-      return `<a class="cr-cite"${anchor} href="#src-${esc(id)}" aria-label="資料來源 ${cites.numberOf[id]}">[${cites.numberOf[id]}]</a>`;
-    }).join(''));
-    return html.replace(/<\/[a-z]+>$/, end => group + end);
-  };
+  const { cited, sources: sourceList } = citer(page, Classroom.lessonOrder(course, page.layout));
   const lines = (x, mono) => rich('div', `cr-lines${mono ? ' mono' : ''}`, Classroom.linesOf(x).join('\n'));
   const build = {
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
@@ -148,9 +161,9 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
       + Classroom.DEVICES.filter(([v]) => systems[v]).map(([v, label]) => text('p', 'cr-handson-device', label) + rich('p', '', `怎麼做：${systems[v].do}`) + rich('p', '', `會看到：${systems[v].see}`)
         + (systems[v].stuck ? rich('p', 'cr-hint', `卡住了：${systems[v].stuck}`) : '')).join('') + (note ? rich('p', 'cr-hint', note) : '')))),
     story: () => sec('故事', tag('ol', 'cr-story', page.story.map(({ when, title, text: body, cite }) => tag('li', '', text('span', 'cr-story-when mono', when) + text('strong', '', title) + cited(rich('p', '', body), cite))).join(''))),
-    sources: () => sec('資料來源', tag('ol', 'cr-sources', cites.ordered.map(({ id, title, url }) => `<li id="src-${esc(id)}"><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a><a class="cr-cite-back" href="#cite-${esc(id)}" aria-label="回到第一次引用的地方">↩</a></li>`).join(''))),
+    sources: () => page.sources && sec('資料來源', sourceList()),
     uses: () => page.uses && sec('什麼時候會用到', tag('ul', '', page.uses.map(t => prose('li', t)).join(''))),
-    concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
+    concept: () => sec('核心觀念', ...page.concept.map(t => cited(prose('p', t), t.cite))),
     examples: () => page.examples && sec('例題', ...page.examples.map(({ title, steps, answer }) => tag('div', 'cr-example', rich('p', 'cr-sub', title)
       + tag('ol', 'cr-steps', steps.map(({ line, why, mono }) => tag('li', '', lines(line, mono) + rich('p', 'cr-step-why', why))).join(''))
       + (answer ? rich('p', 'cr-example-answer', answer) : '')))),

@@ -61,7 +61,7 @@ const mathPages = () => allPages().filter(([, , p]) => p.layout === 'math');
 // 計算機概論：照 BOPPPS 編排，前測是先猜猜看（guess），不放例題、用途和程式；一般頁用 math 版面，講歷史的故事頁用 story 版面
 const INTRO = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'traps', 'tryit', 'summary'];
 const STORY = ['analogy', 'guess', 'story', 'sources', 'traps', 'tryit', 'summary'];
-const mathFields = (course) => (course === 'intro' ? INTRO : MATH);
+const mathFields = (course) => (['intro', 'security'].includes(course) ? INTRO : MATH);
 // 不帶程式的試試看：數學課、故事頁、一般講義頁有寫的
 const plainTryit = () => allPages().filter(([, , p]) => p.tryit && (p.layout === 'math' || p.layout === 'story' || !p.layout));
 
@@ -200,6 +200,9 @@ test('故事頁：故事每一段有時間、標題和內文；資料來源每�
 test('段落順序和標題：計算機概論的一般頁和故事頁各有一套；沒有特別指定的課照原本的', () => {
   assert.deepStrictEqual(CR.lessonOrder('intro', 'math'), ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra']);
   assert.deepStrictEqual(CR.lessonOrder('intro', 'story'), ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra']);
+  assert.deepStrictEqual(CR.lessonOrder('security', 'math'), ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'sources', 'extra']);
+  assert.deepStrictEqual(CR.lessonOrder('security', 'story'), CR.lessonOrder('intro', 'story'));
+  assert.strictEqual(CR.sectionTitle('security', 'analogy', '生活比喻'), '生活應用');
   assert.deepStrictEqual(CR.lessonOrder('linear', 'math'), CR.LESSON_ORDER.linear);
   assert.deepStrictEqual(CR.lessonOrder('ds'), CR.LESSON_ORDER.default);
   assert.strictEqual(CR.sectionTitle('intro', 'analogy', '生活比喻'), '生活應用');
@@ -215,6 +218,10 @@ test('故事頁的引用編號：照第一次出現的順序編（故事 → 常
   assert.deepStrictEqual(numberOf, { b: 1, a: 2, c: 3, d: 4, unused: 5 });
   assert.deepStrictEqual(ordered.map(s => s.id), ['b', 'a', 'c', 'd', 'unused']);
   assert.deepStrictEqual(CR.citations({ traps: [] }), { numberOf: {}, ordered: [] });   // 不是故事頁、沒有來源的頁
+  // 一般講義頁照自己的段落順序：用途 → 核心觀念 → 常見誤解 → 課外補充
+  const lesson = { uses: [{ text: 'u', cite: ['x'] }], concept: ['c', { text: 'c2', cite: ['y', 'x'] }], traps: [{ cite: ['z'] }], sources: [{ id: 'z' }, { id: 'y' }, { id: 'x' }] };
+  assert.deepStrictEqual(CR.citations(lesson, ['definition', 'uses', 'concept', 'traps', 'extra', 'sources']).numberOf, { x: 1, y: 2, z: 3 });
+  assert.deepStrictEqual(CR.citations(lesson, CR.lessonOrder('security', 'math')).numberOf, { y: 1, x: 2, z: 3 });   // 資訊安全的一般頁沒有用途那一段，從核心觀念開始編
 });
 
 test('故事頁的引用：來源的代號不重複；故事每一段至少引用一個來源；引用的代號都存在；每個來源至少被引用一次', () => {
@@ -227,5 +234,25 @@ test('故事頁的引用：來源的代號不重複；故事每一段至少引�
     const cited = [...p.story, ...p.traps, ...(p.extra || [])].flatMap(part => (part && part.cite) || []);
     for (const c of cited) assert.ok(ids.includes(c), `${where} 引用了不存在的來源 ${c}`);
     for (const sid of ids) assert.ok(cited.includes(sid), `${where} 的來源 ${sid} 沒有被引用`);
+  }
+});
+
+test('有資料來源的頁（故事頁另外檢查）：來源的代號不重複、網址是 https；引用的代號都存在；每個來源至少被引用一次', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.layout !== 'story' && page.sources)) {
+    const where = `${course}/${id}`;
+    assert.ok(CR.lessonOrder(course, p.layout).includes('sources'), `${where} 寫了 sources，但這門課的段落順序沒有資料來源那一段`);
+    const ids = p.sources.map(s => s.id);
+    assert.strictEqual(new Set(ids).size, ids.length, `${where} 的來源 id 重複`);
+    for (const src of p.sources) assert.ok(src.id && src.title && /^https:\/\//.test(src.url), `${where} 的資料來源：${src.title}`);
+    const cited = CR.lessonOrder(course, p.layout).filter(key => CR.CITED.includes(key)).flatMap(key => p[key] || []).flatMap(part => (part && part.cite) || []);   // 只算這一頁畫得出來的段落
+    for (const c of cited) assert.ok(ids.includes(c), `${where} 引用了不存在的來源 ${c}`);
+    for (const sid of ids) assert.ok(cited.includes(sid), `${where} 的來源 ${sid} 沒有被引用`);
+  }
+});
+
+test('沒寫資料來源的頁不能帶引用（cite 要有來源可以對）', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => !page.sources)) {
+    const cited = CR.CITED.flatMap(key => p[key] || []).some(part => part && part.cite);
+    assert.ok(!cited, `${course}/${id} 有 cite 但沒有 sources`);
   }
 });
