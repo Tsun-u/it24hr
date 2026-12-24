@@ -22,7 +22,7 @@
     { id: 'network', group: 'systems', name: '計算機網路', note: '網址打下去到畫面出來，中間經過哪些站：封包、IP、TCP、DNS、HTTP。' },
     { id: 'iot', group: 'systems', name: '物聯網與感測網路', note: '一堆靠電池的小裝置怎麼自己組成網路、把資料傳回來：感測器、低功耗無線、省電的做法。' },
     { id: 'database', group: 'systems', name: '資料庫', note: '資料怎麼存才查得快又不會亂：資料表、SQL、正規化、索引、交易。' },
-    { id: 'security', group: 'systems', name: '資訊安全', note: '怎麼不被偷看、不被冒充、不被竄改：加密、登入驗證、權限、常見的網站漏洞。' },
+    { id: 'security', group: 'systems', name: '資訊安全', note: '怎麼不被偷看、不被冒充、不被竄改：加密、登入驗證、權限、常見的網站漏洞。', ready: true },
     { id: 'discrete', group: 'math', name: '離散數學', note: '命題與證明、數學歸納法、集合與關係、排列組合、鴿籠原理、遞迴關係、一筆畫：寫程式的人為什麼要學這種不用算數字的數學。每頁有圖解、可以按的沙盒、例題和試試看。', ready: true },
     { id: 'linear', group: 'math', name: '線性代數', note: '向量、矩陣、線性變換、行列式、特徵值：一格一格的數字怎麼搬動整張平面。每頁有準確的座標圖、可以拖的箭頭、例題和試試看。', ready: true },
     { id: 'calculus', group: 'math', name: '微積分', note: '變化有多快、累積了多少：極限、微分、積分，還有機器學習用得到的梯度。' },
