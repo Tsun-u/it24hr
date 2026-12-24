@@ -354,6 +354,7 @@
   // ── 數學課（layout: 'math'）：式子、例題、不帶程式的試試看；段落順序照那門課的 lessonOrder ──
   // 一段可以夾式子的文字：$…$ 的部分用 KaTeX 排（那門課有載才排，沒載就照原樣顯示）
   function rich(tag, cls, s) {
+    if (!mathOn) return h(tag, cls, s);   // 不是數學課的頁：文字照原樣，$ 就是錢字號
     const el = h(tag, cls);
     for (const part of root.Classroom.mathParts(s)) {
       if (part.text !== undefined) { el.append(part.text); continue; }
@@ -378,7 +379,7 @@
     wrap.append(rich('p', 'cr-sub', title), list, ...(answer ? [rich('p', 'cr-example-answer', answer)] : []));
     return wrap;
   }
-  // 數學課的試試看：選了就標出答案，先講你選的那一項、再講答案，其他選項收在下面
+  // 不帶程式的試試看（數學課，以及一般講義頁有寫 tryit 的）：選了就標出答案，先講你選的那一項、再講答案，其他選項收在下面
   function mathTryNode(q, n) {
     const card = h('div', 'cr-try');
     const [first, ...rest] = root.Classroom.linesOf(q.prompt);
@@ -426,7 +427,8 @@
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
     const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
-    if (page.layout === 'math') { art.append(...mathSections(id, page)); return art; }
+    mathOn = page.layout === 'math';
+    if (mathOn) { art.append(...mathSections(id, page)); return art; }
     if (page.layout === 'reference') { art.append(...referenceSections(id, page)); return art; }
     if (page.layout === 'program') { art.append(...programSections(page)); return art; }
     if (page.layout === 'concept') { art.append(...conceptSections(id, page)); return art; }
@@ -437,6 +439,8 @@
     const build = {
       definition: () => page.definition && section('一句話定義', h('p', 'cr-hook', page.definition)),
       analogy: () => section('生活比喻', h('p', 'cr-hook', page.analogy)),
+      review: () => reviewSection(page)[0],
+      tryit: () => page.tryit && section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1))),
       frames: () => section('圖解', framesNode(id, page)),
       uses: () => section('什麼時候會用到', ul(page.uses)),
       concept: () => section('核心觀念', ...page.concept.map(t => prose('p', t))),
@@ -454,6 +458,8 @@
 
   // 這一頁是哪門課：render 時設定，連結和語言清單靠它
   let course = 'ds';
+  // 這一頁是不是數學課的版面：是的話文字裡 $…$ 當成式子排
+  let mathOn = false;
   // 程式設計課選的語言：換頁也留著（每頁是一個網址，所以存在 sessionStorage；沒選過就是那門課的第一種）。
   // 關掉分頁就忘的暫存，不是存檔，所以不用 it24hr. 開頭（那是存檔備份會帶走的 key）
   const LANG_KEY = 'csie-lang';

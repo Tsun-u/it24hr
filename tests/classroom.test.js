@@ -22,6 +22,13 @@ test('結算卡每個印章都對得到資料結構目錄裡寫好的一頁', ()
   assert.strictEqual(CR.pageForStamp('不存在的印章', V.NAMES), null);
 });
 
+test('一般講義頁的複習（有才放）：每一段是字串、{ text, see } 或 { quote }', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => !page.layout && page.review)) {
+    assert.ok(Array.isArray(p.review) && p.review.length, `${course}/${id} 的複習是空的`);
+    for (const t of p.review) assert.ok(typeof t === 'string' || t.text || t.quote, `${course}/${id} 的複習有一段格式不對`);
+  }
+});
+
 test('用途、核心觀念、常見誤解、跑幾步裡連到別頁的 see，都是目錄裡有的頁（別門課寫「課程/頁 id」）', () => {
   for (const [course, id, p] of allPages()) for (const t of [...(p.review || []), ...(p.uses || []), ...(p.concept || []), ...(p.cost ? [p.cost.note] : []), ...(p.extra || []), ...p.traps]) {
     if (typeof t === 'string' || t.quote) continue;
@@ -94,7 +101,7 @@ test('程式設計課的圖解是一張概念示意圖：figure(kit) 畫成 SVG�
 });
 
 test('試試看：四個選項、答案在選項裡；題目上的程式片段每一行都在驗算用的完整程式裡', () => {
-  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit && page.layout !== 'math')) p.tryit.forEach((q, k) => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit && ['program', 'concept'].includes(page.layout))) p.tryit.forEach((q, k) => {
     const where = `${course}/${id} 試試看第 ${k + 1} 題`;
     assert.ok(q.kind && q.prompt && q.why, where);
     assert.strictEqual(q.options.length, 4, where);
@@ -106,13 +113,18 @@ test('試試看：四個選項、答案在選項裡；題目上的程式片段�
   });
 });
 
-test('數學課：例題每題至少兩步、每步有式子和為什麼；試試看四個選項各有一句說明、不帶程式', () => {
+test('數學課：例題每題至少兩步、每步有式子和為什麼', () => {
   for (const [course, id, p] of mathPages()) {
     p.examples.forEach((ex, k) => {
       const where = `${course}/${id} 例題第 ${k + 1} 題`;
       assert.ok(ex.title && ex.steps.length >= 2, where);
       for (const step of ex.steps) assert.ok(CR.linesOf(step.line).every(Boolean) && step.why, where);
     });
+  }
+});
+
+test('不帶程式的試試看（數學課、一般講義頁）：四個選項各有一句說明', () => {
+  for (const [course, id, p] of allPages().filter(([, , page]) => page.tryit && (page.layout === 'math' || !page.layout))) {
     p.tryit.forEach((q, k) => {
       const where = `${course}/${id} 試試看第 ${k + 1} 題`;
       assert.ok(CR.linesOf(q.prompt).every(Boolean), where);

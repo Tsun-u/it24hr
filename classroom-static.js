@@ -90,6 +90,14 @@ function lessonBody(course, id, page) {
   const build = {
     definition: () => page.definition && sec('一句話定義', hook(page.definition)),
     analogy: () => sec('生活比喻', hook(page.analogy)),
+    review: () => page.review && sec('複習', ...page.review.map(t => (t.quote ? text('blockquote', 'cr-quote', t.quote) : prose('p', t)))),
+    // 試試看只放題目和選項：答案和說明留給互動版
+    tryit: () => page.tryit && sec('試試看', ...page.tryit.map((q, k) => {
+      const [first, ...rest] = Classroom.linesOf(q.prompt);
+      const lines = (x, mono) => text('div', `cr-lines${mono ? ' mono' : ''}`, Classroom.linesOf(x).join('\n'));
+      return tag('div', 'cr-try', text('p', 'cr-try-q math', `${k + 1}. ${first}`) + (rest.length ? lines(rest) : '') + (q.lines ? lines(q.lines, q.mono) : '')
+        + tag('ol', 'cr-try-opts', q.options.map(o => text('li', '', o)).join('')));
+    })),
     uses: () => sec('什麼時候會用到', ul(page.uses)),
     concept: () => sec('核心觀念', ...page.concept.map(t => prose('p', t))),
     game: () => page.game && sec('你在遊戲裡為什麼是它', ...(stamp ? [text('p', 'stamp', stamp.name), text('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), text('p', '', page.game)),

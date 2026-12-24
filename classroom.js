@@ -218,12 +218,13 @@
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
+  // review（複習：前測和這一頁的目標）、tryit（試試看：不帶程式的四選一）也是有寫才出現，計算機網路先用
   // 資料結構的圖一看就懂，所以先上圖；作業系統、計算機組織的圖滿是還沒講的名詞，先給定義、講完觀念再看圖
   const LESSON_ORDER = {
     default: ['analogy', 'frames', 'uses', 'concept', 'game', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
-    network: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
+    network: ['definition', 'analogy', 'review', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'tryit', 'complexity', 'summary', 'extra'],
     // 數學課（layout: 'math'）：多了例題（examples）和試試看（tryit），實作每種語言一份、有才放。
     // 兩門都照教學怪物數學教案的排法：先有畫面（圖解、觀念、動手）再進手算，常見誤解在例題前面，生活應用是收尾、放後段。
     // 離散數學的圖本身就是符號（真值表的欄名、文氏圖的 ∪∩），所以先給定義、觀念在圖解前面；線性代數的圖是平面上的箭頭，先上圖
