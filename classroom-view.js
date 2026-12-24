@@ -12,13 +12,14 @@
   // 顏色：INK 線、FILL 一般的格子、NEW 這一步動到的
   const kit = { h, svgEl, svgText, rough: root.rough, INK: '#1f2328', FILL: '#9cc3f5', NEW: '#ffd166' };
   // 準確的座標圖（線性代數）：回傳一個正方形的容器，掛上畫面後才建立 JSXGraph 的圖板（它要量容器的大小），再呼叫 build(board) 畫內容。
-  // range 是座標軸的範圍（−range～range）；live 是可以拖的圖，其他的圖不吃滑鼠和觸控，手指滑過去照常捲動頁面
-  kit.board = ({ range, live = false }, build) => {
+  // range 是座標軸的範圍（−range～range，兩軸一格一樣長）；函數圖改給 box: [左, 上, 右, 下]，兩軸各自縮放。
+  // live 是可以拖的圖，其他的圖不吃滑鼠和觸控，手指滑過去照常捲動頁面
+  kit.board = ({ range, box: bounds, live = false }, build) => {
     const box = h('div', `cr-board jxgbox${live ? ' live' : ''}`);
     const start = () => {
       if (!box.isConnected) { requestAnimationFrame(start); return; }
       const board = root.JXG.JSXGraph.initBoard(box, {
-        boundingbox: [-range, range, range, -range], keepAspectRatio: true, axis: true, grid: true,
+        boundingbox: bounds || [-range, range, range, -range], keepAspectRatio: !bounds, axis: true, grid: true,
         showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }, browserPan: true,
       });
       build(board);
@@ -82,7 +83,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'intro'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'intro', 'ai_intro', 'security'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -488,7 +489,7 @@
     const ui = root.Classroom.LANGS[course].length ? langSwitch() : null;   // 不放程式的課（計算機概論）沒有語言可以切
     const memo = { guess: null }; const recall = page.guess && recallNode(page.guess, memo);
     // 故事頁的引用編號：照畫面的順序（故事 → 常見誤解 → 課外補充）走，seen 才會把錨點放在第一次出現的地方
-    const cites = root.Classroom.citations(page); const seen = new Set();
+    const cites = root.Classroom.citations(page, lessonOrder(course, page.layout)); const seen = new Set();
     const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
     const hook = (s) => rich('p', 'cr-hook', s);
     const list = (arr) => { const l = h('ul'); for (const t of arr) l.append(mathProse('li', t)); return l; };
@@ -500,9 +501,9 @@
       frames: () => section('圖解', framesNode(id, page)),
       handson: () => page.handson && section('動手做', handsonNode(page.handson)),
       story: () => section('故事', storyNode(page.story, cites, seen)),
-      sources: () => section('資料來源', sourcesNode(cites)),
+      sources: () => page.sources && section('資料來源', sourcesNode(cites)),
       uses: () => page.uses && section('什麼時候會用到', list(page.uses)),
-      concept: () => section('核心觀念', ...page.concept.map(t => mathProse('p', t))),
+      concept: () => section('核心觀念', ...page.concept.map(t => cited(mathProse('p', t), t))),
       examples: () => page.examples && section('例題', ...page.examples.map(exampleNode)),
       sandbox: () => section('自己按按看', sandboxNode(page)),
       traps: () => { const node = trapsNode(page.traps, mathProse); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
@@ -518,6 +519,12 @@
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
     const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
+    if (page.notice) {   // 頁首的提醒和最後更新日期（有寫才有）
+      const note = h('aside', 'cr-notice'); note.setAttribute('role', 'note');
+      const when = h('time', '', root.Classroom.dateText(page.notice.updated)); when.setAttribute('datetime', page.notice.updated);
+      const stamp = h('span', 'cr-notice-date', '最後更新：'); stamp.append(when);
+      note.append(h('span', '', page.notice.text), stamp); art.append(note);
+    }
     const mathLike = page.layout === 'math' || page.layout === 'story';   // 故事頁共用數學課那一套段落元件
     mathOn = mathLike && !!root.katex;   // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排
     if (mathLike) { art.append(...mathSections(id, page)); return art; }
@@ -528,21 +535,25 @@
     const gameSec = page.game && section('你在遊戲裡為什麼是它', ...(stamp ? [h('p', 'stamp', stamp.name), h('p', 'cr-stamp-line', `「${stamp.line}」`)] : []), h('p', '', page.game));
     const table = h('table', 'cr-big-o'); for (const [op, o] of page.complexity || []) { const tr = h('tr'); tr.append(h('td', '', op), h('td', 'mono', o)); table.append(tr); }
     // 每個段落怎麼畫；順序照那門課的 lessonOrder，沒有內容的段落（遊戲、複雜度、定義）不放
+    // 引用編號（有寫 sources 的頁才有）：照這一頁的段落順序編號，seen 把錨點放在每個來源第一次出現的地方
+    const cites = root.Classroom.citations(page, root.Classroom.lessonOrder(course)); const seen = new Set();
+    const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
     const build = {
       definition: () => page.definition && section('一句話定義', h('p', 'cr-hook', page.definition)),
       analogy: () => section('生活比喻', h('p', 'cr-hook', page.analogy)),
+      sources: () => page.sources && section('資料來源', sourcesNode(cites)),
       review: () => reviewSection(page)[0],
       tryit: () => page.tryit && section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1))),
       frames: () => section('圖解', framesNode(id, page)),
-      uses: () => section('什麼時候會用到', ul(page.uses)),
-      concept: () => section('核心觀念', ...page.concept.map(t => prose('p', t))),
+      uses: () => { const list = h('ul'); for (const t of page.uses) list.append(cited(prose('li', t), t)); return section('什麼時候會用到', list); },
+      concept: () => section('核心觀念', ...page.concept.map(t => cited(prose('p', t), t))),
       game: () => gameSec,
       sandbox: () => section('自己按按看', sandboxNode(page), ...(page.classic ? [page.classic.node(kit)] : [])),
-      traps: () => section('常見誤解', trapsNode(page.traps)),
-      code: () => section('實作', codeNode(page.code)),
+      traps: () => { const node = trapsNode(page.traps); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
+      code: () => page.code && section('實作', codeNode(page.code)),   // 沒有適合的程式的頁（例如講全貌的那一頁）可以不放
       complexity: () => page.complexity && section('時間複雜度', table, h('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
       summary: () => section('總結', h('p', 'cr-hook', page.summary)),
-      extra: () => page.extra && section('課外補充', ...page.extra.map(t => prose('p', t))),
+      extra: () => page.extra && section('課外補充', ...page.extra.map(t => cited(prose('p', t), t))),
     };
     art.append(...root.Classroom.lessonOrder(course).map(key => build[key]()).filter(Boolean));
     return art;

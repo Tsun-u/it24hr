@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rules &amp; Expert Systems　規則與專家系統｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="規則與專家系統（Rules &amp; Expert Systems）：家裡網路斷了，你打給客服。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/expert_system.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/expert_system.html">
+<meta property="og:title" content="Rules &amp; Expert Systems　規則與專家系統｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="規則與專家系統（Rules &amp; Expert Systems）：家裡網路斷了，你打給客服。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Rules & Expert Systems 規則與專家系統","description":"規則與專家系統（Rules & Expert Systems）：家裡網路斷了，你打給客服。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/expert_system.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item on" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Rules &amp; Expert Systems　規則與專家系統</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">專家系統（expert system）把專家的知識寫成很多條「如果……就……」的規則，電腦照著規則一條一條推，推出結論。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">家裡網路斷了，你打給客服。他問你連不連得上 Wi-Fi、是不是每個網站都打不開、機器上的燈有沒有亮、鄰居能不能上網。問完第四題，他就說是他們的設備出問題了。他沒看過你家，怎麼知道的？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>他手上有一條一條的規則，例如「如果外面的線路不通，而且鄰居也不能上網，就是業者的設備故障」。你已經確定鄰居也不能上網了，能不能直接下結論？ <a class="cr-link cr-see" href="../discrete/implication.html" target="_blank" rel="noopener">→ 若 P 則 Q</a></p><p>還不行，「外面的線路不通」還沒確定，而它自己也是另一條規則的結論。所以要再往下找：哪一條規則推得出它？那一條又需要知道什麼？一直找到可以直接看到、可以開口問的事為止。</p><blockquote class="cr-quote">一條規則的結論，可以拿去當下一條規則的條件，一條接一條串起來。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>客服的問題流程：問什麼、下一題問什麼，背後就是一套規則。</li><li>報稅和保險的計算：規定本來就是一條一條寫好的，程式照著套，每一筆都說得出是依哪一條。</li><li>工廠機器的警報：溫度過高而且風扇沒轉，就先停機。這種決定要快，也要看得出原因。</li><li>替客人配電腦：1980 年，美國的電腦公司 DEC 已經在工廠裡固定使用一套叫 R1 的專家系統，用 772 條規則替客人訂的電腦配零件。 <span class="cr-cites"><a class="cr-cite" id="cite-r1" href="#src-r1" aria-label="資料來源 1">[1]</a></span></li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>專家系統分成兩個部分。知識庫（knowledge base）放規則和已經知道的事，由懂這一行的人提供；推論引擎（inference engine）負責照規則推，它不懂任何專業。所以換一套規則，同一個引擎就能從修網路變成修冷氣。</p><p>往上推的叫前向鏈結（forward chaining，也譯作正向鍊接）：從已經知道的事出發，看哪一條規則的條件都滿足了，就把結論也加進「已經知道」，一直做到沒有新的可以加。適合資料一次就收齊、想看看能推出什麼的時候。</p><p>往下問的叫反向鏈結（backward chaining，也譯作反向鍊接）：從懷疑的結論出發，找出哪一條規則推得出它，再去確定那一條的條件，缺什麼才問什麼。適合問一題要花時間的時候，客服就是這樣問你的。</p><p>把知識寫成電腦能推的樣子，叫知識表示（knowledge representation）。「如果……就……」的規則是其中一種，更嚴謹的寫法是命題邏輯和一階邏輯，條件和結論的關係跟離散數學講的一樣。 <a class="cr-link cr-see" href="../discrete/proposition.html" target="_blank" rel="noopener">→ 命題與真值表</a><a class="cr-link cr-see" href="../discrete/implication.html" target="_blank" rel="noopener">→ 若 P 則 Q</a></p><p>它的弱點在知識要從人腦搬出來。很多專家做得到卻說不清楚，規則一多還會互相衝突，情況一變就要有人去改。有名的例子是 1970 年代史丹佛大學做的 MYCIN，它替感染的病人建議用什麼抗生素，是很重要的研究，但開發者自己寫道，它從來沒有真的在照顧病人的日常工作裡使用。 <span class="cr-cites"><a class="cr-cite" id="cite-mycin" href="#src-mycin" aria-label="資料來源 2">[2]</a></span></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有很多如果和就的程式，就是專家系統</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>關鍵是規則和推論分開放。規則直接寫死在程式裡，改一條就要改程式；專家系統只要換知識庫，引擎不用動。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>結論成立了，條件就一定都成立</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>規則只保證「條件成立，結論就成立」。外面的線路不通，也可能是別的原因造成的，不代表這條規則的條件都發生了。 <a class="cr-link cr-see" href="../discrete/implication.html" target="_blank" rel="noopener">→ 若 P 則 Q</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>反向鏈結就是把規則倒過來用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>規則的方向沒有變，變的是找的順序：先想要證明什麼，再去確定它需要的條件。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>專家系統過時了，現在沒有人用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>報稅、保險、機器警報這些規定清楚、又要說得出理由的地方，照規則推還是很合適，只是大家不再叫它人工智慧。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdbool.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { const char *when[2]; const char *then; } Rule;
+const Rule rules[] = {
+    {{&quot;wifi_ok&quot;, &quot;sites_down&quot;}, &quot;outside&quot;},
+    {{&quot;outside&quot;, &quot;light_off&quot;}, &quot;line_down&quot;},
+    {{&quot;line_down&quot;, &quot;neighbor_down&quot;}, &quot;provider_fault&quot;},
+    {{&quot;line_down&quot;, &quot;neighbor_ok&quot;}, &quot;home_wire_fault&quot;},
+};
+const int rule_count = 4;
+const char *seen[] = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;};   /* 看得到、問得到的事 */
+
+const char *known[16];
+int known_count = 0;
+
+bool is_known(const char *fact) {
+    for (int i = 0; i &lt; known_count; i++) if (strcmp(known[i], fact) == 0) return true;
+    return false;
+}
+
+/* 從已知的事往上推，直到沒有新的 */
+void forward(void) {
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (int i = 0; i &lt; rule_count; i++) {
+            if (is_known(rules[i].then) || !is_known(rules[i].when[0]) || !is_known(rules[i].when[1])) continue;
+            known[known_count++] = rules[i].then;
+            printf(&quot; %s&quot;, rules[i].then);
+            changed = true;
+        }
+    }
+}
+
+/* 想證明 goal：找推得出它的規則，條件一個一個去證明；沒有規則就開口問 */
+bool backward(const char *goal) {
+    bool has_rule = false;
+    for (int i = 0; i &lt; rule_count; i++) {
+        if (strcmp(rules[i].then, goal) != 0) continue;
+        has_rule = true;
+        if (backward(rules[i].when[0]) &amp;&amp; backward(rules[i].when[1])) return true;
+    }
+    if (has_rule) return false;
+    printf(&quot; %s?&quot;, goal);
+    for (int i = 0; i &lt; 4; i++) if (strcmp(seen[i], goal) == 0) return true;
+    return false;
+}
+
+int main(void) {
+    for (int i = 0; i &lt; 4; i++) known[known_count++] = seen[i];
+    printf(&quot;forward:&quot;);
+    forward();
+    printf(&quot;\nbackward:&quot;);
+    bool result = backward(&quot;provider_fault&quot;);
+    printf(&quot; -&gt; %s\n&quot;, result ? &quot;yes&quot; : &quot;no&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 每一件事是一個位元，知道的事合成一個整數；規則 i 是「A[i] 而且 B[i]，就 THEN[i]」 */
+enum { WIFI_OK = 1, SITES_DOWN = 2, LIGHT_OFF = 4, NEIGHBOR_DOWN = 8, NEIGHBOR_OK = 16,
+       OUTSIDE = 32, LINE_DOWN = 64, PROVIDER_FAULT = 128, HOME_WIRE_FAULT = 256 };
+const char *names[] = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;, &quot;neighbor_ok&quot;,
+                       &quot;outside&quot;, &quot;line_down&quot;, &quot;provider_fault&quot;, &quot;home_wire_fault&quot;};
+const int A[] = {WIFI_OK, OUTSIDE, LINE_DOWN, LINE_DOWN};
+const int B[] = {SITES_DOWN, LIGHT_OFF, NEIGHBOR_DOWN, NEIGHBOR_OK};
+const int THEN[] = {OUTSIDE, LINE_DOWN, PROVIDER_FAULT, HOME_WIRE_FAULT};
+const int seen = WIFI_OK | SITES_DOWN | LIGHT_OFF | NEIGHBOR_DOWN;
+
+const char *name_of(int fact) {
+    int i = 0;
+    while (fact &gt;&gt; i != 1) i++;
+    return names[i];
+}
+
+void forward(int known) {
+    for (int changed = 1; changed; ) {
+        changed = 0;
+        for (int i = 0; i &lt; 4; i++) {
+            int need = A[i] | B[i];
+            if ((known &amp; THEN[i]) || (known &amp; need) != need) continue;
+            known |= THEN[i];
+            printf(&quot; %s&quot;, name_of(THEN[i]));
+            changed = 1;
+        }
+    }
+}
+
+int backward(int goal) {
+    int has_rule = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        if (THEN[i] != goal) continue;
+        has_rule = 1;
+        if (backward(A[i]) &amp;&amp; backward(B[i])) return 1;
+    }
+    if (has_rule) return 0;
+    printf(&quot; %s?&quot;, name_of(goal));
+    return (seen &amp; goal) != 0;
+}
+
+int main(void) {
+    printf(&quot;forward:&quot;);
+    forward(seen);
+    printf(&quot;\nbackward:&quot;);
+    int result = backward(PROVIDER_FAULT);
+    printf(&quot; -&gt; %s\n&quot;, result ? &quot;yes&quot; : &quot;no&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;set&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Rule { std::vector&lt;std::string&gt; when; std::string then; };
+const std::vector&lt;Rule&gt; rules = {
+    {{&quot;wifi_ok&quot;, &quot;sites_down&quot;}, &quot;outside&quot;},
+    {{&quot;outside&quot;, &quot;light_off&quot;}, &quot;line_down&quot;},
+    {{&quot;line_down&quot;, &quot;neighbor_down&quot;}, &quot;provider_fault&quot;},
+    {{&quot;line_down&quot;, &quot;neighbor_ok&quot;}, &quot;home_wire_fault&quot;},
+};
+const std::set&lt;std::string&gt; seen = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;};  // 看得到、問得到的事
+
+// 從已知的事往上推，直到沒有新的
+void forward(std::set&lt;std::string&gt; known) {
+    bool changed = true;
+    while (changed) {
+        changed = false;
+        for (const Rule &amp;rule : rules) {
+            bool ready = !known.count(rule.then);
+            for (const std::string &amp;fact : rule.when) ready = ready &amp;&amp; known.count(fact);
+            if (!ready) continue;
+            known.insert(rule.then);
+            std::cout &lt;&lt; &quot; &quot; &lt;&lt; rule.then;
+            changed = true;
+        }
+    }
+}
+
+// 想證明 goal：找推得出它的規則，條件一個一個去證明；沒有規則就開口問
+bool backward(const std::string &amp;goal) {
+    bool has_rule = false;
+    for (const Rule &amp;rule : rules) {
+        if (rule.then != goal) continue;
+        has_rule = true;
+        bool ok = true;
+        for (const std::string &amp;fact : rule.when) ok = ok &amp;&amp; backward(fact);
+        if (ok) return true;
+    }
+    if (has_rule) return false;
+    std::cout &lt;&lt; &quot; &quot; &lt;&lt; goal &lt;&lt; &quot;?&quot;;
+    return seen.count(goal) &gt; 0;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;forward:&quot;;
+    forward(seen);
+    std::cout &lt;&lt; &quot;\nbackward:&quot;;
+    bool result = backward(&quot;provider_fault&quot;);
+    std::cout &lt;&lt; &quot; -&gt; &quot; &lt;&lt; (result ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// 每一件事是一個位元，知道的事合成一個整數；規則 i 是「A[i] 而且 B[i]，就 THEN[i]」
+enum { WIFI_OK = 1, SITES_DOWN = 2, LIGHT_OFF = 4, NEIGHBOR_DOWN = 8, NEIGHBOR_OK = 16,
+       OUTSIDE = 32, LINE_DOWN = 64, PROVIDER_FAULT = 128, HOME_WIRE_FAULT = 256 };
+const std::string names[] = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;, &quot;neighbor_ok&quot;,
+                       &quot;outside&quot;, &quot;line_down&quot;, &quot;provider_fault&quot;, &quot;home_wire_fault&quot;};
+const int A[] = {WIFI_OK, OUTSIDE, LINE_DOWN, LINE_DOWN};
+const int B[] = {SITES_DOWN, LIGHT_OFF, NEIGHBOR_DOWN, NEIGHBOR_OK};
+const int THEN[] = {OUTSIDE, LINE_DOWN, PROVIDER_FAULT, HOME_WIRE_FAULT};
+const int seen = WIFI_OK | SITES_DOWN | LIGHT_OFF | NEIGHBOR_DOWN;
+
+std::string name_of(int fact) {
+    int i = 0;
+    while (fact &gt;&gt; i != 1) i++;
+    return names[i];
+}
+
+void forward(int known) {
+    for (bool changed = true; changed; ) {
+        changed = false;
+        for (int i = 0; i &lt; 4; i++) {
+            int need = A[i] | B[i];
+            if ((known &amp; THEN[i]) || (known &amp; need) != need) continue;
+            known |= THEN[i];
+            std::cout &lt;&lt; &quot; &quot; &lt;&lt; name_of(THEN[i]);
+            changed = true;
+        }
+    }
+}
+
+bool backward(int goal) {
+    bool has_rule = false;
+    for (int i = 0; i &lt; 4; i++) {
+        if (THEN[i] != goal) continue;
+        has_rule = true;
+        if (backward(A[i]) &amp;&amp; backward(B[i])) return true;
+    }
+    if (has_rule) return false;
+    std::cout &lt;&lt; &quot; &quot; &lt;&lt; name_of(goal) &lt;&lt; &quot;?&quot;;
+    return (seen &amp; goal) != 0;
+}
+
+int main() {
+    std::cout &lt;&lt; &quot;forward:&quot;;
+    forward(seen);
+    std::cout &lt;&lt; &quot;\nbackward:&quot;;
+    bool result = backward(PROVIDER_FAULT);
+    std::cout &lt;&lt; &quot; -&gt; &quot; &lt;&lt; (result ? &quot;yes&quot; : &quot;no&quot;) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class Main {
+    record Rule(List&lt;String&gt; when, String then) {}
+
+    static final List&lt;Rule&gt; RULES = List.of(
+        new Rule(List.of(&quot;wifi_ok&quot;, &quot;sites_down&quot;), &quot;outside&quot;),
+        new Rule(List.of(&quot;outside&quot;, &quot;light_off&quot;), &quot;line_down&quot;),
+        new Rule(List.of(&quot;line_down&quot;, &quot;neighbor_down&quot;), &quot;provider_fault&quot;),
+        new Rule(List.of(&quot;line_down&quot;, &quot;neighbor_ok&quot;), &quot;home_wire_fault&quot;));
+    static final Set&lt;String&gt; SEEN = Set.of(&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;);  // 看得到、問得到的事
+
+    // 從已知的事往上推，直到沒有新的
+    static void forward(Set&lt;String&gt; known) {
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (Rule rule : RULES) {
+                if (known.contains(rule.then()) || !known.containsAll(rule.when())) continue;
+                known.add(rule.then());
+                System.out.print(&quot; &quot; + rule.then());
+                changed = true;
+            }
+        }
+    }
+
+    // 想證明 goal：找推得出它的規則，條件一個一個去證明；沒有規則就開口問
+    static boolean backward(String goal) {
+        boolean hasRule = false;
+        for (Rule rule : RULES) {
+            if (!rule.then().equals(goal)) continue;
+            hasRule = true;
+            if (rule.when().stream().allMatch(Main::backward)) return true;
+        }
+        if (hasRule) return false;
+        System.out.print(&quot; &quot; + goal + &quot;?&quot;);
+        return SEEN.contains(goal);
+    }
+
+    public static void main(String[] args) {
+        System.out.print(&quot;forward:&quot;);
+        forward(new HashSet&lt;&gt;(SEEN));
+        System.out.print(&quot;\nbackward:&quot;);
+        boolean result = backward(&quot;provider_fault&quot;);
+        System.out.println(&quot; -&gt; &quot; + (result ? &quot;yes&quot; : &quot;no&quot;));
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 每一件事是一個位元，知道的事合成一個整數；規則 i 是「A[i] 而且 B[i]，就 THEN[i]」
+    static final int WIFI_OK = 1, SITES_DOWN = 2, LIGHT_OFF = 4, NEIGHBOR_DOWN = 8, NEIGHBOR_OK = 16;
+    static final int OUTSIDE = 32, LINE_DOWN = 64, PROVIDER_FAULT = 128, HOME_WIRE_FAULT = 256;
+    static final String[] NAMES = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;, &quot;neighbor_ok&quot;,
+                                   &quot;outside&quot;, &quot;line_down&quot;, &quot;provider_fault&quot;, &quot;home_wire_fault&quot;};
+    static final int[] A = {WIFI_OK, OUTSIDE, LINE_DOWN, LINE_DOWN};
+    static final int[] B = {SITES_DOWN, LIGHT_OFF, NEIGHBOR_DOWN, NEIGHBOR_OK};
+    static final int[] THEN = {OUTSIDE, LINE_DOWN, PROVIDER_FAULT, HOME_WIRE_FAULT};
+    static final int SEEN = WIFI_OK | SITES_DOWN | LIGHT_OFF | NEIGHBOR_DOWN;
+
+    static String nameOf(int fact) {
+        int i = 0;
+        while (fact &gt;&gt; i != 1) i++;
+        return NAMES[i];
+    }
+
+    static void forward(int known) {
+        for (boolean changed = true; changed; ) {
+            changed = false;
+            for (int i = 0; i &lt; 4; i++) {
+                int need = A[i] | B[i];
+                if ((known &amp; THEN[i]) != 0 || (known &amp; need) != need) continue;
+                known |= THEN[i];
+                System.out.print(&quot; &quot; + nameOf(THEN[i]));
+                changed = true;
+            }
+        }
+    }
+
+    static boolean backward(int goal) {
+        boolean hasRule = false;
+        for (int i = 0; i &lt; 4; i++) {
+            if (THEN[i] != goal) continue;
+            hasRule = true;
+            if (backward(A[i]) &amp;&amp; backward(B[i])) return true;
+        }
+        if (hasRule) return false;
+        System.out.print(&quot; &quot; + nameOf(goal) + &quot;?&quot;);
+        return (SEEN &amp; goal) != 0;
+    }
+
+    public static void main(String[] args) {
+        System.out.print(&quot;forward:&quot;);
+        forward(SEEN);
+        System.out.print(&quot;\nbackward:&quot;);
+        boolean result = backward(PROVIDER_FAULT);
+        System.out.println(&quot; -&gt; &quot; + (result ? &quot;yes&quot; : &quot;no&quot;));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">RULES = [
+    ((&quot;wifi_ok&quot;, &quot;sites_down&quot;), &quot;outside&quot;),
+    ((&quot;outside&quot;, &quot;light_off&quot;), &quot;line_down&quot;),
+    ((&quot;line_down&quot;, &quot;neighbor_down&quot;), &quot;provider_fault&quot;),
+    ((&quot;line_down&quot;, &quot;neighbor_ok&quot;), &quot;home_wire_fault&quot;),
+]
+SEEN = {&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;}  # 看得到、問得到的事
+
+
+def forward(known):
+    &quot;&quot;&quot;從已知的事往上推，直到沒有新的&quot;&quot;&quot;
+    changed = True
+    while changed:
+        changed = False
+        for when, then in RULES:
+            if then not in known and known.issuperset(when):
+                known.add(then)
+                print(f&quot; {then}&quot;, end=&quot;&quot;)
+                changed = True
+
+
+def backward(goal):
+    &quot;&quot;&quot;想證明 goal：找推得出它的規則，條件一個一個去證明；沒有規則就開口問&quot;&quot;&quot;
+    matching = [when for when, then in RULES if then == goal]
+    if matching:
+        return any(all(backward(fact) for fact in when) for when in matching)
+    print(f&quot; {goal}?&quot;, end=&quot;&quot;)
+    return goal in SEEN
+
+
+print(&quot;forward:&quot;, end=&quot;&quot;)
+forward(set(SEEN))
+print(&quot;\nbackward:&quot;, end=&quot;&quot;)
+result = backward(&quot;provider_fault&quot;)
+print(f&quot; -&gt; {'yes' if result else 'no'}&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 每一件事是一個位元，知道的事合成一個整數；每條規則是 (條件一, 條件二, 結論)
+NAMES = [&quot;wifi_ok&quot;, &quot;sites_down&quot;, &quot;light_off&quot;, &quot;neighbor_down&quot;, &quot;neighbor_ok&quot;,
+         &quot;outside&quot;, &quot;line_down&quot;, &quot;provider_fault&quot;, &quot;home_wire_fault&quot;]
+WIFI_OK, SITES_DOWN, LIGHT_OFF, NEIGHBOR_DOWN, NEIGHBOR_OK, OUTSIDE, LINE_DOWN, PROVIDER_FAULT, HOME_WIRE_FAULT = (
+    1 &lt;&lt; i for i in range(9))
+RULES = [
+    (WIFI_OK, SITES_DOWN, OUTSIDE),
+    (OUTSIDE, LIGHT_OFF, LINE_DOWN),
+    (LINE_DOWN, NEIGHBOR_DOWN, PROVIDER_FAULT),
+    (LINE_DOWN, NEIGHBOR_OK, HOME_WIRE_FAULT),
+]
+SEEN = WIFI_OK | SITES_DOWN | LIGHT_OFF | NEIGHBOR_DOWN
+
+
+def name_of(fact):
+    i = 0
+    while fact &gt;&gt; i != 1:
+        i += 1
+    return NAMES[i]
+
+
+def forward(known):
+    changed = True
+    while changed:
+        changed = False
+        for a, b, then in RULES:
+            need = a | b
+            if known &amp; then or known &amp; need != need:
+                continue
+            known |= then
+            print(f&quot; {name_of(then)}&quot;, end=&quot;&quot;)
+            changed = True
+
+
+def backward(goal):
+    has_rule = False
+    for a, b, then in RULES:
+        if then != goal:
+            continue
+        has_rule = True
+        if backward(a) and backward(b):
+            return True
+    if has_rule:
+        return False
+    print(f&quot; {name_of(goal)}?&quot;, end=&quot;&quot;)
+    return SEEN &amp; goal != 0
+
+
+print(&quot;forward:&quot;, end=&quot;&quot;)
+forward(SEEN)
+print(&quot;\nbackward:&quot;, end=&quot;&quot;)
+result = backward(PROVIDER_FAULT)
+print(f&quot; -&gt; {'yes' if result else 'no'}&quot;)</pre><p class="cr-out mono">輸出：forward: outside line_down provider_fault
+backward: wifi_ok? sites_down? light_off? neighbor_down? -&gt; yes</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 規則有三條：一、下雨而且沒帶傘，就會淋濕。二、淋濕而且吹冷氣，就會著涼。三、著涼就請假。現在知道下雨、沒帶傘、吹冷氣，用前向鏈結，會依序多知道哪些事？</p><ol class="cr-try-opts"><li>只有淋濕</li><li>淋濕、著涼</li><li>淋濕、著涼、請假</li><li>請假、著涼、淋濕</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 修車師傅問客人一題要等很久才有回答，他想先懷疑一個最可能的原因，只問跟它有關的問題。這比較像哪一種？</p><ol class="cr-try-opts"><li>前向鏈結</li><li>反向鏈結</li><li>兩種都不像</li><li>從例子學</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 想把修網路的專家系統改成修冷氣，主要要換掉哪一個部分？</p><ol class="cr-try-opts"><li>推論引擎</li><li>知識庫</li><li>兩個都要重寫</li><li>螢幕的配色</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">客服不用看過你家，因為老師傅的經驗已經寫成規則，他只是照著規則問缺的那幾件事。規則推出來的答案說得出理由，這是它最大的長處。下次你要教別人做一件事，試著寫成「如果……就……」：寫得出來的，電腦也能學；寫不出來的，要靠後面會講的「從例子學」。</p></section>
+<section class="cr-sec"><h4>資料來源</h4><ol class="cr-sources"><li id="src-r1"><a class="cr-link" href="https://cdn.aaai.org/AAAI/1980/AAAI80-076.pdf" target="_blank" rel="noopener">R1：替電腦配零件的專家系統論文，1980 年（人工智慧學會，英文）</a><a class="cr-cite-back" href="#cite-r1" aria-label="回到第一次引用的地方">↩</a></li><li id="src-mycin"><a class="cr-link" href="https://people.dbmi.columbia.edu/~ehs7001/Buchanan-Shortliffe-1984/Chapter-32.pdf" target="_blank" rel="noopener">開發者回顧 MYCIN 的使用情況，1984 年（哥倫比亞大學網頁，英文）</a><a class="cr-cite-back" href="#cite-mycin" aria-label="回到第一次引用的地方">↩</a></li></ol></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

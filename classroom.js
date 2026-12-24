@@ -200,6 +200,21 @@
       { id: 'network_management', name: 'Network Management', zh: '網路管理' },
     ] },
   ],
+  // 微積分：一瞬間（極限）→ 變化有多快（微分）→ 找最好的 → 累積多少（積分）→ 很多個變數，最後走到梯度下降
+  calculus: [
+    { group: '基礎篇', items: [
+      { id: 'limit', name: 'Limit', zh: '極限' },
+      { id: 'derivative', name: 'Derivative', zh: '導數' },
+      { id: 'differentiation_rules', name: 'Differentiation Rules', zh: '微分公式' },
+      { id: 'chain_rule', name: 'Chain Rule', zh: '連鎖律' },
+      { id: 'exponential', name: 'e, Exponential & Logarithm', zh: '常數 e、指數與對數的微分' },
+      { id: 'extrema', name: 'Optimization', zh: '極值與最佳化' },
+      { id: 'integral', name: 'Definite Integral', zh: '定積分與黎曼和' },
+      { id: 'fundamental_theorem', name: 'Fundamental Theorem', zh: '微積分基本定理' },
+      { id: 'gradient', name: 'Partial Derivative & Gradient', zh: '偏導數與梯度' },
+      { id: 'gradient_descent', name: 'Gradient Descent', zh: '梯度下降' },
+    ] },
+  ],
   // 計算機概論：先看電腦裡面有什麼、0 和 1 怎麼表示東西、軟體和網路，最後是這個領域的故事
   intro: [
     { group: '電腦裡面有什麼', items: [
@@ -225,6 +240,66 @@
       { id: 'home_pocket', name: 'Into Homes & Pockets', zh: '走進家裡和口袋' },
       { id: 'taiwan', name: 'Taiwan & Computing', zh: '台灣和電腦' },
     ] },
+  ],
+  // 人工智慧概論：先看全貌，再照「搜尋 → 對手與限制 → 知識與不確定 → 學習」走一遍這個領域
+  ai_intro: [
+    { group: '基礎篇・全貌', items: [
+      { id: 'what_is_ai', name: 'What Counts as AI', zh: '什麼算是人工智慧' },
+      { id: 'ai_ethics', name: 'AI Ethics & Law', zh: '人工智慧的責任與法規' },
+      { id: 'ai_map', name: 'The Map of AI', zh: '人工智慧的地圖：搜尋、推理、學習' },
+      { id: 'agent', name: 'Agent', zh: '代理人' },
+    ] },
+    { group: '基礎篇・搜尋', items: [
+      { id: 'state_space', name: 'State Space', zh: '把問題變成狀態空間' },
+      { id: 'a_star', name: 'Heuristics & A* Search', zh: '啟發式與 A* 搜尋' },
+      { id: 'local_search', name: 'Local Search', zh: '局部搜尋：爬山法與模擬退火' },
+    ] },
+    { group: '基礎篇・對手與限制', items: [
+      { id: 'minimax', name: 'Minimax', zh: '對弈：極小極大' },
+      { id: 'alpha_beta', name: 'Alpha–Beta Pruning', zh: 'α-β 剪枝' },
+      { id: 'csp', name: 'Constraint Satisfaction', zh: '限制滿足問題' },
+    ] },
+    { group: '基礎篇・知識與不確定', items: [
+      { id: 'expert_system', name: 'Rules & Expert Systems', zh: '規則與專家系統' },
+      { id: 'uncertainty', name: 'Reasoning under Uncertainty', zh: '不確定的推理' },
+    ] },
+    { group: '基礎篇・學習', items: [
+      { id: 'learning', name: 'Learning from Examples', zh: '從例子學：機器學習在哪裡' },
+      { id: 'reinforcement', name: 'Reinforcement Learning', zh: '強化學習' },
+      { id: 'generative', name: 'Generative AI', zh: '生成式人工智慧在哪裡' },
+    ] },
+  ],
+  // 資訊安全：前三組是每個人每天用得到的，第四組講背後的道理，最後一組是故事頁
+  security: [
+    { group: '守住帳號', items: [
+      { id: 'passwords', name: 'Passwords', zh: '密碼怎麼設' },
+      { id: 'reuse', name: 'Password Reuse', zh: '一組密碼用到底' },
+      { id: 'two_step', name: 'Two-Step Verification', zh: '兩步驟驗證' },
+      { id: 'hacked', name: 'When an Account Is Hacked', zh: '帳號被盜了，先做什麼' },
+    ] },
+    { group: '認出假的', items: [
+      { id: 'phishing', name: 'Phishing', zh: '釣魚訊息' },
+      { id: 'scams', name: 'Why Scams Work', zh: '詐騙為什麼有效' },
+      { id: 'public_wifi', name: 'Public Wi-Fi', zh: '公共 Wi-Fi 能不能用' },
+      { id: 'personal_data', name: 'Personal Data', zh: '你的資料怎麼流出去的' },
+    ] },
+    { group: '守住裝置和資料', items: [
+      { id: 'updates', name: 'Software Updates', zh: '為什麼一直要更新' },
+      { id: 'malware', name: 'Malware', zh: '惡意程式從哪裡來' },
+      { id: 'backup', name: 'Ransomware & Backup', zh: '勒索軟體和備份' },
+      { id: 'lost_phone', name: 'A Lost Phone', zh: '手機掉了' },
+    ] },
+    { group: '背後的道理', items: [
+      { id: 'cia', name: 'Confidentiality, Integrity, Availability', zh: '資安在保護哪三件事' },
+      { id: 'encryption', name: 'Encryption', zh: '加密：鑰匙怎麼交給對方' },
+      { id: 'hashing', name: 'Hashing', zh: '網站不知道你的密碼' },
+      { id: 'quantum', name: 'Quantum Computers', zh: '量子電腦來了，鎖還鎖得住嗎' },
+      { id: 'web_safety', name: 'Web Safety', zh: '寫網站的人怎麼防' },
+      { id: 'captcha', name: 'CAPTCHA', zh: '我不是機器人' },
+    ] },
+    { group: '故事', items: [
+      { id: 'incidents', name: 'Incidents That Taught Us', zh: '那些讓大家學會防備的事件' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -240,8 +315,11 @@
     co: APCS_LANGS,
     discrete: APCS_LANGS,
     network: APCS_LANGS,
+    ai_intro: APCS_LANGS,
     linear: APCS_LANGS,
+    calculus: APCS_LANGS,
     intro: [],   // 計算機概論不放程式
+    security: [],   // 資訊安全也不放程式
   };
 
   // 一般講義頁的段落順序（鍵是段落名，畫面和靜態頁共用；靜態頁沒有圖解和沙盒，略過）。extra 是課外補充，有寫的頁才出現。
@@ -252,40 +330,54 @@
     os: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary'],
     co: ['definition', 'analogy', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'complexity', 'summary', 'extra'],
     network: ['definition', 'analogy', 'review', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'tryit', 'complexity', 'summary', 'extra'],
+    ai_intro: ['definition', 'analogy', 'review', 'uses', 'concept', 'frames', 'sandbox', 'traps', 'code', 'tryit', 'complexity', 'summary', 'extra', 'sources'],
     // 數學課（layout: 'math'）：多了例題（examples）和試試看（tryit），實作每種語言一份、有才放。
     // 兩門都照教學怪物數學教案的排法：先有畫面（圖解、觀念、動手）再進手算，常見誤解在例題前面，生活應用是收尾、放後段。
     // 離散數學的圖本身就是符號（真值表的欄名、文氏圖的 ∪∩），所以先給定義、觀念在圖解前面；線性代數的圖是平面上的箭頭，先上圖
     discrete: ['definition', 'analogy', 'concept', 'frames', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
+    calculus: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
   };
   // 計算機概論（童童定：照 BOPPPS 編排）：先猜猜看（guess）是前測，選了先不說對錯、接著標出這一頁的目標；試試看有一題是它的延伸，答完那一題才揭曉一開始猜得對不對。
   // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
   LESSON_ORDER.intro = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'handson', 'traps', 'tryit', 'summary', 'extra'];
   LESSON_ORDER['intro/story'] = ['analogy', 'guess', 'story', 'traps', 'tryit', 'summary', 'sources', 'extra'];
+  // 資訊安全沿用計算機概論的編排；它的一般頁也會引用來源，所以多一段資料來源（有寫 sources 才出現），位置跟故事頁一樣在總結後面
+  LESSON_ORDER.security = LESSON_ORDER.intro.flatMap(key => (key === 'extra' ? ['sources', 'extra'] : [key]));
+  LESSON_ORDER['security/story'] = LESSON_ORDER['intro/story'];
   // 那一頁的段落順序：那門課的那種版面有自己的順序就用它（鍵是「課程/版面」），沒有就用那門課的，再沒有用預設的
   const lessonOrder = (course, layout) => LESSON_ORDER[`${course}/${layout}`] || LESSON_ORDER[course] || LESSON_ORDER.default;
   // 段落的標題：那門課有自己的叫法就用它
-  const SECTION_TITLE = { intro: { analogy: '生活應用' } };
+  const SECTION_TITLE = { intro: { analogy: '生活應用' }, security: { analogy: '生活應用' } };
   const sectionTitle = (course, key, usual) => (SECTION_TITLE[course] || {})[key] || usual;
-  // 故事頁的引用編號：頁檔裡只寫來源的代號（story、traps、extra 的一條可以帶 cite: ['id', …]），
-  // 編號照畫面上第一次出現的順序排（故事 → 常見誤解 → 課外補充），同一個來源用同一個號碼。
-  // 回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
-  function citations(page) {
+  // 引用編號（故事頁，以及有寫 sources 的一般講義頁）：頁檔裡只寫來源的代號，段落裡的一條可以帶 cite: ['id', …]；
+  // 編號照畫面上第一次出現的順序排，同一個來源用同一個號碼。order 是那一頁的段落順序（lessonOrder），
+  // 會帶引用的段落是 CITED 這幾個。回傳 { numberOf: { 代號: 編號 }, ordered: 照編號排好的來源 }；沒被引用到的來源排在最後
+  const CITED = ['story', 'uses', 'concept', 'traps', 'extra'];
+  function citations(page, order = CITED) {
     const numberOf = {};
-    for (const part of [...(page.story || []), ...(page.traps || []), ...(page.extra || [])]) {
+    for (const part of order.filter(key => CITED.includes(key)).flatMap(key => page[key] || [])) {
       for (const id of (part && part.cite) || []) if (!numberOf[id]) numberOf[id] = Object.keys(numberOf).length + 1;
     }
     for (const src of page.sources || []) if (!numberOf[src.id]) numberOf[src.id] = Object.keys(numberOf).length + 1;
     const ordered = [...(page.sources || [])].sort((a, b) => numberOf[a.id] - numberOf[b.id]);
     return { numberOf, ordered };
   }
+  // 頁首的提醒（選填 notice: { text, updated }）：內容變動快的頁（例如法規）用它說明僅供參考。updated 是 'YYYY-MM-DD'，
+  // 畫面上寫成「2026 年 12 月 25 日」；寫錯或不是真的日期回傳 null
+  function dateText(updated) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(updated || ''); if (!m) return null;
+    const [year, month, day] = m.slice(1).map(Number); const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? `${year} 年 ${month} 月 ${day} 日` : null;
+  }
   // 動手做（handson）的裝置：鍵固定這四個，畫面上照這個順序排
   const DEVICES = [['ios', 'iPhone／iPad'], ['android', 'Android'], ['windows', 'Windows'], ['mac', 'Mac']];
   // 數學課「實作」那段的標題：離散數學的程式是拿來檢查結論的
   const CODE_TITLE = { discrete: '用程式驗算' };
   const codeTitle = (course) => CODE_TITLE[course] || '實作';
-  // 那門課的講義頁另外要載的套件（相對網站根目錄）：線性代數用 KaTeX 排式子、用 JSXGraph 畫座標圖
-  const VENDOR = { linear: { scripts: ['vendor/katex/katex.min.js', 'vendor/jsxgraph/jsxgraphcore.js'], styles: ['vendor/katex/katex.min.css', 'vendor/jsxgraph/jsxgraph.css'] } };
+  // 那門課的講義頁另外要載的套件（相對網站根目錄）：線性代數、微積分用 KaTeX 排式子、用 JSXGraph 畫座標圖
+  const MATH_VENDOR = { scripts: ['vendor/katex/katex.min.js', 'vendor/jsxgraph/jsxgraphcore.js'], styles: ['vendor/katex/katex.min.css', 'vendor/jsxgraph/jsxgraph.css'] };
+  const VENDOR = { linear: MATH_VENDOR, calculus: MATH_VENDOR };
   const vendorOf = (course) => VENDOR[course] || { scripts: [], styles: [] };
   // 數學頁的一段文字切成一般文字和式子：$…$ 包起來的是 TeX（交給 KaTeX 排），要寫錢字號寫 \$
   function mathParts(s) {
@@ -394,7 +486,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

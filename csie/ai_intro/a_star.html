@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heuristics &amp; A* Search　啟發式與 A* 搜尋｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="啟發式與 A* 搜尋（Heuristics &amp; A* Search）：從台北開車去高雄。有一種找路的方法，是從台北往四面八方一圈一圈找出去，連基隆和宜蘭的路都先算過一遍，最後一定找得到最近的路。換成你看著地圖，你會這樣找嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/a_star.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/a_star.html">
+<meta property="og:title" content="Heuristics &amp; A* Search　啟發式與 A* 搜尋｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="啟發式與 A* 搜尋（Heuristics &amp; A* Search）：從台北開車去高雄。有一種找路的方法，是從台北往四面八方一圈一圈找出去，連基隆和宜蘭的路都先算過一遍，最後一定找得到最近的路。換成你看著地圖，你會這樣找嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Heuristics & A* Search 啟發式與 A* 搜尋","description":"啟發式與 A* 搜尋（Heuristics & A* Search）：從台北開車去高雄。有一種找路的方法，是從台北往四面八方一圈一圈找出去，連基隆和宜蘭的路都先算過一遍，最後一定找得到最近的路。換成你看著地圖，你會這樣找嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/a_star.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item on" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Heuristics &amp; A* Search　啟發式與 A* 搜尋</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">A* 搜尋（A* search）是一種找最短路徑的方法：每一步都先看「已經走的距離，加上大概還剩多少」最小的那個地方。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">從台北開車去高雄。有一種找路的方法，是從台北往四面八方一圈一圈找出去，連基隆和宜蘭的路都先算過一遍，最後一定找得到最近的路。換成你看著地圖，你會這樣找嗎？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>你走到一半，手上有兩個路口可以繼續看。甲已經走了 2 公里，看地圖離目標大概還有 3 公里；乙只走了 1 公里，離目標大概還有 6 公里。你會先看哪一個？</p><p>只看已經走多遠的話，要先看乙，因為 1 比 2 小。最短路徑那一頁的方法就是這樣排的。可是你看了地圖，知道乙是往反方向走，心裡早就選了甲。電腦手上的數字沒有把「你看地圖的那一眼」放進去。 <a class="cr-link cr-see" href="../ds/shortest_path.html" target="_blank" rel="noopener">→ 最短路徑</a></p><blockquote class="cr-quote">把已經走的距離，加上「大概還有多遠」的估計，先看加起來最小的。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>地圖找路：直線距離一定不會比開車的路長，正好拿來當「大概還有多遠」。</li><li>遊戲裡的角色：你點一下地圖，它要馬上繞過牆壁走過去，慢一點你就感覺得到。</li><li>推盤拼圖：數一數有幾塊不在該在的位置，每一塊至少還要推一次，所以這個數字不會高估。 <a class="cr-link cr-see" href="state_space.html" target="_blank" rel="noopener">→ 把問題變成狀態空間</a></li><li>工廠的機械手臂：規劃每個關節要怎麼轉才不會撞到東西，角度的組合非常多，沒有方向地找會來不及。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>搜尋的時候，手上會有一份「等著看」的清單。先看哪一個，要給每個地方一個分數。A* 的分數是 f = g + h：g 是從起點走到這裡已經花了多少，h 是從這裡到目標大概還要多少，每次都拿 f 最小的出來看。</p><p>h 這種不保證準、但是很好算的估計，叫啟發式（heuristic）。在只能走直的和橫的格子地圖上，可以假裝沒有牆，數還差幾列、幾行。有用到這種額外資訊的搜尋叫有資訊的搜尋（informed search，也叫啟發式搜尋），沒有的叫無資訊的搜尋（uninformed search）。</p><p>把 h 全部當成 0，A* 就變回只看已經走多遠的方法，叫 uniform-cost search，意思是先看目前花費最少的，想法跟 Dijkstra 演算法一樣。它也找得到最短的路，只是看的地方多很多。 <a class="cr-link cr-see" href="../ds/shortest_path.html" target="_blank" rel="noopener">→ 最短路徑</a></p><p>估計要守一條規矩：不可以高估，也就是 h 不能比真正剩下的距離還大。守住這一條的估計叫 admissible heuristic。它的好處是，還沒看的地方分數只會被低估，所以當目標被拿出來看的時候，別的地方就算照最好的情況算，也不會更短了。</p><p>在不高估的範圍裡，估計越接近真的，要看的地方就越少。估計剛好等於真正的距離，就會直直走到目標；估計全部是 0，就跟沒有估計一樣。寫 A* 最花腦筋的，就是想出一個又準又好算的 h。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>估計越大，找得越快，所以把 h 放大比較好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>高估會讓電腦提早放棄其實比較短的路。有些遊戲會故意放大一點換速度，但那樣就不保證是最短的了。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>用了 A*，就不會走冤枉路</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>牆壁會騙過估計。沙盒裡它也會先往牆那邊看，發現過不去才繞開，只是看的格子比較少。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每次都看離目標最近的那一格就好，不用管已經走了多遠</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>那是另一種方法，叫貪婪最佳優先搜尋（greedy best-first search），跑得快，但是可能繞遠路。少了 g，就忘了自己已經走了多少。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>A* 跟廣度優先搜尋是完全不同的東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>做的事一樣，都是從清單拿一個出來展開，差在拿的順序。每一步的花費都是 1，h 又都是 0 的時候，兩個看起來一模一樣。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#define ROWS 5
+#define COLS 7
+const char *grid[ROWS] = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+const int goal_row = 2, goal_col = 6;
+
+typedef struct { int f, h, order, row, col; } Item;
+
+/* 分數小的先；一樣小就看估計近的，再一樣就看先放進來的 */
+int compare(const void *x, const void *y) {
+    const Item *a = x, *b = y;
+    if (a-&gt;f != b-&gt;f) return a-&gt;f - b-&gt;f;
+    if (a-&gt;h != b-&gt;h) return a-&gt;h - b-&gt;h;
+    return a-&gt;order - b-&gt;order;
+}
+
+void search(const char *name, int use_estimate) {
+    int cost[ROWS][COLS];
+    memset(cost, -1, sizeof cost);          /* -1 是還沒發現的格子 */
+    Item waiting[ROWS * COLS];
+    int count = 0, order = 0, looked = 0;
+    cost[2][2] = 0;
+    waiting[count++] = (Item){0, 0, order++, 2, 2};
+    while (count &gt; 0) {
+        qsort(waiting, count, sizeof(Item), compare);   /* C 沒有內建的優先佇列，每次排序再拿第一個 */
+        Item now = waiting[0];
+        waiting[0] = waiting[--count];
+        looked++;
+        if (now.row == goal_row &amp;&amp; now.col == goal_col) break;
+        const int dr[] = {-1, 0, 1, 0}, dc[] = {0, 1, 0, -1};
+        for (int k = 0; k &lt; 4; k++) {
+            int r = now.row + dr[k], c = now.col + dc[k];
+            if (r &lt; 0 || r &gt;= ROWS || c &lt; 0 || c &gt;= COLS || grid[r][c] == '#' || cost[r][c] != -1) continue;
+            cost[r][c] = cost[now.row][now.col] + 1;
+            int h = use_estimate ? abs(r - goal_row) + abs(c - goal_col) : 0;
+            waiting[count++] = (Item){cost[r][c] + h, h, order++, r, c};
+        }
+    }
+    printf(&quot;%s: %d steps, %d cells looked at\n&quot;, name, cost[goal_row][goal_col], looked);
+}
+
+int main(void) {
+    search(&quot;no estimate&quot;, 0);
+    search(&quot;A*&quot;, 1);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define ROWS 5
+#define COLS 7
+const char *grid[ROWS] = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+const int goal_row = 2, goal_col = 6;
+
+/* 不用優先佇列：每次把整張地圖掃一遍，挑等著看的格子裡分數最小的 */
+void search(const char *name, int use_estimate) {
+    int cost[ROWS][COLS], order[ROWS][COLS], done[ROWS][COLS] = {0};
+    for (int r = 0; r &lt; ROWS; r++) for (int c = 0; c &lt; COLS; c++) cost[r][c] = -1;
+    int next_order = 0, looked = 0;
+    cost[2][2] = 0;
+    order[2][2] = next_order++;
+    while (1) {
+        int row = -1, col = -1, best_f = 0, best_h = 0;
+        for (int r = 0; r &lt; ROWS; r++) {
+            for (int c = 0; c &lt; COLS; c++) {
+                if (cost[r][c] == -1 || done[r][c]) continue;
+                int h = use_estimate ? abs(r - goal_row) + abs(c - goal_col) : 0, f = cost[r][c] + h;
+                if (row == -1 || f &lt; best_f || (f == best_f &amp;&amp; (h &lt; best_h || (h == best_h &amp;&amp; order[r][c] &lt; order[row][col])))) {
+                    row = r; col = c; best_f = f; best_h = h;
+                }
+            }
+        }
+        done[row][col] = 1;
+        looked++;
+        if (row == goal_row &amp;&amp; col == goal_col) break;
+        const int dr[] = {-1, 0, 1, 0}, dc[] = {0, 1, 0, -1};
+        for (int k = 0; k &lt; 4; k++) {
+            int r = row + dr[k], c = col + dc[k];
+            if (r &lt; 0 || r &gt;= ROWS || c &lt; 0 || c &gt;= COLS || grid[r][c] == '#' || cost[r][c] != -1) continue;
+            cost[r][c] = cost[row][col] + 1;
+            order[r][c] = next_order++;
+        }
+    }
+    printf(&quot;%s: %d steps, %d cells looked at\n&quot;, name, cost[goal_row][goal_col], looked);
+}
+
+int main(void) {
+    search(&quot;no estimate&quot;, 0);
+    search(&quot;A*&quot;, 1);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;cstdlib&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;tuple&gt;
+#include &lt;vector&gt;
+
+const std::vector&lt;std::string&gt; grid = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+const int rows = 5, cols = 7, goal_row = 2, goal_col = 6;
+
+void search(const std::string &amp;name, bool use_estimate) {
+    std::vector&lt;std::vector&lt;int&gt;&gt; cost(rows, std::vector&lt;int&gt;(cols, -1));  // -1 是還沒發現的格子
+    using Item = std::tuple&lt;int, int, int, int, int&gt;;  // 分數、估計、放進來的順序、列、行
+    std::priority_queue&lt;Item, std::vector&lt;Item&gt;, std::greater&lt;Item&gt;&gt; waiting;
+    int order = 0, looked = 0;
+    cost[2][2] = 0;
+    waiting.push({0, 0, order++, 2, 2});
+    while (!waiting.empty()) {
+        auto [f, h, id, row, col] = waiting.top();
+        waiting.pop();
+        looked++;
+        if (row == goal_row &amp;&amp; col == goal_col) break;
+        const int dr[] = {-1, 0, 1, 0}, dc[] = {0, 1, 0, -1};
+        for (int k = 0; k &lt; 4; k++) {
+            int r = row + dr[k], c = col + dc[k];
+            if (r &lt; 0 || r &gt;= rows || c &lt; 0 || c &gt;= cols || grid[r][c] == '#' || cost[r][c] != -1) continue;
+            cost[r][c] = cost[row][col] + 1;
+            int guess = use_estimate ? std::abs(r - goal_row) + std::abs(c - goal_col) : 0;
+            waiting.push({cost[r][c] + guess, guess, order++, r, c});
+        }
+    }
+    std::cout &lt;&lt; name &lt;&lt; &quot;: &quot; &lt;&lt; cost[goal_row][goal_col] &lt;&lt; &quot; steps, &quot; &lt;&lt; looked &lt;&lt; &quot; cells looked at\n&quot;;
+}
+
+int main() {
+    search(&quot;no estimate&quot;, false);
+    search(&quot;A*&quot;, true);
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+const std::string grid[] = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+const int rows = 5, cols = 7, goal_row = 2, goal_col = 6;
+
+// 不用優先佇列：每次把整張地圖掃一遍，挑等著看的格子裡分數最小的
+void search(const std::string &amp;name, bool use_estimate) {
+    int cost[rows][cols], order[rows][cols] = {}, next_order = 0, looked = 0;
+    bool done[rows][cols] = {};
+    for (auto &amp;line : cost) for (int &amp;cell : line) cell = -1;
+    cost[2][2] = 0;
+    order[2][2] = next_order++;
+    while (true) {
+        int row = -1, col = -1, best_f = 0, best_h = 0;
+        for (int r = 0; r &lt; rows; r++) {
+            for (int c = 0; c &lt; cols; c++) {
+                if (cost[r][c] == -1 || done[r][c]) continue;
+                int h = use_estimate ? std::abs(r - goal_row) + std::abs(c - goal_col) : 0, f = cost[r][c] + h;
+                bool better = row == -1 || f &lt; best_f || (f == best_f &amp;&amp; (h &lt; best_h || (h == best_h &amp;&amp; order[r][c] &lt; order[row][col])));
+                if (better) { row = r; col = c; best_f = f; best_h = h; }
+            }
+        }
+        done[row][col] = true;
+        looked++;
+        if (row == goal_row &amp;&amp; col == goal_col) break;
+        const int dr[] = {-1, 0, 1, 0}, dc[] = {0, 1, 0, -1};
+        for (int k = 0; k &lt; 4; k++) {
+            int r = row + dr[k], c = col + dc[k];
+            if (r &lt; 0 || r &gt;= rows || c &lt; 0 || c &gt;= cols || grid[r][c] == '#' || cost[r][c] != -1) continue;
+            cost[r][c] = cost[row][col] + 1;
+            order[r][c] = next_order++;
+        }
+    }
+    std::cout &lt;&lt; name &lt;&lt; &quot;: &quot; &lt;&lt; cost[goal_row][goal_col] &lt;&lt; &quot; steps, &quot; &lt;&lt; looked &lt;&lt; &quot; cells looked at\n&quot;;
+}
+
+int main() {
+    search(&quot;no estimate&quot;, false);
+    search(&quot;A*&quot;, true);
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+
+public class Main {
+    static final String[] GRID = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+    static final int ROWS = 5, COLS = 7, GOAL_ROW = 2, GOAL_COL = 6;
+
+    static void search(String name, boolean useEstimate) {
+        int[][] cost = new int[ROWS][COLS];
+        for (int[] line : cost) Arrays.fill(line, -1);  // -1 是還沒發現的格子
+        // 每一項是：分數、估計、放進來的順序、列、行
+        PriorityQueue&lt;int[]&gt; waiting = new PriorityQueue&lt;&gt;(
+            Comparator.&lt;int[]&gt;comparingInt(a -&gt; a[0]).thenComparingInt(a -&gt; a[1]).thenComparingInt(a -&gt; a[2]));
+        int order = 0, looked = 0;
+        cost[2][2] = 0;
+        waiting.add(new int[] {0, 0, order++, 2, 2});
+        while (!waiting.isEmpty()) {
+            int[] now = waiting.remove();
+            int row = now[3], col = now[4];
+            looked++;
+            if (row == GOAL_ROW &amp;&amp; col == GOAL_COL) break;
+            int[] dr = {-1, 0, 1, 0}, dc = {0, 1, 0, -1};
+            for (int k = 0; k &lt; 4; k++) {
+                int r = row + dr[k], c = col + dc[k];
+                if (r &lt; 0 || r &gt;= ROWS || c &lt; 0 || c &gt;= COLS || GRID[r].charAt(c) == '#' || cost[r][c] != -1) continue;
+                cost[r][c] = cost[row][col] + 1;
+                int h = useEstimate ? Math.abs(r - GOAL_ROW) + Math.abs(c - GOAL_COL) : 0;
+                waiting.add(new int[] {cost[r][c] + h, h, order++, r, c});
+            }
+        }
+        System.out.println(name + &quot;: &quot; + cost[GOAL_ROW][GOAL_COL] + &quot; steps, &quot; + looked + &quot; cells looked at&quot;);
+    }
+
+    public static void main(String[] args) {
+        search(&quot;no estimate&quot;, false);
+        search(&quot;A*&quot;, true);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">import java.util.Arrays;
+
+public class Main {
+    static final String[] GRID = {&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;};
+    static final int ROWS = 5, COLS = 7, GOAL_ROW = 2, GOAL_COL = 6;
+
+    // 不用優先佇列：每次把整張地圖掃一遍，挑等著看的格子裡分數最小的
+    static void search(String name, boolean useEstimate) {
+        int[][] cost = new int[ROWS][COLS], order = new int[ROWS][COLS];
+        boolean[][] done = new boolean[ROWS][COLS];
+        for (int[] line : cost) Arrays.fill(line, -1);
+        int nextOrder = 0, looked = 0;
+        cost[2][2] = 0;
+        order[2][2] = nextOrder++;
+        while (true) {
+            int row = -1, col = -1, bestF = 0, bestH = 0;
+            for (int r = 0; r &lt; ROWS; r++) {
+                for (int c = 0; c &lt; COLS; c++) {
+                    if (cost[r][c] == -1 || done[r][c]) continue;
+                    int h = useEstimate ? Math.abs(r - GOAL_ROW) + Math.abs(c - GOAL_COL) : 0, f = cost[r][c] + h;
+                    boolean better = row == -1 || f &lt; bestF || (f == bestF &amp;&amp; (h &lt; bestH || (h == bestH &amp;&amp; order[r][c] &lt; order[row][col])));
+                    if (better) { row = r; col = c; bestF = f; bestH = h; }
+                }
+            }
+            done[row][col] = true;
+            looked++;
+            if (row == GOAL_ROW &amp;&amp; col == GOAL_COL) break;
+            int[] dr = {-1, 0, 1, 0}, dc = {0, 1, 0, -1};
+            for (int k = 0; k &lt; 4; k++) {
+                int r = row + dr[k], c = col + dc[k];
+                if (r &lt; 0 || r &gt;= ROWS || c &lt; 0 || c &gt;= COLS || GRID[r].charAt(c) == '#' || cost[r][c] != -1) continue;
+                cost[r][c] = cost[row][col] + 1;
+                order[r][c] = nextOrder++;
+            }
+        }
+        System.out.println(name + &quot;: &quot; + cost[GOAL_ROW][GOAL_COL] + &quot; steps, &quot; + looked + &quot; cells looked at&quot;);
+    }
+
+    public static void main(String[] args) {
+        search(&quot;no estimate&quot;, false);
+        search(&quot;A*&quot;, true);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">import heapq
+
+GRID = [&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;]
+START, GOAL = (2, 2), (2, 6)
+
+
+def search(name, use_estimate):
+    cost = {START: 0}                 # 發現過的格子，和走到那裡幾步
+    waiting = [(0, 0, 0, START)]      # 分數、估計、放進來的順序、格子
+    order, looked = 1, 0
+    while waiting:
+        _, _, _, (row, col) = heapq.heappop(waiting)
+        looked += 1
+        if (row, col) == GOAL:
+            break
+        for r, c in ((row - 1, col), (row, col + 1), (row + 1, col), (row, col - 1)):
+            if not (0 &lt;= r &lt; len(GRID) and 0 &lt;= c &lt; len(GRID[0])):
+                continue
+            if GRID[r][c] == &quot;#&quot; or (r, c) in cost:
+                continue
+            cost[(r, c)] = cost[(row, col)] + 1
+            h = abs(r - GOAL[0]) + abs(c - GOAL[1]) if use_estimate else 0
+            heapq.heappush(waiting, (cost[(r, c)] + h, h, order, (r, c)))
+            order += 1
+    print(f&quot;{name}: {cost[GOAL]} steps, {looked} cells looked at&quot;)
+
+
+search(&quot;no estimate&quot;, False)
+search(&quot;A*&quot;, True)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">GRID = [&quot;.......&quot;, &quot;...#...&quot;, &quot;..S#..G&quot;, &quot;...#...&quot;, &quot;.......&quot;]
+START, GOAL = (2, 2), (2, 6)
+
+
+def search(name, use_estimate):
+    &quot;&quot;&quot;不用 heapq：每次把等著看的格子從頭看一遍，挑分數最小的&quot;&quot;&quot;
+    cost = {START: 0}
+    waiting = [START]
+    looked = 0
+    while waiting:
+        best, best_rank = None, None
+        for cell in waiting:
+            h = abs(cell[0] - GOAL[0]) + abs(cell[1] - GOAL[1]) if use_estimate else 0
+            rank = (cost[cell] + h, h)
+            if best is None or rank &lt; best_rank:  # 一樣小的時候，留著先放進來的
+                best, best_rank = cell, rank
+        waiting.remove(best)
+        looked += 1
+        if best == GOAL:
+            break
+        row, col = best
+        for r, c in ((row - 1, col), (row, col + 1), (row + 1, col), (row, col - 1)):
+            if not (0 &lt;= r &lt; len(GRID) and 0 &lt;= c &lt; len(GRID[0])):
+                continue
+            if GRID[r][c] == &quot;#&quot; or (r, c) in cost:
+                continue
+            cost[(r, c)] = cost[best] + 1
+            waiting.append((r, c))
+    print(f&quot;{name}: {cost[GOAL]} steps, {looked} cells looked at&quot;)
+
+
+search(&quot;no estimate&quot;, False)
+search(&quot;A*&quot;, True)</pre><p class="cr-out mono">輸出：no estimate: 8 steps, 32 cells looked at
+A*: 8 steps, 11 cells looked at</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 四個路口等著看。照 A* 的算法，先看哪一個？</p><ol class="cr-try-opts"><li>甲：已經走 4，估計還有 5</li><li>乙：已經走 3，估計還有 7</li><li>丙：已經走 6，估計還有 2</li><li>丁：已經走 1，估計還有 9</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 要替台灣的公路找最短路徑，哪一個拿來當「大概還有多遠」不會高估？</p><ol class="cr-try-opts"><li>兩地之間的直線距離</li><li>直線距離乘以 2</li><li>上次開車的里程</li><li>隨便填 500 公里</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 把估計全部改成 0，A* 會怎樣？</p><ol class="cr-try-opts"><li>找不到路</li><li>還是找得到最短的路，只是看的地方變多</li><li>找到的路會變長</li><li>跑得更快</li></ol></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>每個狀態有 b 種動作、答案在第 d 步，最壞的情況</td><td class="mono">O(b^d)</td></tr><tr><td>估計剛好等於真正剩下的距離</td><td class="mono">O(d)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">你不會先去算基隆的路，因為你看得出高雄在南邊。A* 做的就是把這一眼變成數字，加進去一起比。只要這個估計從來不會說得比真的還遠，找到的就保證是最短的路。下次碰到可能多到看不完的問題，先問自己：有沒有一個隨手就能算、又不會高估的「大概還差多少」？</p></section>
+<section class="cr-sec"><h4>課外補充</h4><p>估計還有一個比較嚴的條件叫 consistent：走一步，估計最多只會減少那一步的距離。格子地圖數列數和行數的估計符合這個條件，所以每一格第一次被拿出來看的時候，走法就已經是最短的，不用再回頭改。只符合「不高估」、不符合這個條件的估計，程式就要允許把看過的格子重新打開。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

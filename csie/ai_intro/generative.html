@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI　生成式人工智慧在哪裡｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="生成式人工智慧在哪裡（Generative AI）：打開手機鍵盤，不要自己打字，一直按中間那個建議的詞。它會自己寫出一句話，有時候還滿通順的。它知道自己在說什麼嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/generative.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/generative.html">
+<meta property="og:title" content="Generative AI　生成式人工智慧在哪裡｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="生成式人工智慧在哪裡（Generative AI）：打開手機鍵盤，不要自己打字，一直按中間那個建議的詞。它會自己寫出一句話，有時候還滿通順的。它知道自己在說什麼嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Generative AI 生成式人工智慧在哪裡","description":"生成式人工智慧在哪裡（Generative AI）：打開手機鍵盤，不要自己打字，一直按中間那個建議的詞。它會自己寫出一句話，有時候還滿通順的。它知道自己在說什麼嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/generative.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item on" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Generative AI　生成式人工智慧在哪裡</h3>
+<aside class="cr-notice" role="note"><span>生成式人工智慧變得很快。這一頁只講比較不會變的原理，內容僅供參考；它現在做得到什麼、哪裡還會出錯，請自己找最新的資料。</span><span class="cr-notice-date">最後更新：<time datetime="2026-12-25">2026 年 12 月 25 日</time></span></aside>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">生成式人工智慧（generative AI）是從大量的例子學會「接下來常常是什麼」，再一點一點接下去，做出新的文字、圖片或聲音。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">打開手機鍵盤，不要自己打字，一直按中間那個建議的詞。它會自己寫出一句話，有時候還滿通順的。它知道自己在說什麼嗎？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>用前面的方法想想看：要電腦寫出通順的句子，可以把文法寫成一條一條的規則嗎？你平常說話有照著規則在說嗎？ <a class="cr-link cr-see" href="learning.html" target="_blank" rel="noopener">→ 從例子學：機器學習在哪裡</a></p><p>文法規則寫不完，例外也太多，跟「什麼是貓」一樣，說得出來的只有一小部分。那就給它看很多句子。假設它看過「今天天氣很好」「今天天氣很熱」「明天天氣很好」，現在句子寫到「天氣很」，你猜它會接什麼？</p><blockquote class="cr-quote">看過很多句子，就知道一個詞後面常常接什麼，一次接一個，就能寫出一句話。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>手機鍵盤的建議詞、寫信時跳出來的下半句。</li><li>聊天機器人：把你的問題當成開頭，接著寫出最像回答的那一段。</li><li>幫忙寫程式：程式也是文字，看過很多，就知道這一行後面常常是什麼。</li><li>畫圖：做法不太一樣，常見的一種是從一團雜訊開始，一次修掉一點，慢慢修成一張像樣的圖。同樣是從很多例子學會「怎樣才像」。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>分貓和狗的那一頁，是看了東西、說出它是哪一類，叫鑑別式（discriminative）。生成式反過來，是做出一個新的、看起來像那一類的東西。兩種都是從例子學來的，在地圖上都屬於「學習」那一圈。</p><p>會寫文章的模型叫語言模型（language model）。最簡單的做法就是這一頁的沙盒：數一數每個詞後面接過什麼、各幾次，再挑一個接下去。它只看前一個詞，所以每次都接最常見的，會寫出「我今天天氣很好」：每兩個詞接起來都通順，整句卻怪怪的。</p><p>現在的大型語言模型做的事一樣，差在規模和看得多遠。它會看前面一大段文字，不只一個詞；也不是真的查次數表，是用很大的類神經網路算出「下一個是什麼」的機率。它一次處理的單位叫 token，可能是一個詞，也可能只是半個詞。</p><p>每次都挑機率最高的，寫出來會很呆板，所以通常會讓它偶爾挑第二、第三名。這也是為什麼同樣的問題問兩次，答案會不太一樣。</p><p>它挑的是「像樣的接法」，不是「查證過的事實」。問它一本不存在的書，它照樣接得出作者和出版社，這叫幻覺（hallucination）。交出去之前要自己查，責任在用的人身上。 <a class="cr-link cr-see" href="ai_ethics.html" target="_blank" rel="noopener">→ 人工智慧的責任與法規</a></p><p>這一頁只指出它在地圖上的位置。它怎麼一次看那麼長的文字、圖片又是怎麼修出來的，是生成式人工智慧那門課。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>它是從網路上找到答案，再貼給我</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它是一個詞一個詞接出來的。有些產品會另外加上搜尋，才有查得到的出處；沒有附出處的，要自己確認。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>寫得這麼通順，內容一定是對的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>通順和正確是兩件事。它學的是怎麼接得像樣，編出來的內容也一樣通順。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>同一個問題每次的答案都不一樣，代表它壞了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它故意不每次都挑第一名，寫出來才不會呆板。要一模一樣的結果，得把這個設定關掉。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>生成式人工智慧就是全部的人工智慧</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它是「學習」那一圈裡最近很熱鬧的一塊。找路、排班、下棋、照規則推，走的是地圖上別的路。 <a class="cr-link cr-see" href="ai_map.html" target="_blank" rel="noopener">→ 人工智慧的地圖：搜尋、推理、學習</a></span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+const char *sentences[] = {&quot;i like tea&quot;, &quot;i like green tea&quot;, &quot;i drink green tea&quot;, &quot;you like green apples&quot;, &quot;you drink tea&quot;};
+
+typedef struct { char word[16], next[16]; int count; } Pair;   /* word 後面接過 next 幾次 */
+Pair pairs[64];
+int pair_count = 0;
+
+void learn(const char *word, const char *next) {
+    for (int i = 0; i &lt; pair_count; i++) {
+        if (strcmp(pairs[i].word, word) == 0 &amp;&amp; strcmp(pairs[i].next, next) == 0) { pairs[i].count++; return; }
+    }
+    strcpy(pairs[pair_count].word, word);
+    strcpy(pairs[pair_count].next, next);
+    pairs[pair_count++].count = 1;
+}
+
+/* word 後面第 rank 常見的字（0 是最常見）；沒有那麼多種就用最常見的，一種都沒有就回傳 NULL */
+const char *follow(const char *word, int rank) {
+    const char *found[2] = {NULL, NULL};
+    int used = -1;
+    for (int r = 0; r &lt; 2; r++) {
+        int best = -1;
+        for (int i = 0; i &lt; pair_count; i++) {
+            if (strcmp(pairs[i].word, word) == 0 &amp;&amp; i != used &amp;&amp; (best == -1 || pairs[i].count &gt; pairs[best].count)) best = i;
+        }
+        if (best != -1) found[r] = pairs[best].next;
+        used = best;
+        if (best == -1) break;
+    }
+    return found[rank] != NULL ? found[rank] : found[0];
+}
+
+void write_sentence(const char *name, int rank) {
+    printf(&quot;%s:&quot;, name);
+    for (const char *word = &quot;i&quot;; word != NULL; word = follow(word, rank)) printf(&quot; %s&quot;, word);
+    printf(&quot;\n&quot;);
+}
+
+int main(void) {
+    for (int i = 0; i &lt; 5; i++) {
+        char copy[64];
+        strcpy(copy, sentences[i]);
+        char *word = strtok(copy, &quot; &quot;), *next;
+        while ((next = strtok(NULL, &quot; &quot;)) != NULL) {
+            learn(word, next);
+            word = next;
+        }
+    }
+    write_sentence(&quot;most common&quot;, 0);
+    write_sentence(&quot;second choice&quot;, 1);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 每個字給一個編號，count[a][b] 是 a 後面接過 b 幾次；first[a][b] 記第幾次看到，一樣多的時候先看到的優先 */
+enum { I, YOU, LIKE, DRINK, GREEN, TEA, APPLES, WORDS };
+const char *names[] = {&quot;i&quot;, &quot;you&quot;, &quot;like&quot;, &quot;drink&quot;, &quot;green&quot;, &quot;tea&quot;, &quot;apples&quot;};
+const int sentences[5][5] = {{I, LIKE, TEA, -1}, {I, LIKE, GREEN, TEA, -1}, {I, DRINK, GREEN, TEA, -1},
+                             {YOU, LIKE, GREEN, APPLES, -1}, {YOU, DRINK, TEA, -1}};
+int count[WORDS][WORDS], first[WORDS][WORDS];
+
+/* a 後面最常接的字；skip 是不要考慮的那一個（-1 是都考慮） */
+int most_common(int a, int skip) {
+    int best = -1;
+    for (int b = 0; b &lt; WORDS; b++) {
+        if (b == skip || count[a][b] == 0) continue;
+        if (best == -1 || count[a][b] &gt; count[a][best] || (count[a][b] == count[a][best] &amp;&amp; first[a][b] &lt; first[a][best])) best = b;
+    }
+    return best;
+}
+
+void write_sentence(const char *name, int second) {
+    printf(&quot;%s:&quot;, name);
+    int word = I;
+    while (word != -1) {
+        printf(&quot; %s&quot;, names[word]);
+        int next = most_common(word, -1);
+        if (second &amp;&amp; next != -1 &amp;&amp; most_common(word, next) != -1) next = most_common(word, next);
+        word = next;
+    }
+    printf(&quot;\n&quot;);
+}
+
+int main(void) {
+    int seen = 0;
+    for (int s = 0; s &lt; 5; s++) {
+        for (int k = 0; sentences[s][k + 1] != -1; k++) {
+            int a = sentences[s][k], b = sentences[s][k + 1];
+            if (count[a][b]++ == 0) first[a][b] = seen++;
+        }
+    }
+    write_sentence(&quot;most common&quot;, 0);
+    write_sentence(&quot;second choice&quot;, 1);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+const std::vector&lt;std::string&gt; sentences = {&quot;i like tea&quot;, &quot;i like green tea&quot;, &quot;i drink green tea&quot;, &quot;you like green apples&quot;, &quot;you drink tea&quot;};
+std::map&lt;std::string, std::vector&lt;std::pair&lt;std::string, int&gt;&gt;&gt; follows;  // 每個字後面接過哪些字、各幾次
+
+void learn(const std::string &amp;word, const std::string &amp;next) {
+    for (auto &amp;[seen, count] : follows[word]) {
+        if (seen == next) { count++; return; }
+    }
+    follows[word].push_back({next, 1});
+}
+
+// rank 是 0 就每次接最常見的，是 1 就接第二常見的（沒有第二種就接最常見的）
+void write_sentence(const std::string &amp;name, std::size_t rank) {
+    std::cout &lt;&lt; name &lt;&lt; &quot;: i&quot;;
+    std::string word = &quot;i&quot;;
+    while (follows.count(word)) {
+        auto options = follows[word];
+        std::stable_sort(options.begin(), options.end(), [](const auto &amp;a, const auto &amp;b) { return a.second &gt; b.second; });
+        word = options[std::min(rank, options.size() - 1)].first;
+        std::cout &lt;&lt; &quot; &quot; &lt;&lt; word;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    for (const std::string &amp;sentence : sentences) {
+        std::istringstream in(sentence);
+        std::string word, next;
+        in &gt;&gt; word;
+        while (in &gt;&gt; next) {
+            learn(word, next);
+            word = next;
+        }
+    }
+    write_sentence(&quot;most common&quot;, 0);
+    write_sentence(&quot;second choice&quot;, 1);
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// 每個字給一個編號，count[a][b] 是 a 後面接過 b 幾次；first[a][b] 記第幾次看到，一樣多的時候先看到的優先
+enum { I, YOU, LIKE, DRINK, GREEN, TEA, APPLES, WORDS };
+const std::string names[] = {&quot;i&quot;, &quot;you&quot;, &quot;like&quot;, &quot;drink&quot;, &quot;green&quot;, &quot;tea&quot;, &quot;apples&quot;};
+const int sentences[5][5] = {{I, LIKE, TEA, -1}, {I, LIKE, GREEN, TEA, -1}, {I, DRINK, GREEN, TEA, -1},
+                             {YOU, LIKE, GREEN, APPLES, -1}, {YOU, DRINK, TEA, -1}};
+int count[WORDS][WORDS], first[WORDS][WORDS];
+
+// a 後面最常接的字；skip 是不要考慮的那一個（-1 是都考慮）
+int most_common(int a, int skip) {
+    int best = -1;
+    for (int b = 0; b &lt; WORDS; b++) {
+        if (b == skip || count[a][b] == 0) continue;
+        if (best == -1 || count[a][b] &gt; count[a][best] || (count[a][b] == count[a][best] &amp;&amp; first[a][b] &lt; first[a][best])) best = b;
+    }
+    return best;
+}
+
+void write_sentence(const std::string &amp;name, bool second) {
+    std::cout &lt;&lt; name &lt;&lt; &quot;:&quot;;
+    int word = I;
+    while (word != -1) {
+        std::cout &lt;&lt; &quot; &quot; &lt;&lt; names[word];
+        int next = most_common(word, -1);
+        if (second &amp;&amp; next != -1 &amp;&amp; most_common(word, next) != -1) next = most_common(word, next);
+        word = next;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    int seen = 0;
+    for (int s = 0; s &lt; 5; s++) {
+        for (int k = 0; sentences[s][k + 1] != -1; k++) {
+            int a = sentences[s][k], b = sentences[s][k + 1];
+            if (count[a][b]++ == 0) first[a][b] = seen++;
+        }
+    }
+    write_sentence(&quot;most common&quot;, false);
+    write_sentence(&quot;second choice&quot;, true);
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Main {
+    static final String[] SENTENCES = {&quot;i like tea&quot;, &quot;i like green tea&quot;, &quot;i drink green tea&quot;, &quot;you like green apples&quot;, &quot;you drink tea&quot;};
+    static final Map&lt;String, Map&lt;String, Integer&gt;&gt; FOLLOWS = new LinkedHashMap&lt;&gt;();  // 每個字後面接過哪些字、各幾次
+
+    // rank 是 0 就每次接最常見的，是 1 就接第二常見的（沒有第二種就接最常見的）
+    static void writeSentence(String name, int rank) {
+        StringBuilder line = new StringBuilder(name + &quot;: i&quot;);
+        String word = &quot;i&quot;;
+        while (FOLLOWS.containsKey(word)) {
+            List&lt;Map.Entry&lt;String, Integer&gt;&gt; options = new ArrayList&lt;&gt;(FOLLOWS.get(word).entrySet());
+            options.sort((a, b) -&gt; b.getValue() - a.getValue());
+            word = options.get(Math.min(rank, options.size() - 1)).getKey();
+            line.append(&quot; &quot;).append(word);
+        }
+        System.out.println(line);
+    }
+
+    public static void main(String[] args) {
+        for (String sentence : SENTENCES) {
+            String[] words = sentence.split(&quot; &quot;);
+            for (int i = 0; i + 1 &lt; words.length; i++) {
+                FOLLOWS.computeIfAbsent(words[i], w -&gt; new LinkedHashMap&lt;&gt;()).merge(words[i + 1], 1, Integer::sum);
+            }
+        }
+        writeSentence(&quot;most common&quot;, 0);
+        writeSentence(&quot;second choice&quot;, 1);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 每個字給一個編號，count[a][b] 是 a 後面接過 b 幾次；first[a][b] 記第幾次看到，一樣多的時候先看到的優先
+    static final int I = 0, YOU = 1, LIKE = 2, DRINK = 3, GREEN = 4, TEA = 5, APPLES = 6, WORDS = 7;
+    static final String[] NAMES = {&quot;i&quot;, &quot;you&quot;, &quot;like&quot;, &quot;drink&quot;, &quot;green&quot;, &quot;tea&quot;, &quot;apples&quot;};
+    static final int[][] SENTENCES = {{I, LIKE, TEA}, {I, LIKE, GREEN, TEA}, {I, DRINK, GREEN, TEA}, {YOU, LIKE, GREEN, APPLES}, {YOU, DRINK, TEA}};
+    static int[][] count = new int[WORDS][WORDS], first = new int[WORDS][WORDS];
+
+    // a 後面最常接的字；skip 是不要考慮的那一個（-1 是都考慮）
+    static int mostCommon(int a, int skip) {
+        int best = -1;
+        for (int b = 0; b &lt; WORDS; b++) {
+            if (b == skip || count[a][b] == 0) continue;
+            if (best == -1 || count[a][b] &gt; count[a][best] || (count[a][b] == count[a][best] &amp;&amp; first[a][b] &lt; first[a][best])) best = b;
+        }
+        return best;
+    }
+
+    static void writeSentence(String name, boolean second) {
+        System.out.print(name + &quot;:&quot;);
+        int word = I;
+        while (word != -1) {
+            System.out.print(&quot; &quot; + NAMES[word]);
+            int next = mostCommon(word, -1);
+            if (second &amp;&amp; next != -1 &amp;&amp; mostCommon(word, next) != -1) next = mostCommon(word, next);
+            word = next;
+        }
+        System.out.println();
+    }
+
+    public static void main(String[] args) {
+        int seen = 0;
+        for (int[] sentence : SENTENCES) {
+            for (int k = 0; k + 1 &lt; sentence.length; k++) {
+                int a = sentence[k], b = sentence[k + 1];
+                if (count[a][b]++ == 0) first[a][b] = seen++;
+            }
+        }
+        writeSentence(&quot;most common&quot;, false);
+        writeSentence(&quot;second choice&quot;, true);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">from collections import Counter, defaultdict
+
+SENTENCES = [&quot;i like tea&quot;, &quot;i like green tea&quot;, &quot;i drink green tea&quot;,
+             &quot;you like green apples&quot;, &quot;you drink tea&quot;]
+
+follows = defaultdict(Counter)  # 每個字後面接過哪些字、各幾次
+for sentence in SENTENCES:
+    words = sentence.split()
+    for word, following in zip(words, words[1:]):
+        follows[word][following] += 1
+
+
+def write_sentence(name, rank):
+    &quot;&quot;&quot;rank 是 0 就每次接最常見的，是 1 就接第二常見的（沒有第二種就接最常見的）&quot;&quot;&quot;
+    words = [&quot;i&quot;]
+    while words[-1] in follows:
+        options = follows[words[-1]].most_common()
+        words.append(options[min(rank, len(options) - 1)][0])
+    print(f&quot;{name}: {' '.join(words)}&quot;)
+
+
+write_sentence(&quot;most common&quot;, 0)
+write_sentence(&quot;second choice&quot;, 1)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">SENTENCES = [&quot;i like tea&quot;, &quot;i like green tea&quot;, &quot;i drink green tea&quot;,
+             &quot;you like green apples&quot;, &quot;you drink tea&quot;]
+
+# follows[字] 是一排 [後面的字, 次數]，照第一次看到的順序放
+follows = {}
+for sentence in SENTENCES:
+    words = sentence.split()
+    for i in range(len(words) - 1):
+        options = follows.setdefault(words[i], [])
+        for option in options:
+            if option[0] == words[i + 1]:
+                option[1] += 1
+                break
+        else:
+            options.append([words[i + 1], 1])
+
+
+def most_common(options, skip=None):
+    &quot;&quot;&quot;次數最多的那一個；一樣多就選先看到的；skip 是不要考慮的&quot;&quot;&quot;
+    best = None
+    for option in options:
+        if option is not skip and (best is None or option[1] &gt; best[1]):
+            best = option
+    return best
+
+
+def write_sentence(name, second):
+    line, word = &quot;i&quot;, &quot;i&quot;
+    while word in follows:
+        choice = most_common(follows[word])
+        if second:
+            choice = most_common(follows[word], choice) or choice
+        word = choice[0]
+        line += &quot; &quot; + word
+    print(f&quot;{name}: {line}&quot;)
+
+
+write_sentence(&quot;most common&quot;, False)
+write_sentence(&quot;second choice&quot;, True)</pre><p class="cr-out mono">輸出：most common: i like green tea
+second choice: i drink tea</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 電腦看過五個句子：「我想喝茶」「我想喝茶」「我想喝咖啡」「我想睡覺」「你想喝水」。現在寫到「我想喝」，只看前一個詞「喝」，每次都接最常見的，會接什麼？</p><ol class="cr-try-opts"><li>茶</li><li>咖啡</li><li>水</li><li>睡覺</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 請它推薦三篇論文，它給了很像真的標題、作者和年份。為什麼有可能全部都是假的？</p><ol class="cr-try-opts"><li>它故意騙人</li><li>它接的是「論文通常長什麼樣子」，沒有去查有沒有這一篇</li><li>論文都要付錢才能看</li><li>你的問題打錯字了</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 哪一個用的是生成式人工智慧？</p><ol class="cr-try-opts"><li>從照片判斷是不是貓</li><li>照五條規則找出網路哪裡壞了</li><li>把一段會議紀錄改寫成三行重點</li><li>替五個人排出下週的班表</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">手機鍵盤不知道自己在說什麼，它只是每次都挑一個常見的接法。大型的模型看得更多、記得更長，接得也好很多，做的仍然是「接下來最像樣的是什麼」。所以下次它說得頭頭是道，先記得一件事：通順是它的專長，正不正確要你自己查。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

@@ -130,7 +130,7 @@
         ] },
     ],
     code: {
-      c: `#include <math.h>
+      c: `#include <math.h>   /* 在 Linux 上用 gcc 編譯要加 -lm，才會連結數學函式庫 */
 #include <stdio.h>
 
 #define COLS 3

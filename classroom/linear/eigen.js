@@ -121,7 +121,7 @@
         ] },
     ],
     code: {
-      c: `#include <math.h>
+      c: `#include <math.h>   /* 在 Linux 上用 gcc 編譯要加 -lm，才會連結數學函式庫 */
 #include <stdio.h>
 
 /* 2 x 2 矩陣的特徵值：解 λ^2 - (a + d)λ + (ad - bc) = 0 */

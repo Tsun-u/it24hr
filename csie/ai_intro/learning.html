@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning from Examples　從例子學：機器學習在哪裡｜人工智慧概論｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="從例子學：機器學習在哪裡（Learning from Examples）：請你寫下「這是一隻貓」的規則。尖耳朵？摺耳貓的耳朵是摺下來的。有毛？無毛貓沒有毛。有尾巴？有的貓天生沒有。你一眼就認得出來，為什麼規則卻寫不出來？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/ai_intro/learning.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/ai_intro/learning.html">
+<meta property="og:title" content="Learning from Examples　從例子學：機器學習在哪裡｜人工智慧概論｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="從例子學：機器學習在哪裡（Learning from Examples）：請你寫下「這是一隻貓」的規則。尖耳朵？摺耳貓的耳朵是摺下來的。有毛？無毛貓沒有毛。有尾巴？有的貓天生沒有。你一眼就認得出來，為什麼規則卻寫不出來？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Learning from Examples 從例子學：機器學習在哪裡","description":"從例子學：機器學習在哪裡（Learning from Examples）：請你寫下「這是一隻貓」的規則。尖耳朵？摺耳貓的耳朵是摺下來的。有毛？無毛貓沒有毛。有尾巴？有的貓天生沒有。你一眼就認得出來，為什麼規則卻寫不出來？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"人工智慧概論","url":"https://tsun-u.github.io/it24hr/csie/ai_intro/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/ai_intro/learning.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 人工智慧概論</a>
+<h2 class="csie-course-title">人工智慧概論</h2>
+<div class="csie-room"><div class="cr-main"><nav class="cr-nav"><p class="cr-group">基礎篇・全貌</p><a class="cr-item" href="what_is_ai.html"><span class="mono">What Counts as AI</span><small>什麼算是人工智慧</small></a><a class="cr-item" href="ai_ethics.html"><span class="mono">AI Ethics &amp; Law</span><small>人工智慧的責任與法規</small></a><a class="cr-item" href="ai_map.html"><span class="mono">The Map of AI</span><small>人工智慧的地圖：搜尋、推理、學習</small></a><a class="cr-item" href="agent.html"><span class="mono">Agent</span><small>代理人</small></a><p class="cr-group">基礎篇・搜尋</p><a class="cr-item" href="state_space.html"><span class="mono">State Space</span><small>把問題變成狀態空間</small></a><a class="cr-item" href="a_star.html"><span class="mono">Heuristics &amp; A* Search</span><small>啟發式與 A* 搜尋</small></a><a class="cr-item" href="local_search.html"><span class="mono">Local Search</span><small>局部搜尋：爬山法與模擬退火</small></a><p class="cr-group">基礎篇・對手與限制</p><a class="cr-item" href="minimax.html"><span class="mono">Minimax</span><small>對弈：極小極大</small></a><a class="cr-item" href="alpha_beta.html"><span class="mono">Alpha–Beta Pruning</span><small>α-β 剪枝</small></a><a class="cr-item" href="csp.html"><span class="mono">Constraint Satisfaction</span><small>限制滿足問題</small></a><p class="cr-group">基礎篇・知識與不確定</p><a class="cr-item" href="expert_system.html"><span class="mono">Rules &amp; Expert Systems</span><small>規則與專家系統</small></a><a class="cr-item" href="uncertainty.html"><span class="mono">Reasoning under Uncertainty</span><small>不確定的推理</small></a><p class="cr-group">基礎篇・學習</p><a class="cr-item on" href="learning.html"><span class="mono">Learning from Examples</span><small>從例子學：機器學習在哪裡</small></a><a class="cr-item" href="reinforcement.html"><span class="mono">Reinforcement Learning</span><small>強化學習</small></a><a class="cr-item" href="generative.html"><span class="mono">Generative AI</span><small>生成式人工智慧在哪裡</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Learning from Examples　從例子學：機器學習在哪裡</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">機器學習（machine learning）是不寫規則，改給電腦很多例子，讓它自己從裡面找出怎麼判斷。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">請你寫下「這是一隻貓」的規則。尖耳朵？摺耳貓的耳朵是摺下來的。有毛？無毛貓沒有毛。有尾巴？有的貓天生沒有。你一眼就認得出來，為什麼規則卻寫不出來？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>上一組的專家系統，要專家先把規則講出來。現在換你當專家：桌上有八隻動物，每隻都量了體重和口鼻的長度，也寫了是貓還是狗。來了一隻新的，體重 4 公斤、口鼻長 5 公分，你會猜貓還是狗？ <a class="cr-link cr-see" href="expert_system.html" target="_blank" rel="noopener">→ 規則與專家系統</a></p><p>不用規則，你可能會找桌上哪一隻跟它最像，再照那一隻的答案猜。如果桌上只有一隻 4 公斤的貓和一隻 9 公斤的狗，你會猜貓；如果桌上還有一隻 3 公斤、口鼻 5 公分的小型狗，你的答案就變了。</p><blockquote class="cr-quote">規則說不出來沒關係，給夠多的例子，新的就跟最像的那個比。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>相簿自動把同一個人的照片放在一起，沒有人寫過「這個人長怎樣」的規則。</li><li>購物網站推薦的東西：看過跟你買過類似東西的人，後來又買了什麼。</li><li>銀行抓盜刷：從過去正常和盜刷的紀錄，學會哪一筆看起來不對勁。</li><li>工廠用相機挑出有刮痕的零件：給它看很多好的和壞的照片，比寫出「什麼樣算刮痕」容易。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>要讓電腦學，先決定看哪些數字，例如體重和口鼻長度，這叫特徵（feature）。每個例子就變成圖上的一個點。學出來、拿去判斷新東西的那個方法，叫模型（model）。</p><p>這一頁用的是最簡單的一種：新的來了，找圖上離它最近的那個例子，照它的答案猜，叫最近鄰（nearest neighbor）。它沒有真的「整理」出什麼，只是全部記住。其他方法會從例子調整出一條分界線，或是一大堆數字，類神經網路（neural network，也叫神經網路）就是其中一種。</p><p>照例子有沒有附答案，學習分成三種。監督式學習（supervised learning）：每個例子都附了答案，像這一頁的貓和狗。非監督式學習（unsupervised learning）：沒有答案，讓它自己看哪些比較像，分成幾群。強化學習（reinforcement learning）：沒有現成的例子，做了才知道好不好，下一頁就是它。</p><p>學得好不好，要拿它沒看過的例子來考，叫測試資料。只考看過的，全部背起來就能滿分，卻不代表碰到新的也會。看過的都對、新的卻常錯，叫過度擬合（overfitting）。</p><p>這一頁只指出它在地圖上的位置。怎麼從一大堆資料裡找出規律，是資料探勘那門課；怎麼訓練、怎麼選方法、怎麼知道學得好不好，是機器學習那門課。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>例子越多就一定越準</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還要看缺了哪一種。給再多大型狗的例子，碰到小型狗還是會猜成貓。補上缺的那一種，比多給一百個一樣的有用。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>準確率 95% 就是很厲害</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>先看題目。100 筆刷卡紀錄裡 95 筆是正常的，全部都猜「正常」也有 95%，卻一筆盜刷都沒抓到。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>它學會之後，就懂貓是什麼了</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只知道這些數字比較靠近哪些例子。給它一張椅子的體重和長度，它照樣會說是貓或狗。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>模型學錯了，再多訓練幾次就好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>例子本身有偏差或標錯，練再多次也是把同樣的錯學得更牢。要先回去看例子。 <a class="cr-link cr-see" href="ai_ethics.html" target="_blank" rel="noopener">→ 人工智慧的責任與法規</a></span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+typedef struct { double weight, muzzle; const char *kind; } Animal;   /* 體重、口鼻長度、是什麼 */
+const Animal examples[] = {{4, 2, &quot;cat&quot;}, {9, 8, &quot;dog&quot;}, {5, 3, &quot;cat&quot;}, {7, 7, &quot;dog&quot;},
+                           {3, 2, &quot;cat&quot;}, {3, 5, &quot;dog&quot;}, {6, 2, &quot;cat&quot;}, {8, 5, &quot;dog&quot;}};
+const Animal tests[] = {{4, 5, &quot;dog&quot;}, {8, 6, &quot;dog&quot;}, {6, 3, &quot;cat&quot;}};
+
+/* 前 count 個例子裡，離它最近的那一個是什麼 */
+const char *guess(Animal animal, int count) {
+    int best = 0;
+    double shortest = INFINITY;
+    for (int i = 0; i &lt; count; i++) {
+        double d = hypot(examples[i].weight - animal.weight, examples[i].muzzle - animal.muzzle);
+        if (d &lt; shortest) {
+            shortest = d;
+            best = i;
+        }
+    }
+    return examples[best].kind;
+}
+
+int main(void) {
+    for (int count = 2; count &lt;= 8; count += 3) {
+        int correct = 0;
+        for (int i = 0; i &lt; 3; i++) if (strcmp(guess(tests[i], count), tests[i].kind) == 0) correct++;
+        printf(&quot;%d examples: %d of 3 correct\n&quot;, count, correct);
+    }
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 只比遠近，不用開根號：距離的平方誰小，距離就誰小，整數就算得完 */
+const int weight[] = {4, 9, 5, 7, 3, 3, 6, 8}, muzzle[] = {2, 8, 3, 7, 2, 5, 2, 5};
+const int is_dog[] = {0, 1, 0, 1, 0, 1, 0, 1};
+const int tests[3][3] = {{4, 5, 1}, {8, 6, 1}, {6, 3, 0}};   /* 體重、口鼻長度、是不是狗 */
+
+int guess(int w, int m, int count) {
+    int best = 0, shortest = 1000000;
+    for (int i = 0; i &lt; count; i++) {
+        int dw = weight[i] - w, dm = muzzle[i] - m, d = dw * dw + dm * dm;
+        if (d &lt; shortest) {
+            shortest = d;
+            best = i;
+        }
+    }
+    return is_dog[best];
+}
+
+int main(void) {
+    for (int count = 2; count &lt;= 8; count += 3) {
+        int correct = 0;
+        for (int i = 0; i &lt; 3; i++) if (guess(tests[i][0], tests[i][1], count) == tests[i][2]) correct++;
+        printf(&quot;%d examples: %d of 3 correct\n&quot;, count, correct);
+    }
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Animal { double weight, muzzle; std::string kind; };  // 體重、口鼻長度、是什麼
+const std::vector&lt;Animal&gt; examples = {{4, 2, &quot;cat&quot;}, {9, 8, &quot;dog&quot;}, {5, 3, &quot;cat&quot;}, {7, 7, &quot;dog&quot;},
+                                      {3, 2, &quot;cat&quot;}, {3, 5, &quot;dog&quot;}, {6, 2, &quot;cat&quot;}, {8, 5, &quot;dog&quot;}};
+const std::vector&lt;Animal&gt; tests = {{4, 5, &quot;dog&quot;}, {8, 6, &quot;dog&quot;}, {6, 3, &quot;cat&quot;}};
+
+// 前 count 個例子裡，離它最近的那一個是什麼
+std::string guess(const Animal &amp;animal, int count) {
+    auto distance = [&amp;](const Animal &amp;e) { return std::hypot(e.weight - animal.weight, e.muzzle - animal.muzzle); };
+    auto best = std::min_element(examples.begin(), examples.begin() + count,
+                                 [&amp;](const Animal &amp;a, const Animal &amp;b) { return distance(a) &lt; distance(b); });
+    return best-&gt;kind;
+}
+
+int main() {
+    for (int count : {2, 5, 8}) {
+        auto correct = std::count_if(tests.begin(), tests.end(), [&amp;](const Animal &amp;t) { return guess(t, count) == t.kind; });
+        std::cout &lt;&lt; count &lt;&lt; &quot; examples: &quot; &lt;&lt; correct &lt;&lt; &quot; of 3 correct\n&quot;;
+    }
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 只比遠近，不用開根號：距離的平方誰小，距離就誰小，整數就算得完
+const int weight[] = {4, 9, 5, 7, 3, 3, 6, 8}, muzzle[] = {2, 8, 3, 7, 2, 5, 2, 5};
+const bool is_dog[] = {false, true, false, true, false, true, false, true};
+const int tests[3][3] = {{4, 5, 1}, {8, 6, 1}, {6, 3, 0}};  // 體重、口鼻長度、是不是狗
+
+bool guess(int w, int m, int count) {
+    int best = 0, shortest = 1000000;
+    for (int i = 0; i &lt; count; i++) {
+        int dw = weight[i] - w, dm = muzzle[i] - m, d = dw * dw + dm * dm;
+        if (d &lt; shortest) {
+            shortest = d;
+            best = i;
+        }
+    }
+    return is_dog[best];
+}
+
+int main() {
+    for (int count = 2; count &lt;= 8; count += 3) {
+        int correct = 0;
+        for (const auto &amp;test : tests) if (guess(test[0], test[1], count) == (test[2] == 1)) correct++;
+        std::cout &lt;&lt; count &lt;&lt; &quot; examples: &quot; &lt;&lt; correct &lt;&lt; &quot; of 3 correct\n&quot;;
+    }
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.Comparator;
+import java.util.List;
+
+public class Main {
+    record Animal(double weight, double muzzle, String kind) {}  // 體重、口鼻長度、是什麼
+
+    static final List&lt;Animal&gt; EXAMPLES = List.of(
+        new Animal(4, 2, &quot;cat&quot;), new Animal(9, 8, &quot;dog&quot;), new Animal(5, 3, &quot;cat&quot;), new Animal(7, 7, &quot;dog&quot;),
+        new Animal(3, 2, &quot;cat&quot;), new Animal(3, 5, &quot;dog&quot;), new Animal(6, 2, &quot;cat&quot;), new Animal(8, 5, &quot;dog&quot;));
+    static final List&lt;Animal&gt; TESTS = List.of(new Animal(4, 5, &quot;dog&quot;), new Animal(8, 6, &quot;dog&quot;), new Animal(6, 3, &quot;cat&quot;));
+
+    // 前 count 個例子裡，離它最近的那一個是什麼
+    static String guess(Animal animal, int count) {
+        return EXAMPLES.stream().limit(count)
+            .min(Comparator.comparingDouble(e -&gt; Math.hypot(e.weight() - animal.weight(), e.muzzle() - animal.muzzle())))
+            .get().kind();
+    }
+
+    public static void main(String[] args) {
+        for (int count = 2; count &lt;= 8; count += 3) {
+            int n = count;
+            long correct = TESTS.stream().filter(t -&gt; guess(t, n).equals(t.kind())).count();
+            System.out.println(count + &quot; examples: &quot; + correct + &quot; of 3 correct&quot;);
+        }
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 只比遠近，不用開根號：距離的平方誰小，距離就誰小，整數就算得完
+    static final int[] WEIGHT = {4, 9, 5, 7, 3, 3, 6, 8}, MUZZLE = {2, 8, 3, 7, 2, 5, 2, 5};
+    static final boolean[] IS_DOG = {false, true, false, true, false, true, false, true};
+    static final int[][] TESTS = {{4, 5, 1}, {8, 6, 1}, {6, 3, 0}};  // 體重、口鼻長度、是不是狗
+
+    static boolean guess(int w, int m, int count) {
+        int best = 0, shortest = 1000000;
+        for (int i = 0; i &lt; count; i++) {
+            int dw = WEIGHT[i] - w, dm = MUZZLE[i] - m, d = dw * dw + dm * dm;
+            if (d &lt; shortest) {
+                shortest = d;
+                best = i;
+            }
+        }
+        return IS_DOG[best];
+    }
+
+    public static void main(String[] args) {
+        for (int count = 2; count &lt;= 8; count += 3) {
+            int correct = 0;
+            for (int[] test : TESTS) if (guess(test[0], test[1], count) == (test[2] == 1)) correct++;
+            System.out.println(count + &quot; examples: &quot; + correct + &quot; of 3 correct&quot;);
+        }
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">import math
+
+# 體重、口鼻長度、是什麼
+EXAMPLES = [(4, 2, &quot;cat&quot;), (9, 8, &quot;dog&quot;), (5, 3, &quot;cat&quot;), (7, 7, &quot;dog&quot;),
+            (3, 2, &quot;cat&quot;), (3, 5, &quot;dog&quot;), (6, 2, &quot;cat&quot;), (8, 5, &quot;dog&quot;)]
+TESTS = [(4, 5, &quot;dog&quot;), (8, 6, &quot;dog&quot;), (6, 3, &quot;cat&quot;)]
+
+
+def guess(animal, count):
+    &quot;&quot;&quot;前 count 個例子裡，離它最近的那一個是什麼&quot;&quot;&quot;
+    best = min(EXAMPLES[:count], key=lambda e: math.dist(e[:2], animal[:2]))
+    return best[2]
+
+
+for count in (2, 5, 8):
+    correct = sum(guess(test, count) == test[2] for test in TESTS)
+    print(f&quot;{count} examples: {correct} of 3 correct&quot;)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 只比遠近，不用開根號：距離的平方誰小，距離就誰小，整數就算得完
+EXAMPLES = [(4, 2, &quot;cat&quot;), (9, 8, &quot;dog&quot;), (5, 3, &quot;cat&quot;), (7, 7, &quot;dog&quot;),
+            (3, 2, &quot;cat&quot;), (3, 5, &quot;dog&quot;), (6, 2, &quot;cat&quot;), (8, 5, &quot;dog&quot;)]
+TESTS = [(4, 5, &quot;dog&quot;), (8, 6, &quot;dog&quot;), (6, 3, &quot;cat&quot;)]
+
+
+def guess(weight, muzzle, count):
+    best, shortest = None, None
+    for i in range(count):
+        w, m, kind = EXAMPLES[i]
+        d = (w - weight) * (w - weight) + (m - muzzle) * (m - muzzle)
+        if shortest is None or d &lt; shortest:
+            best, shortest = kind, d
+    return best
+
+
+for count in (2, 5, 8):
+    correct = 0
+    for weight, muzzle, kind in TESTS:
+        if guess(weight, muzzle, count) == kind:
+            correct += 1
+    print(f&quot;{count} examples: {correct} of 3 correct&quot;)</pre><p class="cr-out mono">輸出：2 examples: 2 of 3 correct
+5 examples: 2 of 3 correct
+8 examples: 3 of 3 correct</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 桌上只有三個例子：4 公斤、口鼻 2 公分的貓；9 公斤、口鼻 8 公分的狗；7 公斤、口鼻 7 公分的狗。來了一隻 7 公斤、口鼻 3 公分的大貓，用最近鄰會猜什麼？（距離的平方＝體重差的平方＋長度差的平方）</p><ol class="cr-try-opts"><li>貓，因為離那隻貓最近</li><li>狗，因為離 7 公斤的狗最近</li><li>兩邊一樣近</li><li>算不出來</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 有五千張沒有標記的照片，想先看看大概可以分成哪幾類。這比較像哪一種學習？</p><ol class="cr-try-opts"><li>監督式學習</li><li>非監督式學習</li><li>強化學習</li><li>專家系統</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 同學拿 100 張照片教模型認貓狗，再用同樣這 100 張去考，全部答對。這代表什麼？</p><ol class="cr-try-opts"><li>它認得所有的貓和狗</li><li>它至少記住了這 100 張，碰到新的會不會還不知道</li><li>模型壞掉了</li><li>照片太少，所以一定會錯</li></ol></div></section>
+<section class="cr-sec"><h4>時間複雜度</h4><table class="cr-big-o"><tr><td>最近鄰：訓練（只是記住 n 個例子）</td><td class="mono">O(n)</td></tr><tr><td>最近鄰：判斷一個新的（跟每個例子比一次）</td><td class="mono">O(n)</td></tr></table><p class="cr-hint">O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。</p></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">規則寫不出來，是因為你本來就不是靠規則認得貓的，你是看過很多貓才會的。機器學習走的是同一條路：例子越多、越齊，判斷就越準；例子缺了哪一種，它就看不懂哪一種。下次看到「AI 準確率 95%」，先問兩件事：它看過什麼樣的例子？考它的題目，是它沒看過的嗎？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/ai_intro/a_star.js"></script>
+<script src="../../classroom/ai_intro/agent.js"></script>
+<script src="../../classroom/ai_intro/ai_ethics.js"></script>
+<script src="../../classroom/ai_intro/ai_map.js"></script>
+<script src="../../classroom/ai_intro/alpha_beta.js"></script>
+<script src="../../classroom/ai_intro/csp.js"></script>
+<script src="../../classroom/ai_intro/expert_system.js"></script>
+<script src="../../classroom/ai_intro/generative.js"></script>
+<script src="../../classroom/ai_intro/learning.js"></script>
+<script src="../../classroom/ai_intro/local_search.js"></script>
+<script src="../../classroom/ai_intro/minimax.js"></script>
+<script src="../../classroom/ai_intro/reinforcement.js"></script>
+<script src="../../classroom/ai_intro/state_space.js"></script>
+<script src="../../classroom/ai_intro/uncertainty.js"></script>
+<script src="../../classroom/ai_intro/what_is_ai.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

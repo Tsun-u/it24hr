@@ -1484,6 +1484,9 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-story-when { font-size: 13px; color: var(--muted); }
 .cr-sources { margin: 0; padding-left: 1.8em; display: grid; gap: 6px; font-size: 14px; }
 /* 引用編號：小的上標、淡色，不搶內文；左右留白讓手機上按得到、相鄰兩個不黏在一起 */
+/* 頁首的提醒（內容變動快、僅供參考）：左邊一條線加淡底色，看得出是提醒但不搶內文 */
+.cr-notice { margin: 4px 0 14px; padding: 8px 12px; border-left: 3px solid #c9a24a; background: #fbf4df; border-radius: 0 6px 6px 0; font-size: 14px; line-height: 1.7; color: #5c4a1c; }
+.cr-notice-date { display: inline-block; margin-left: 8px; color: #7a6a3a; white-space: nowrap; }
 .cr-cites { white-space: nowrap; }
 .cr-cite { display: inline-block; margin-left: 4px; padding: 2px 4px; font-size: 12px; line-height: 1; vertical-align: super; color: var(--muted); text-decoration: none; border-radius: 4px; }
 .cr-cite:hover, .cr-cite:focus-visible { color: var(--accent); background: #e6edf9; }

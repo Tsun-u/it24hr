@@ -266,7 +266,7 @@ flip = [[-1, 0], [0, 1]]   # 左右鏡射
 print(&quot;flip after turn =&quot;, multiply(flip, turn))   # 先轉再鏡射：後做的在左邊
 print(&quot;turn after flip =&quot;, multiply(turn, flip))   # 先鏡射再轉</pre><p class="cr-out mono">輸出：flip after turn = [[0, 1], [1, 0]]
 turn after flip = [[0, -1], [-1, 0]]</p></div></section>
-<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>修圖軟體：旋轉、翻轉、縮放一個接一個疊上去，這些動作可以先乘成一個矩陣，最後只對照片重算一次。網頁的 CSS transform 也是把一串變形乘成一個矩陣再畫。</li><li>3D 繪圖：一個模型要先擺到場景裡、再換成鏡頭看到的角度、再投影到螢幕上，三個矩陣先乘成一個，每個頂點就只要乘一次。</li><li>機器手臂：每個關節的轉動是一個矩陣，從底座一路乘到手掌，就知道手掌在空間裡的位置和方向。關節轉動的順序不同，手掌到的地方就不同。</li><li>神經網路：每一層是一個矩陣。如果層和層之間什麼都不加，幾層矩陣乘起來還是一個矩陣，等於只有一層；所以每一層後面都要接一個不是線性的步驟。</li></ul></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>修圖軟體：旋轉、翻轉、縮放一個接一個疊上去，這些動作可以先乘成一個矩陣，最後只對照片重算一次。網頁上用來旋轉、縮放畫面元素的 CSS transform 功能，也是把一串變形乘成一個矩陣再畫。</li><li>3D 繪圖：一個模型要先擺到場景裡、再換成鏡頭看到的角度、再投影到螢幕上，三個矩陣先乘成一個，每個頂點就只要乘一次。</li><li>機器手臂：每個關節的轉動是一個矩陣，從底座一路乘到手掌，就知道手掌在空間裡的位置和方向。關節轉動的順序不同，手掌到的地方就不同。</li><li>神經網路：每一層是一個矩陣。如果層和層之間什麼都不加，幾層矩陣乘起來還是一個矩陣，等於只有一層；所以每一層後面都要接一個不是線性的步驟。</li></ul></section>
 <section class="cr-sec"><h4>總結</h4><p class="cr-hook">不一樣：兩種順序做出來的照片，剛好差了半圈。連做兩個變換，就是把兩個矩陣相乘，而矩陣相乘不能隨便換順序。下次有人說「反正兩件事都要做，先後沒差」，你可以先問一句：這兩件事換個順序，結果真的一樣嗎？</p></section></article></div></div></div>
 </main>
 <footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
