@@ -109,7 +109,10 @@
     reset.addEventListener('click', () => { s = box.init(); note.textContent = '回到一開始的樣子。'; draw(); });
     ops.append(reset);
     const side = h('div', 'cr-side'); side.append(ops, note);
-    draw(); wrap.append(stage, side);
+    // 圖上也能直接操作的沙盒（sandbox.drag）：圖的下面固定留一行提示，按過按鈕之後也還在（童童：一開始不知道圖可以拖）
+    const figure = h('div', 'cr-stage-col'); figure.append(stage);
+    if (box.drag) figure.append(h('p', 'cr-drag-hint', box.drag));
+    draw(); wrap.append(figure, side);
     return wrap;
   }
   // 實作：四種語言分頁，每種有「內建」「自己刻」兩份

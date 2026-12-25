@@ -19,6 +19,7 @@
 
   const sandbox = {
     hint: '拖 a、b 箭頭端的圓點，或按下面的鈕。綠色那一段是 a 落在 b 上的影子。',
+    drag: '這張也可以按住箭頭端的圓點拖動',
     ops: Object.entries(PRESETS).map(([op, { name }]) => ({ op, label: name })),
     init: () => ({ a: PRESETS.pull.a, b: PRESETS.pull.b }),
     apply(s, op) {

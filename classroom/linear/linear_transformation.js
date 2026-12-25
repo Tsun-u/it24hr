@@ -20,6 +20,7 @@
 
   const sandbox = {
     hint: '按下面的鈕套一個變換，或拖 e₁、e₂ 箭頭端的圓點。',
+    drag: '這張也可以按住箭頭端的圓點拖動',
     ops: Object.entries(PRESETS).map(([op, { name }]) => ({ op, label: name })),
     init: () => ({ m: PRESETS.identity.m }),
     apply(s, op) {

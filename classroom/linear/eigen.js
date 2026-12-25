@@ -29,6 +29,7 @@
 
   const sandbox = {
     hint: '拖 v 箭頭端的圓點，找找看哪些方向的 v，被搬動之後還在灰色虛線上。',
+    drag: '這張也可以按住箭頭端的圓點拖動',
     ops: Object.entries(MOVES).map(([op, { name }]) => ({ op, label: name })),
     init: () => ({ kind: 'stretch', v: [2, 1] }),
     apply(s, op) {

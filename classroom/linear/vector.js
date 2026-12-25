@@ -23,6 +23,7 @@
 
   const sandbox = {
     hint: '拖箭頭端的圓點，或按下面的鈕試試看。',
+    drag: '這張也可以按住箭頭端的圓點拖動',
     ops: [
       { op: ['show', 'sum'], label: 'a + b' },
       { op: ['scale', 2], label: 'a 乘 2' },

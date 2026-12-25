@@ -1406,6 +1406,8 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .cr-sandbox { display: flex; gap: 20px; align-items: flex-end; flex-wrap: wrap; }
 .cr-side { display: grid; gap: 10px; } .cr-ops { display: flex; flex-wrap: wrap; gap: 8px; }
 .cr-note { margin: 0; font-size: 14px; white-space: pre-line; }
+.cr-stage-col { max-width: 100%; }
+.cr-drag-hint { margin: 6px 0 0; font-size: 13px; color: #6b6558; text-align: center; }
 .cr-hanoi { margin-top: 22px; padding-top: 16px; border-top: 1px dashed #d8cfbd; display: grid; gap: 10px; justify-items: start; }
 .cr-sub { margin: 0; font-weight: 700; }
 .cr-hanoi-svg { max-width: 100%; height: auto; cursor: pointer; }

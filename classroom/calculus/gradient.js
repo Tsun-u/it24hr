@@ -11,6 +11,7 @@
 
   const sandbox = {
     hint: '拖藍色的點，或按下面的鈕走一格，看紅色箭頭指向哪裡。',
+    drag: '這張也可以按住藍點拖動',
     ops: [{ op: 'east', label: '往東一格' }, { op: 'west', label: '往西一格' }, { op: 'north', label: '往北一格' }, { op: 'south', label: '往南一格' }],
     errors: { edge: '圖只畫到這裡，換個方向走走看。' },
     init: () => ({ x: 2, y: 1 }),

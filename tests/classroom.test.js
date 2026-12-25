@@ -274,3 +274,12 @@ test('頁首的提醒（notice）：日期寫成 YYYY-MM-DD 才認，畫面上�
     assert.ok(CR.dateText(p.notice.updated), `${course}/${id} 的最後更新日期 ${p.notice.updated} 不是 YYYY-MM-DD 的日期`);
   }
 });
+
+test('圖上可以拖的沙盒（draw 用到 live）：保留按鈕，圖下面有一行固定的提示說這張可以拖', () => {
+  const draggable = allPages().filter(([, , page]) => page.draw && /\blive\b/.test(String(page.draw)));
+  assert.ok(draggable.length >= 6);
+  for (const [course, id, p] of draggable) {
+    assert.ok(typeof p.sandbox.drag === 'string' && /拖動/.test(p.sandbox.drag), `${course}/${id} 的圖可以拖，要寫 sandbox.drag 提示`);
+    assert.ok(p.sandbox.ops.length >= 1, `${course}/${id} 的圖可以拖，也要留按鈕`);
+  }
+});
