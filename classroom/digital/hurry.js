@@ -1,17 +1,12 @@
 // classroom/digital/hurry.js — 數位素養小教室「再不處理就來不及了？」這一頁：內容和一張四格的示意圖
 (function (root) {
-  // 示意圖畫在 640×360 的畫布上；k 有 box(x, y, 寬, 高, 顏色)、circle(x, y, 直徑, 顏色)、line(點)、text(x, y, 字, 字級)
   const SCENES = {
-    // 四格，每格 320×180，跟整張圖同一個比例，所以可以一格一格看
+    // 四格圖，可以一格一格看
     panels(k) {
-      const cells = [
+      k.cells([
         ['先嚇你', '傳訊息就要收費！', '#f6cdc4'], ['再催你', '今天就要辦！', '#ffe3a3'],
         ['叫你做', '加入會員才能取消！', '#cfe0fb'], ['換你了', '停一下，問一個人', '#cdebc9'],
-      ];
-      cells.forEach(([title, words, color], i) => {
-        const x = (i % 2) * 320; const y = Math.floor(i / 2) * 180;
-        k.box(x + 8, y + 8, 304, 164, color); k.text(x + 160, y + 62, title, 46); k.text(x + 160, y + 122, words, 30);
-      });
+      ]);
     },
   };
 
