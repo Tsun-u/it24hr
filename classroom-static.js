@@ -50,14 +50,14 @@ function lessonBody(course, id, page) {
   if (page.layout === 'short') return shortBody(page);
   const langs = Classroom.LANGS[course];
   const sec = (title, ...inner) => tag('section', 'cr-sec', [text('h4', '', title), ...inner].join(''));
-  // 一段文字；{ text, see } 的 see 是翻到別頁的連結（同 classroom-view 的 prose）
+  // 一段文字；{ text, see } 的 see 是翻到別頁的連結，lead 是開頭粗體的小標（同 classroom-view 的 prose）
   const prose = (name, t) => {
     if (typeof t === 'string') return text(name, '', t);
     const links = [].concat(t.see || []).map((to) => {
       const [c, pid] = to.includes('/') ? to.split('/') : [course, to];
       return `<a class="cr-link cr-see" href="${Classroom.href(course, c, pid)}" target="_blank" rel="noopener">→ ${esc(Classroom.item(c, pid).zh)}</a>`;
     });
-    return tag(name, '', `${esc(t.text)} ${links.join('')}`);
+    return tag(name, '', `${t.lead ? text('strong', 'cr-lead', `${t.lead}：`) : ''}${esc(t.text)} ${links.join('')}`);
   };
   const ul = (arr) => tag('ul', '', arr.map(t => prose('li', t)).join(''));
   const hook = (s) => text('p', 'cr-hook', s);
@@ -143,7 +143,7 @@ function lessonBody(course, id, page) {
 // 短頁（layout: 'short'，數位素養）的內文。圖要 JS 才畫得出來，這裡先放替代文字；選項的回覆、每一段取景、練習的每個回覆全部攤開
 function shortBody(page) {
   const rich = (name, cls, s) => tag(name, cls, Classroom.boldParts(s).map(part => (part.bold ? text('strong', '', part.text) : esc(part.text))).join(''));
-  const post = (p) => tag('div', 'sp-post', text('div', 'sp-who', p.who) + text('p', 'sp-pic', `圖：${p.alt || page.alts[p.scene]}`) + text('p', 'sp-say', `「${p.text}」`));
+  const post = (p) => tag('div', 'sp-post', text('div', 'sp-who', p.who) + (p.scene ? text('p', 'sp-pic', `圖：${p.alt || page.alts[p.scene]}`) : '') + text('p', 'sp-say', `「${p.text}」`));
   const answered = (choice, reply) => text('p', 'sp-option', choice) + text('p', 'sp-reply', reply);
   const head = (s) => text('h4', 'sp-head', s);
   const pair = (cls, [title, body]) => tag('div', cls, `${text('strong', '', title)}<br>${esc(body)}`);

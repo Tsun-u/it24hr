@@ -106,3 +106,13 @@ test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項�
   assert.ok(page.html.includes('<span class="cr-item plain soon"><span>這是廣告嗎？</span><small>準備中</small></span>'));
   assert.ok(page.html.includes('<span class="cr-pager-name">這張照片是真的嗎？</span><small>第 4／15 頁・目錄</small>'));
 });
+
+test('靜態頁：寫了 lead 的段落，開頭有粗體的小標和冒號，後面接著內文', () => {
+  const escaped = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  for (const p of pages) {
+    const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); if (!m || m[2] === 'index') continue;
+    const page = Classroom.PAGES[m[1]][m[2]];
+    for (const part of ['uses', 'concept', 'extra'].flatMap(key => (Array.isArray(page[key]) ? page[key] : [])).filter(x => x && x.lead))
+      assert.ok(p.html.includes(`<strong class="cr-lead">${escaped(part.lead)}：</strong>${escaped(part.text)}`), `${p.path} 沒有畫出小標「${part.lead}」`);
+  }
+});

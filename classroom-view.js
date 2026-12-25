@@ -51,6 +51,7 @@
   // 連到另一頁講義的連結
   const pageLink = (cls, text, c, id) => { const a = h('a', cls, text); a.href = root.Classroom.href(course, c, id); return a; };
   // 一段文字；寫成 { text, see } 時後面多幾個翻到別頁的連結。see 是一個或一串頁 id；
+  // 寫了 lead 的段落，開頭多一個粗體的小標「lead：」，跟內文同一行；
   // 同一門課寫頁 id，別門課寫「課程/頁 id」（例：ds/stack）
   const seeLinks = (see) => [].concat(see || []).map((to) => {
     const [c, id] = to.includes('/') ? to.split('/') : [course, to];
@@ -60,7 +61,8 @@
   });
   function prose(tag, t) {
     if (typeof t === 'string') return h(tag, '', t);
-    const el = h(tag, '', `${t.text} `); el.append(...seeLinks(t.see));
+    const el = h(tag); if (t.lead) el.append(h('strong', 'cr-lead', `${t.lead}：`));
+    el.append(`${t.text} `, ...seeLinks(t.see));
     return el;
   }
   const ul = (arr) => { const l = h('ul'); for (const t of arr) l.append(prose('li', t)); return l; };
@@ -555,7 +557,8 @@
     const rich = (tag, cls, s) => { const el = h(tag, cls); for (const part of boldParts(s)) el.append(part.bold ? h('strong', '', part.text) : part.text); return el; };
     const head = (s) => h('h4', 'sp-head', s);
     const pair = (cls, [title, body]) => { const box = h('div', cls); box.append(h('strong', '', title), h('br'), body); return box; };
-    const post = (p, box) => { const card = h('div', 'sp-post'); card.append(h('div', 'sp-who', p.who), sceneNode(page, p.scene, box, p.alt || page.alts[p.scene]), h('p', 'sp-say', `「${p.text}」`)); return card; };
+    // 一則消息：誰傳的、圖（只有文字的消息不寫 scene）、那句話
+    const post = (p, box) => { const card = h('div', 'sp-post'); card.append(h('div', 'sp-who', p.who), ...(p.scene ? [sceneNode(page, p.scene, box, p.alt || page.alts[p.scene])] : []), h('p', 'sp-say', `「${p.text}」`)); return card; };
     // 一組可以改選的按鈕：options 是 [[按鈕的字, 回覆]]。選到的只換底色，回覆顯示在下面；不計分
     const choices = (cls, options, onPick) => {
       const row = h('div', cls); const reply = h('p', 'sp-reply'); reply.setAttribute('aria-live', 'polite');
@@ -574,7 +577,12 @@
     const zoomNodes = (zoom) => {
       const [first, more, again] = zoomButtons(zoom); const last = zoom.views.length - 1; let at = 0;
       const svg = sceneNode(page, zoom.scene, zoom.views[0].box); const say = h('p', 'sp-zoom-say', zoom.views[0].say); say.setAttribute('aria-live', 'polite');
-      const card = h('div', 'sp-post'); card.append(svg, say);
+      // 說明的位置照最長的那一句留：每一句都疊在同一格裡撐高度（看不見、報讀也不唸），看得到的只有現在這一句
+      const says = h('div', 'sp-zoom-says'); says.append(say, ...zoom.views.map((view) => { const room = h('p', 'sp-zoom-say room', view.say); room.setAttribute('aria-hidden', 'true'); return room; }));
+      // 每一段取景的高度可以不一樣：先照最高的那一段留好位置，圖變高時下面的說明和按鈕不會被推著跑
+      const shapes = zoom.views.map((view) => { const [, , w, tall] = view.box.split(' ').map(Number); return w / tall; });
+      const stage = h('div', new Set(shapes).size > 1 ? 'sp-stage grows' : 'sp-stage'); stage.style.aspectRatio = String(Math.min(...shapes)); stage.append(svg);
+      const card = h('div', 'sp-post'); card.append(stage, says);
       const button = h('button', 'sp-btn big', first); button.type = 'button';
       button.addEventListener('click', () => {
         at = at === last ? 0 : at + 1;
@@ -599,7 +607,7 @@
       facts,
     );
     return [
-      rich('p', '', page.story[0]), post(page.post, page.zoom && page.post.view !== undefined ? page.zoom.views[page.post.view].box : undefined), rich('p', '', page.story[1]),
+      rich('p', '', page.story[0]), post(page.post, page.post.view !== undefined ? page.zoom.views[page.post.view].box : undefined), rich('p', '', page.story[1]),
       head(page.ask.prompt), ...choices('sp-ask', page.ask.options.map(o => [o.text, o.reply]), () => { rest.hidden = false; }),
       rest,
     ];

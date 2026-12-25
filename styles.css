@@ -1401,7 +1401,8 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .sp-who, .cr-short .sp-pic { font-size: 1.05rem; color: var(--sp-soft); }
 .cr-short .sp-say { margin: .5rem 0 0; font-size: 1.4rem; font-weight: 700; line-height: 1.6; }
 .sp-scene { display: block; width: 100%; height: auto; border-radius: .6rem; background: #fff; }
-.cr-short .sp-zoom-say { margin: .6rem 0 0; }
+.sp-stage.grows { border: 2px dashed var(--sp-line); border-radius: .7rem; }   /* 會越看越高的圖：位置照最高的那一段留好，還沒看到的地方是空的虛線框 */
+.sp-zoom-says { display: grid; margin-top: .6rem; } .cr-short .sp-zoom-say { grid-area: 1 / 1; margin: 0; } .sp-zoom-say.room { visibility: hidden; }
 /* 按鈕：選到的只換底色，不用紅綠、打勾或打叉 */
 .sp-btn { display: block; width: 100%; min-height: 3.6rem; margin: .45rem 0; padding: .7rem 1rem; border: 2px solid var(--sp-go); border-radius: .9rem; background: #fff; color: var(--sp-go); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
 .sp-btn:focus-visible { outline: 4px solid #ffb703; outline-offset: 2px; }
