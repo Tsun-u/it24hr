@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAC Address &amp; LAN　MAC 位址與區域網路｜計算機網路｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="MAC 位址與區域網路（MAC Address &amp; LAN）：宅配單上寫的是地址，搬家就換一個；包裹送到大樓之後，管理員在大廳喊的是你的名字，名字跟著你走。地址都寫了，為什麼還需要名字？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/network/link.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/network/link.html">
+<meta property="og:title" content="MAC Address &amp; LAN　MAC 位址與區域網路｜計算機網路｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="MAC 位址與區域網路（MAC Address &amp; LAN）：宅配單上寫的是地址，搬家就換一個；包裹送到大樓之後，管理員在大廳喊的是你的名字，名字跟著你走。地址都寫了，為什麼還需要名字？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"MAC Address & LAN MAC 位址與區域網路","description":"MAC 位址與區域網路（MAC Address & LAN）：宅配單上寫的是地址，搬家就換一個；包裹送到大樓之後，管理員在大廳喊的是你的名字，名字跟著你走。地址都寫了，為什麼還需要名字？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機網路","url":"https://tsun-u.github.io/it24hr/csie/network/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/network/link.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機網路</a>
+<h2 class="csie-course-title">計算機網路</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="routing.html" aria-label="上一頁：路由：封包怎麼一站一站走">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">MAC 位址與區域網路</span><small>第 9／24 頁・目錄</small></button><a class="cr-pager-step" href="error_detection.html" aria-label="下一頁：錯誤偵測">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・全貌與應用層</p><a class="cr-item" href="layers.html"><span class="mono">Layering &amp; Encapsulation</span><small>分層與封裝</small></a><a class="cr-item" href="http.html"><span class="mono">HTTP</span><small>HTTP：請求與回應</small></a><a class="cr-item" href="dns.html"><span class="mono">DNS</span><small>DNS：網域名稱怎麼變成 IP 位址</small></a><p class="cr-group">基礎篇・傳輸層</p><a class="cr-item" href="tcp_udp.html"><span class="mono">TCP, UDP &amp; Ports</span><small>TCP、UDP 與通訊埠</small></a><a class="cr-item" href="reliable.html"><span class="mono">Reliable Transfer</span><small>可靠傳輸：三向交握與重送</small></a><a class="cr-item" href="congestion.html"><span class="mono">Flow &amp; Congestion Control</span><small>流量控制與壅塞控制</small></a><p class="cr-group">基礎篇・網路層</p><a class="cr-item" href="ip_address.html"><span class="mono">IP Address &amp; Subnet</span><small>IP 位址與子網路</small></a><a class="cr-item" href="routing.html"><span class="mono">Routing</span><small>路由：封包怎麼一站一站走</small></a><p class="cr-group">基礎篇・鏈結層</p><a class="cr-item on" href="link.html"><span class="mono">MAC Address &amp; LAN</span><small>MAC 位址與區域網路</small></a><a class="cr-item" href="error_detection.html"><span class="mono">Error Detection</span><small>錯誤偵測</small></a><p class="cr-group">基礎篇・安全</p><a class="cr-item" href="tls.html"><span class="mono">HTTPS &amp; TLS</span><small>HTTPS 與 TLS</small></a><p class="cr-group">進階篇・資料通訊</p><span class="cr-item soon"><span class="mono">Signal &amp; Encoding</span><small>訊號與編碼・準備中</small></span><span class="cr-item soon"><span class="mono">Channel Capacity</span><small>頻寬與通道容量・準備中</small></span><span class="cr-item soon"><span class="mono">Multiplexing</span><small>多工・準備中</small></span><p class="cr-group">進階篇・無線與行動網路</p><span class="cr-item soon"><span class="mono">Wi-Fi &amp; CSMA/CA</span><small>Wi-Fi 與碰撞避免・準備中</small></span><span class="cr-item soon"><span class="mono">Cellular Network</span><small>行動網路・準備中</small></span><span class="cr-item soon"><span class="mono">Bluetooth &amp; NFC</span><small>藍牙與 NFC：近距離的無線・準備中</small></span><p class="cr-group">進階篇・網路層再深入</p><span class="cr-item soon"><span class="mono">NAT</span><small>NAT：網路位址轉譯・準備中</small></span><span class="cr-item soon"><span class="mono">IPv6</span><small>IPv6・準備中</small></span><span class="cr-item soon"><span class="mono">Routing Protocols</span><small>路由協定・準備中</small></span><p class="cr-group">進階篇・應用與架構</p><span class="cr-item soon"><span class="mono">Socket Programming</span><small>Socket 程式設計・準備中</small></span><span class="cr-item soon"><span class="mono">CDN &amp; Load Balancing</span><small>CDN 與負載平衡・準備中</small></span><p class="cr-group">進階篇・安全與管理</p><span class="cr-item soon"><span class="mono">Firewall &amp; VPN</span><small>防火牆與 VPN・準備中</small></span><span class="cr-item soon"><span class="mono">Network Management</span><small>網路管理・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">MAC Address &amp; LAN　MAC 位址與區域網路</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">MAC 位址（MAC address）是每一張網路卡帶著的一組號碼，在同一個區域網路（LAN，local area network）裡用來指出「這一步要交給哪一台」。<br>交換器（switch）靠它把資料只送給該收的那一台。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">宅配單上寫的是地址，搬家就換一個；包裹送到大樓之後，管理員在大廳喊的是你的名字，名字跟著你走。<br>地址都寫了，為什麼還需要名字？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>前兩頁說，電腦拿對方的 IP 位址跟自己的比：是鄰居就直接送，不是鄰居就交給路由器。<br>可是不管哪一種，「送」這個動作都還沒真的發生。<br>網路線或 Wi-Fi 的另一頭接著好幾台機器，資料要交給其中哪一台？</p><p>回到那張宅配單。<br>包裹從高雄到台北，中間換了好幾輛車、經過好幾個轉運站。<br>單子上的收件地址從頭到尾沒變，可是每一段「這一車交給誰」都不一樣：先交給高雄的集貨站，再交給轉運中心，最後交給你家大樓的管理員。</p><blockquote class="cr-quote">IP 位址說的是最後要到哪裡，MAC 位址說的是這一步交給誰。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>家裡分享器的管理頁面有一張「已連線的裝置」，每一列是一台裝置的 MAC 位址和它分到的 IP 位址。</li><li>手機的 Wi-Fi 設定裡有「私人 Wi-Fi 位址」或「隨機 MAC」的開關：每連一個不同的 Wi-Fi 就換一個 MAC 位址，店家比較難認出是同一支手機。</li><li>兩台電腦明明在同一個網路卻連不到，工程師會打 arp -a，看自己的電腦有沒有問到對方的 MAC 位址。</li><li>公司的交換器動輒幾十個連接埠，每個埠接哪一台都不用人設定，插上去就能用，靠的是它自己學來的 MAC 位址表。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>MAC 位址有 48 個位元，習慣寫成六組十六進位數字，例如 3C:22:FB:9A:10:AA。<br>前三組是製造商的代號，後三組是製造商自己編的。<br>有線網路卡、Wi-Fi、藍牙各有各的 MAC 位址。<br>這一頁為了好讀，只寫最後一組：AA、BB、CC。</p><p>鏈結層（data link layer）把上面交下來的 IP 封包再包一層，叫訊框（frame）。<br>訊框的表頭寫著目的 MAC 位址和來源 MAC 位址。<br>這就是分層那一頁最外面的那一層表頭。 <a class="cr-link cr-see" href="layers.html" target="_blank" rel="noopener">→ 分層與封裝</a></p><p>電腦只知道對方的 IP 位址，不知道 MAC 位址，怎麼辦？<br>它用 ARP（Address Resolution Protocol，位址解析協定）問：送出一個目的位址是 FF:FF:FF:FF:FF:FF 的訊框，內容是「192.168.1.20 是誰？請告訴 AA」。<br>FF:FF:FF:FF:FF:FF 是廣播位址，同一個區域網路的每一台都會收到。<br>用那個 IP 位址的機器回答「是我，我的 MAC 位址是 BB」。<br>問到的答案會記在電腦的 ARP 表裡一陣子，不用每次都問。</p><p>交換器的每個連接埠接一台機器，它對每一個進來的訊框做兩件事。<br>第一件是學：看來源位址，記下「這個位址在這個埠」，記成一張 MAC 位址表。<br>第二件是送：查目的位址，表裡有就只送那一個埠；表裡沒有，或目的是廣播位址，就除了進來的那個埠之外全部都送，這個動作叫洪泛（flooding）。<br>等對方回話，交換器就從回話的來源位址學到它在哪裡。</p><p>要送給別的網路的機器時，訊框的目的 MAC 位址寫的是路由器的，裡面 IP 封包的目的位址才是真正要去的地方。<br>路由器收到之後拆掉訊框、查路由表，再包一個新的訊框：來源是路由器自己，目的是下一站。<br>所以一路上 IP 位址不變，MAC 位址每過一台路由器就換一次。</p><p>區域網路指的就是「不用經過路由器，靠 MAC 位址就能直接送到」的那一群機器：家裡接在同一台分享器上的裝置、辦公室同一層樓的電腦。<br>Wi-Fi 也是用 MAC 位址，無線基地台做的事跟交換器很像。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>有了 IP 位址，MAC 位址就是多餘的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>兩個管的事不一樣。<br>IP 位址管全程要去哪裡，換一個網路就會換；MAC 位址管眼前這一步交給線上的哪一台。<br>少了它，電腦知道對方是鄰居，卻不知道要交給誰。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>連國外的網站時，訊框上的目的 MAC 位址是那台伺服器的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>是你家路由器的。<br>MAC 位址只在同一個區域網路裡有意義，你的電腦不會知道、也不需要知道國外那台伺服器的 MAC 位址。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>MAC 位址燒在網路卡上，永遠不會變</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>出廠時有一個，但作業系統可以改用別的。<br>現在的手機預設每連一個 Wi-Fi 就用一個隨機的位址。<br>所以拿 MAC 位址當成「確認你是誰」的依據並不可靠。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>交換器不知道對方在哪個埠，就把訊框丟掉</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>剛好相反：它除了進來的那個埠之外全部都送，等對方回話再學起來。<br>丟掉的話，兩台機器永遠沒有機會第一次說上話。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>交換器的連接埠和 TCP 的通訊埠是同一個東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>英文都叫 port，意思不一樣。<br>連接埠是機器上插網路線的孔；通訊埠是一台電腦裡分辨程式用的號碼。 <a class="cr-link cr-see" href="tcp_udp.html" target="_blank" rel="noopener">→ TCP、UDP 與通訊埠</a></span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define BROADCAST 0xFF
+
+int main(void) {
+    /* 每個訊框：來源位址、從哪個埠進來、目的位址（位址只寫最後一個位元組） */
+    int frames[5][3] = { {0xAA, 1, 0xBB}, {0xBB, 2, 0xAA}, {0xAA, 1, 0xBB}, {0xCC, 3, 0xFF}, {0xAA, 1, 0xCC} };
+    int port_of[256] = {0};   /* MAC 位址表：位址直接當索引，0 代表還不知道 */
+
+    for (int i = 0; i &lt; 5; i++) {
+        int source = frames[i][0], port = frames[i][1], target = frames[i][2];
+        port_of[source] = port;   /* 學：來源位址在這個埠 */
+        if (i &gt; 0) printf(&quot; &quot;);
+        /* 送：廣播、或表裡沒有，就除了進來的埠全部都送 */
+        if (target == BROADCAST || port_of[target] == 0) printf(&quot;flood&quot;);
+        else printf(&quot;%d&quot;, port_of[target]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define SIZE 8
+
+/* MAC 位址表：兩個陣列同一個位置是同一筆。找的時候從頭比到尾 */
+const char *known_mac[SIZE];
+int known_port[SIZE];
+int known = 0;
+
+/* 回傳這個位址是表上第幾筆；沒有就回傳 -1 */
+int find(const char *mac) {
+    for (int i = 0; i &lt; known; i++) {
+        if (strcmp(known_mac[i], mac) == 0) return i;
+    }
+    return -1;
+}
+
+void learn(const char *mac, int port) {
+    int at = find(mac);
+    if (at &lt; 0) {
+        at = known;
+        known++;
+        known_mac[at] = mac;
+    }
+    known_port[at] = port;
+}
+
+int main(void) {
+    const char *sources[] = {&quot;AA&quot;, &quot;BB&quot;, &quot;AA&quot;, &quot;CC&quot;, &quot;AA&quot;};
+    int ports[] = {1, 2, 1, 3, 1};
+    const char *targets[] = {&quot;BB&quot;, &quot;AA&quot;, &quot;BB&quot;, &quot;FF&quot;, &quot;CC&quot;};
+
+    for (int i = 0; i &lt; 5; i++) {
+        learn(sources[i], ports[i]);
+        /* FF 是廣播位址，不用查表 */
+        int at = strcmp(targets[i], &quot;FF&quot;) == 0 ? -1 : find(targets[i]);
+        if (i &gt; 0) printf(&quot; &quot;);
+        if (at &lt; 0) printf(&quot;flood&quot;);
+        else printf(&quot;%d&quot;, known_port[at]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Frame { std::string source; int port; std::string target; };
+
+int main() {
+    std::vector&lt;Frame&gt; frames = { {&quot;AA&quot;, 1, &quot;BB&quot;}, {&quot;BB&quot;, 2, &quot;AA&quot;}, {&quot;AA&quot;, 1, &quot;BB&quot;}, {&quot;CC&quot;, 3, &quot;FF&quot;}, {&quot;AA&quot;, 1, &quot;CC&quot;} };
+    std::map&lt;std::string, int&gt; table;   // MAC 位址表：位址 → 連接埠
+
+    for (std::size_t i = 0; i &lt; frames.size(); i++) {
+        const Frame &amp;frame = frames[i];
+        table[frame.source] = frame.port;   // 學：來源位址在這個埠
+        if (i &gt; 0) std::cout &lt;&lt; &quot; &quot;;
+        // 送：廣播、或表裡沒有，就除了進來的埠全部都送
+        if (frame.target == &quot;FF&quot; || table.count(frame.target) == 0) std::cout &lt;&lt; &quot;flood&quot;;
+        else std::cout &lt;&lt; table[frame.target];
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+const int SIZE = 8;
+
+// MAC 位址表：兩個陣列同一個位置是同一筆。找的時候從頭比到尾
+std::string known_mac[SIZE];
+int known_port[SIZE];
+int known = 0;
+
+// 回傳這個位址是表上第幾筆；沒有就回傳 -1
+int find(const std::string &amp;mac) {
+    for (int i = 0; i &lt; known; i++) {
+        if (known_mac[i] == mac) return i;
+    }
+    return -1;
+}
+
+void learn(const std::string &amp;mac, int port) {
+    int at = find(mac);
+    if (at &lt; 0) {
+        at = known;
+        known++;
+        known_mac[at] = mac;
+    }
+    known_port[at] = port;
+}
+
+int main() {
+    std::string sources[] = {&quot;AA&quot;, &quot;BB&quot;, &quot;AA&quot;, &quot;CC&quot;, &quot;AA&quot;};
+    int ports[] = {1, 2, 1, 3, 1};
+    std::string targets[] = {&quot;BB&quot;, &quot;AA&quot;, &quot;BB&quot;, &quot;FF&quot;, &quot;CC&quot;};
+
+    for (int i = 0; i &lt; 5; i++) {
+        learn(sources[i], ports[i]);
+        // FF 是廣播位址，不用查表
+        int at = targets[i] == &quot;FF&quot; ? -1 : find(targets[i]);
+        if (i &gt; 0) std::cout &lt;&lt; &quot; &quot;;
+        if (at &lt; 0) std::cout &lt;&lt; &quot;flood&quot;;
+        else std::cout &lt;&lt; known_port[at];
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.HashMap;
+import java.util.Map;
+
+public class Main {
+    record Frame(String source, int port, String target) {}
+
+    public static void main(String[] args) {
+        Frame[] frames = { new Frame(&quot;AA&quot;, 1, &quot;BB&quot;), new Frame(&quot;BB&quot;, 2, &quot;AA&quot;), new Frame(&quot;AA&quot;, 1, &quot;BB&quot;),
+                           new Frame(&quot;CC&quot;, 3, &quot;FF&quot;), new Frame(&quot;AA&quot;, 1, &quot;CC&quot;) };
+        Map&lt;String, Integer&gt; table = new HashMap&lt;&gt;();   // MAC 位址表：位址 → 連接埠
+
+        StringBuilder line = new StringBuilder();
+        for (Frame frame : frames) {
+            table.put(frame.source(), frame.port());   // 學：來源位址在這個埠
+            if (line.length() &gt; 0) line.append(' ');
+            // 送：廣播、或表裡沒有，就除了進來的埠全部都送
+            if (frame.target().equals(&quot;FF&quot;) || !table.containsKey(frame.target())) line.append(&quot;flood&quot;);
+            else line.append(table.get(frame.target()));
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    static final int SIZE = 8;
+
+    // MAC 位址表：兩個陣列同一個位置是同一筆。找的時候從頭比到尾
+    static String[] knownMac = new String[SIZE];
+    static int[] knownPort = new int[SIZE];
+    static int known = 0;
+
+    // 回傳這個位址是表上第幾筆；沒有就回傳 -1
+    static int find(String mac) {
+        for (int i = 0; i &lt; known; i++) {
+            if (knownMac[i].equals(mac)) return i;
+        }
+        return -1;
+    }
+
+    static void learn(String mac, int port) {
+        int at = find(mac);
+        if (at &lt; 0) {
+            at = known;
+            known++;
+            knownMac[at] = mac;
+        }
+        knownPort[at] = port;
+    }
+
+    public static void main(String[] args) {
+        String[] sources = {&quot;AA&quot;, &quot;BB&quot;, &quot;AA&quot;, &quot;CC&quot;, &quot;AA&quot;};
+        int[] ports = {1, 2, 1, 3, 1};
+        String[] targets = {&quot;BB&quot;, &quot;AA&quot;, &quot;BB&quot;, &quot;FF&quot;, &quot;CC&quot;};
+
+        String line = &quot;&quot;;
+        for (int i = 0; i &lt; 5; i++) {
+            learn(sources[i], ports[i]);
+            // FF 是廣播位址，不用查表
+            int at = targets[i].equals(&quot;FF&quot;) ? -1 : find(targets[i]);
+            if (i &gt; 0) line = line + &quot; &quot;;
+            line = line + (at &lt; 0 ? &quot;flood&quot; : String.valueOf(knownPort[at]));
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre"># 每個訊框：來源位址、從哪個埠進來、目的位址
+frames = [(&quot;AA&quot;, 1, &quot;BB&quot;), (&quot;BB&quot;, 2, &quot;AA&quot;), (&quot;AA&quot;, 1, &quot;BB&quot;), (&quot;CC&quot;, 3, &quot;FF&quot;), (&quot;AA&quot;, 1, &quot;CC&quot;)]
+table = {}   # MAC 位址表：位址 → 連接埠
+
+answers = []
+for source, port, target in frames:
+    table[source] = port   # 學：來源位址在這個埠
+    # 送：廣播、或表裡沒有，就除了進來的埠全部都送
+    if target == &quot;FF&quot; or target not in table:
+        answers.append(&quot;flood&quot;)
+    else:
+        answers.append(table[target])
+
+print(*answers)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># MAC 位址表：兩個串列同一個位置是同一筆。找的時候從頭比到尾
+known_mac = []
+known_port = []
+
+
+# 回傳這個位址是表上第幾筆；沒有就回傳 -1
+def find(mac):
+    for i in range(len(known_mac)):
+        if known_mac[i] == mac:
+            return i
+    return -1
+
+
+def learn(mac, port):
+    at = find(mac)
+    if at &lt; 0:
+        known_mac.append(mac)
+        known_port.append(port)
+    else:
+        known_port[at] = port
+
+
+sources = [&quot;AA&quot;, &quot;BB&quot;, &quot;AA&quot;, &quot;CC&quot;, &quot;AA&quot;]
+ports = [1, 2, 1, 3, 1]
+targets = [&quot;BB&quot;, &quot;AA&quot;, &quot;BB&quot;, &quot;FF&quot;, &quot;CC&quot;]
+
+line = &quot;&quot;
+for i in range(5):
+    learn(sources[i], ports[i])
+    # FF 是廣播位址，不用查表
+    at = -1 if targets[i] == &quot;FF&quot; else find(targets[i])
+    if i &gt; 0:
+        line += &quot; &quot;
+    line += &quot;flood&quot; if at &lt; 0 else str(known_port[at])
+
+print(line)</pre><p class="cr-out mono">輸出：flood 1 2 flood 3</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 照「IP 位址管最後到哪裡，MAC 位址管這一步交給誰」：你的筆電要連一個國外的網站。<br>筆電送出去的訊框，目的 MAC 位址和裡面的目的 IP 位址各是誰的？</p><ol class="cr-try-opts"><li>MAC 位址是網站的，IP 位址也是網站的</li><li>MAC 位址是家裡路由器的，IP 位址是網站的</li><li>MAC 位址是家裡路由器的，IP 位址也是路由器的</li><li>MAC 位址是廣播位址，IP 位址是網站的</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 交換器剛開機，表是空的。<br>接在 1 號埠的 AA 寄一個訊框給 BB。<br>交換器會怎麼做？</p><ol class="cr-try-opts"><li>丟掉，因為表裡沒有 BB</li><li>只送回 1 號埠</li><li>除了 1 號埠之外全部都送，並記下 AA 在 1 號埠</li><li>先停下來，廣播問大家誰是 BB</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 筆電要列印，只知道印表機的 IP 位址是 192.168.1.20，兩台在同一個區域網路。<br>筆電怎麼知道訊框上的目的 MAC 位址要寫什麼？</p><ol class="cr-try-opts"><li>問 DNS 伺服器</li><li>用 ARP 廣播問「192.168.1.20 是誰」，印表機會回答自己的 MAC 位址</li><li>交給路由器，路由器會幫忙填</li><li>把 IP 位址的最後一段 20 直接當成 MAC 位址</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">地址（IP 位址）讓資料知道最後要去哪裡。<br>可是每一步真的要交出去的時候，線的另一頭有好幾台機器，要靠名字（MAC 位址）指出是哪一台。<br>所以兩種都要：IP 位址一路不變，MAC 位址每過一站換一次。<br>下次在分享器的管理頁面看到一排像 3C:22:FB:9A:10:AA 的號碼，你就知道那是每一台裝置在這個網路裡被喊的名字。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/network/congestion.js"></script>
+<script src="../../classroom/network/dns.js"></script>
+<script src="../../classroom/network/error_detection.js"></script>
+<script src="../../classroom/network/http.js"></script>
+<script src="../../classroom/network/ip_address.js"></script>
+<script src="../../classroom/network/layers.js"></script>
+<script src="../../classroom/network/link.js"></script>
+<script src="../../classroom/network/reliable.js"></script>
+<script src="../../classroom/network/routing.js"></script>
+<script src="../../classroom/network/tcp_udp.js"></script>
+<script src="../../classroom/network/tls.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

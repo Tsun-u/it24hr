@@ -495,7 +495,7 @@
     const memo = { guess: null }; const recall = page.guess && recallNode(page.guess, memo);
     // 故事頁的引用編號：照畫面的順序（故事 → 常見誤解 → 課外補充）走，seen 才會把錨點放在第一次出現的地方
     const cites = root.Classroom.citations(page, lessonOrder(course, page.layout)); const seen = new Set();
-    const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
+    const cited = (node, part) => { if (part && part.cite) placeCites(node, citeNode(part.cite, cites, seen)); return node; };
     const hook = (s) => rich('p', 'cr-hook', s);
     const list = (arr) => { const l = h('ul'); for (const t of arr) l.append(mathProse('li', t)); return l; };
     const build = {
@@ -644,7 +644,7 @@
     // 每個段落怎麼畫；順序照那門課的 lessonOrder，沒有內容的段落（遊戲、複雜度、定義）不放
     // 引用編號（有寫 sources 的頁才有）：照這一頁的段落順序編號，seen 把錨點放在每個來源第一次出現的地方
     const cites = root.Classroom.citations(page, root.Classroom.lessonOrder(course)); const seen = new Set();
-    const cited = (node, part) => { if (part && part.cite) node.append(citeNode(part.cite, cites, seen)); return node; };
+    const cited = (node, part) => { if (part && part.cite) placeCites(node, citeNode(part.cite, cites, seen)); return node; };
     const build = {
       definition: () => page.definition && section('一句話定義', h('p', 'cr-hook', page.definition)),
       analogy: () => section('生活比喻', h('p', 'cr-hook', page.analogy)),
@@ -690,6 +690,12 @@
     button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
     document.addEventListener('click', (event) => { if (!event.target.closest('.cr-pager-now, #cr-nav')) set(false); });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { set(false); button.focus(); } });
+  }
+  // 引用編號放在這段文字的後面；這段如果還有翻到別頁的連結（→ 某頁），編號排在連結前面，貼著它作證的那句話
+  function placeCites(node, group) {
+    const link = node.querySelector(':scope > .cr-see');
+    if (link) { link.before(group, ' '); return; }
+    node.append(group);
   }
   // 內文一句結束就換行（規則在 Classroom.sentenceLines）：把 root 底下段落裡的文字節點，在該換行的句尾後面插 <br>。
   // 跟靜態頁 classroom-static.js 的 breakHtml 是同一套判斷；做過的再做一次不會多出 <br>

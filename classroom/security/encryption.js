@@ -37,7 +37,7 @@
       { text: '第一種叫對稱式加密：鎖上和打開用同一把鑰匙。它很快，適合用在大量的資料，例如整顆硬碟、整段影片。麻煩的是，兩個人要先有同一把鑰匙，而第一次怎麼把鑰匙交給對方，就是開頭卡住的地方。', cite: ['nist'] },
       { text: '第二種叫非對稱式加密，也叫公開金鑰加密：每個人有一對鑰匙。公開金鑰像一個打開的鎖，誰都可以拿去用；私密金鑰是打開它的鑰匙，只留在自己手上。用對方的公開金鑰鎖起來的東西，只有他的私密金鑰打得開。', cite: ['nist'] },
       { text: '那全部都用第二種就好了？它慢很多，不適合拿來鎖大量的資料。所以實際上是兩種一起用：先用第二種，讓兩邊安全地拿到同一把共用鑰匙；接著用第一種，拿這把共用鑰匙鎖住後面所有的內容。', cite: ['nist'] },
-      '還有一個問題：寄來的那個鎖，真的是他的嗎？如果路上的人換成自己的鎖，你鎖上的東西就變成他打得開。網站會用數位憑證證明「這個鎖是我的」，這件事在計算機網路的課裡會講。',
+      { text: '還有一個問題：寄來的那個鎖，真的是他的嗎？如果路上的人換成自己的鎖，你鎖上的東西就變成他打得開。網站會用數位憑證證明「這個鎖是我的」，計算機網路那門課會講它怎麼證明。網站連線的鑰匙也多了一種交法：現在的 TLS 1.3 不把共用鑰匙寄過去，兩邊各自算出同一把。', cite: ['rfc8446'], see: 'network/tls' },
       { text: '你每天都在用。LINE 的 Letter Sealing 就是把訊息鎖到只有聊天的人打得開，LINE 稱為「點對點加密」，也常叫端對端加密，連經過的伺服器都讀不到內容。', cite: ['line'] },
     ],
     // 寄盒子的沙盒：先試鑰匙一起寄，再照四步用對方的鎖送出共用鑰匙
@@ -118,6 +118,7 @@
       },
     ],
     sources: [
+      { id: 'rfc8446', title: 'IETF〈The Transport Layer Security (TLS) Protocol Version 1.3〉RFC 8446，2018 年 8 月（英文）', url: 'https://www.rfc-editor.org/rfc/rfc8446.txt' },
       { id: 'nist', title: '美國國家標準與技術研究院（NIST）《密碼標準使用指引：密碼機制》SP 800-175B Rev. 1，2020 年 3 月（英文）', url: 'https://csrc.nist.gov/pubs/sp/800/175/b/r1/final' },
       { id: 'cisa', title: '美國國家網路主任辦公室、國家安全局、CISA〈Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities〉，2026 年 12 月 2 日（英文）', url: 'https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities' },
       { id: 'line', title: 'LINE 支援中心〈Letter Sealing 功能的基本說明〉', url: 'https://help.line.me/line/smartphone/?contentId=50000087&lang=zh-Hant' },

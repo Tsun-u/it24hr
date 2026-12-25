@@ -32,6 +32,9 @@ function citer(page, order) {
       const anchor = seen.has(id) ? '' : ` id="cite-${esc(id)}"`; seen.add(id);
       return `<a class="cr-cite"${anchor} href="#src-${esc(id)}" aria-label="資料來源 ${cites.numberOf[id]}">[${cites.numberOf[id]}]</a>`;
     }).join(''));
+    // 這段如果有翻到別頁的連結（→ 某頁），編號排在連結前面，貼著它作證的那句話；沒有就接在最後
+    const link = html.indexOf('<a class="cr-link cr-see"');
+    if (link >= 0) return `${html.slice(0, link)}${group} ${html.slice(link)}`;
     return html.replace(/<\/[a-z]+>$/, end => group + end);
   };
   const sources = () => tag('ol', 'cr-sources', cites.ordered.map(({ id, title, url }) => `<li id="src-${esc(id)}"><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a><a class="cr-cite-back" href="#cite-${esc(id)}" aria-label="回到第一次引用的地方">↩</a></li>`).join(''));

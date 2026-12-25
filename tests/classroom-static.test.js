@@ -191,8 +191,18 @@ test('常見誤解的引用編號接在正解那句話的後面（同一個 span
   for (const p of pages) {
     for (const line of p.html.match(/<p class="cr-trap-line right">[\s\S]*?<\/p>/g) || []) {
       if (!line.includes('cr-cites')) continue; seen += 1;
-      assert.match(line, /<span class="cr-cites">[\s\S]*<\/span><\/span><\/p>$/, `${p.path} 的引用編號沒有包在正解的文字裡`);
+      // 編號在正解的文字那個 span 裡：後面直接收尾，或是先接翻到別頁的連結再收尾
+      assert.match(line, /^<p class="cr-trap-line right"><span class="cr-sr">[^<]*<\/span><span>[\s\S]*<span class="cr-cites">[\s\S]*<\/span>(?: <a class="cr-link cr-see"[\s\S]*<\/a>)?<\/span><\/p>$/, `${p.path} 的引用編號沒有包在正解的文字裡`);
     }
   }
   assert.ok(seen > 10);
+});
+
+test('一段同時有引用編號和翻到別頁的連結：編號排在連結前面，貼著那句話', () => {
+  let both = 0;
+  for (const p of pages) for (const part of p.html.match(/<(p|li|span)[^>]*>(?:(?!<\/?(?:p|li)[ >]).)*?cr-cites(?:(?!<\/?(?:p|li)[ >]).)*?<\/\1>/gs) || []) {
+    if (!part.includes('cr-see')) continue; both += 1;
+    assert.ok(part.indexOf('class="cr-cites"') < part.indexOf('cr-link cr-see'), `${p.path}：引用編號排在連結後面了`);
+  }
+  assert.ok(both > 0, '全站至少要有一段同時有引用和連結，這條測試才量得到東西');
 });
