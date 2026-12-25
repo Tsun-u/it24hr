@@ -222,7 +222,7 @@
       { id: 'recommender', name: 'Recommender Systems', zh: '推薦系統' },
     ] },
   ],
-  // 數位素養：寫給家長、長輩和年紀小的讀者的短頁（layout: 'short'）。這門課不放英文，所以每一頁只有中文名
+  // 數位素養：不分年齡的短頁（layout: 'short'）。這門課不放英文，所以每一頁只有中文名
   digital: [
     { group: '網路上有什麼', items: [
       { id: 'who_wrote', zh: '網路上的東西是誰寫的？' },
