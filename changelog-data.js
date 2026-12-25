@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "0fa5e72",
+    "date": "2026-12-26",
+    "subject": "CSIE 課程：計算機網路基礎篇補上 MAC 位址與區域網路、錯誤偵測、HTTPS 與 TLS"
+  },
+  {
     "hash": "f20274b",
     "date": "2026-12-25",
     "subject": "小教室：常見誤解的引用編號跟在正解的句子後面"
