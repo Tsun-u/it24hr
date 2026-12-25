@@ -301,6 +301,7 @@
       { id: 'incidents', name: 'Incidents That Taught Us', zh: '那些讓大家學會防備的事件' },
     ] },
     { group: '接下來', items: [
+      { id: 'cve', name: 'CVE & CVSS', zh: '新聞裡的 CVE 是什麼' },
       { id: 'stay_updated', name: 'Updating Yourself', zh: '人類也要更新' },
     ] },
   ] };
