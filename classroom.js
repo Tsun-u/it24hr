@@ -200,6 +200,26 @@
       { id: 'network_management', name: 'Network Management', zh: '網路管理' },
     ] },
   ],
+  // 機率統計：前半是機率（從規則算結果），後半是統計（從資料回推）
+  probability: [
+    { group: '基礎篇・機率', items: [
+      { id: 'probability', name: 'Probability', zh: '機率是什麼' },
+      { id: 'conditional', name: 'Conditional Probability', zh: '條件機率與獨立' },
+      { id: 'bayes', name: "Bayes' Theorem", zh: '貝氏定理' },
+      { id: 'expectation', name: 'Expected Value', zh: '隨機變數與期望值' },
+      { id: 'variance', name: 'Variance', zh: '變異數與標準差' },
+      { id: 'binomial', name: 'Binomial Distribution', zh: '二項分布' },
+      { id: 'normal', name: 'Normal Distribution', zh: '連續分布與常態分布' },
+    ] },
+    { group: '基礎篇・統計', items: [
+      { id: 'data_summary', name: 'Describing Data', zh: '一組資料怎麼描述' },
+      { id: 'sampling', name: 'Sampling', zh: '抽樣與中央極限定理' },
+      { id: 'confidence_interval', name: 'Confidence Interval', zh: '信賴區間' },
+      { id: 'hypothesis_test', name: 'Hypothesis Testing', zh: '假設檢定與 p 值' },
+      { id: 'correlation', name: 'Correlation & Regression', zh: '相關與迴歸直線' },
+      { id: 'likelihood', name: 'Maximum Likelihood', zh: '最大概似估計' },
+    ] },
+  ],
   // 微積分：一瞬間（極限）→ 變化有多快（微分）→ 找最好的 → 累積多少（積分）→ 很多個變數，最後走到梯度下降
   calculus: [
     { group: '基礎篇', items: [
@@ -300,6 +320,9 @@
     { group: '故事', items: [
       { id: 'incidents', name: 'Incidents That Taught Us', zh: '那些讓大家學會防備的事件' },
     ] },
+    { group: '接下來', items: [
+      { id: 'stay_updated', name: 'Updating Yourself', zh: '人類也要更新' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };
@@ -318,6 +341,7 @@
     ai_intro: APCS_LANGS,
     linear: APCS_LANGS,
     calculus: APCS_LANGS,
+    probability: APCS_LANGS,
     intro: [],   // 計算機概論不放程式
     security: [],   // 資訊安全也不放程式
   };
@@ -337,6 +361,7 @@
     discrete: ['definition', 'analogy', 'concept', 'frames', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     calculus: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
+    probability: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
   };
   // 計算機概論（童童定：照 BOPPPS 編排）：先猜猜看（guess）是前測，選了先不說對錯、接著標出這一頁的目標；試試看有一題是它的延伸，答完那一題才揭曉一開始猜得對不對。
   // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
@@ -377,7 +402,7 @@
   const codeTitle = (course) => CODE_TITLE[course] || '實作';
   // 那門課的講義頁另外要載的套件（相對網站根目錄）：線性代數、微積分用 KaTeX 排式子、用 JSXGraph 畫座標圖
   const MATH_VENDOR = { scripts: ['vendor/katex/katex.min.js', 'vendor/jsxgraph/jsxgraphcore.js'], styles: ['vendor/katex/katex.min.css', 'vendor/jsxgraph/jsxgraph.css'] };
-  const VENDOR = { linear: MATH_VENDOR, calculus: MATH_VENDOR };
+  const VENDOR = { linear: MATH_VENDOR, calculus: MATH_VENDOR, probability: MATH_VENDOR };
   const vendorOf = (course) => VENDOR[course] || { scripts: [], styles: [] };
   // 數學頁的一段文字切成一般文字和式子：$…$ 包起來的是 TeX（交給 KaTeX 排），要寫錢字號寫 \$
   function mathParts(s) {

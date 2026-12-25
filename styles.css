@@ -1379,6 +1379,7 @@ a.csie-course:hover { border-color: var(--accent); }
 .csie-course-title { margin: 6px 0 12px; font-size: 22px; }
 /* 資料結構小教室（classroom-view.js）：左目錄右講義，目錄跟著頁面固定在旁邊；手機目錄改成上面一排橫捲 */
 .cr-main { display: grid; grid-template-columns: 210px minmax(0, 1fr); }
+.cr-pager { display: none; }   /* 桌機用左邊的目錄，翻頁列只在手機出現 */
 .cr-nav { position: sticky; top: 64px; align-self: start; max-height: calc(100vh - 80px); overflow-y: auto; padding: 10px 8px 16px 0; border-right: 1px solid #d8cfbd; display: flex; flex-direction: column; gap: 4px; }
 .cr-group { margin: 10px 4px 2px; font-size: 12px; letter-spacing: .15em; color: var(--muted); }
 .cr-item { display: grid; text-align: left; border: 0; background: transparent; color: inherit; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
@@ -1498,7 +1499,7 @@ a.cr-item, a.cr-link { text-decoration: none; }
 /* 跳到引用或來源時，上面留出固定標題列的高度，才不會被蓋住；手機上標題列下面還有一排橫的目錄，要留更多 */
 .cr-sources li, .cr-cite { scroll-margin-top: 90px; }
 @media (max-width: 699px) {
-  .cr-sources li, .cr-cite { scroll-margin-top: 150px; }
+  .cr-sources li, .cr-cite { scroll-margin-top: 134px; }   /* 標題列 52px 加翻頁列 67px 是 119px，再留 15px */
   .cr-cite { padding: 6px 7px; margin-left: 2px; }   /* 手指按得到的大小 */
 }
 /* 線性代數的座標圖（JSXGraph）：正方形、寬度跟著欄寬；不能拖的圖不吃觸控，手指滑過去照常捲動 */
@@ -1509,8 +1510,19 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .stamp-link { cursor: pointer; } .stamp-link:hover, .stamp-link:focus-visible { filter: brightness(1.15); outline: 2px dashed #b3261e; outline-offset: 4px; }
 @media (max-width: 699px) {
   .cr-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  .cr-nav { top: 52px; z-index: 1; max-height: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid #d8cfbd; padding: 8px 0; background: var(--paper); }
-  .cr-group { display: none; } .cr-item { flex: none; }
+  /* 手機：目錄收進翻頁列。一列三格（上一頁｜這一頁的名字和第幾頁｜下一頁），按中間那一格，整份目錄從它正下方展開 */
+  .cr-pager { position: sticky; top: 52px; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; align-items: stretch; padding: 6px 0; background: var(--paper); border-bottom: 1px solid #d8cfbd; }
+  .cr-pager-step { display: grid; place-items: center; min-width: 68px; padding: 6px 8px; border: 1px solid #d8cfbd; border-radius: 8px; background: #fffdf8; color: inherit; font-size: 14px; text-decoration: none; white-space: nowrap; }
+  .cr-pager-step.off { opacity: .35; }
+  .cr-pager-now { display: grid; justify-items: center; gap: 1px; min-width: 0; padding: 5px 8px; border: 1px solid var(--accent); border-radius: 8px; background: #fffdf8; color: inherit; font: inherit; cursor: pointer; }
+  .cr-pager-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 15px; }
+  .cr-pager-now small { font-size: 12px; color: var(--muted); }
+  .cr-pager-now small::after { content: ' ▾'; } .cr-pager-now[aria-expanded="true"] small::after { content: ' ▴'; }
+  .cr-nav { display: none; }
+  .cr-nav.open { display: flex; position: fixed; left: 12px; right: 12px; z-index: 4; max-height: 62vh; overflow-y: auto; padding: 6px 8px 10px; border: 1px solid #d8cfbd; border-radius: 0 0 10px 10px; background: #fffdf8; box-shadow: 0 10px 24px rgba(0, 0, 0, .18); }
+  /* 展開的目錄以中文頁名為主，英文名放在下面當小字 */
+  .cr-nav.open .cr-item small { order: 1; font-size: 15px; font-weight: 700; color: inherit; } .cr-nav.open .cr-item span { order: 2; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .cr-nav.open .cr-item.on span { color: #e8eefc; } .cr-nav.open .cr-item { padding: 8px 10px; }
   .cr-body { padding: 12px 0 22px; }
   .csie-head { padding: 8px 16px; } .csie-main { padding: 14px 16px 40px; }
   .cr-page .cr-ops { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* 手機一列最多兩顆鈕 */

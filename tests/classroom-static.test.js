@@ -70,3 +70,18 @@ test('頁首的提醒：有寫 notice 的頁，靜態頁在標題後面有那段
     assert.ok(p.html.includes(notice.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')) && p.html.includes(`<time datetime="${notice.updated}">`), `${p.path} 少了提醒或日期`);
   }
 });
+
+test('窄螢幕的翻頁列：每一頁都有上一頁、這一頁的名字和第幾頁、下一頁；第一頁和最後一頁那一格是空的；跳過還沒寫好的頁', () => {
+  for (const p of pages) {
+    const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); if (!m || m[2] === 'index') continue;
+    const [, course, id] = m; const all = Classroom.TOC[course].flatMap(g => g.items); const ready = all.filter(it => Classroom.PAGES[course][it.id]);
+    const at = ready.findIndex(it => it.id === id); const item = ready[at];
+    const pager = p.html.match(/<div class="cr-pager">(.*?)<\/div><nav class="cr-nav" id="cr-nav">/s);
+    assert.ok(pager, `${p.path} 沒有翻頁列，或它沒有緊接在目錄前面`);
+    assert.ok(pager[1].includes(`<span class="cr-pager-name">${item.zh}</span><small>第 ${all.indexOf(item) + 1}／${all.length} 頁・目錄</small>`), `${p.path} 的頁名或頁數`);
+    assert.ok(pager[1].includes('<button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav">'), p.path);
+    const links = [...pager[1].matchAll(/<a class="cr-pager-step" href="([^"]+)"/g)].map(x => x[1]);
+    assert.deepStrictEqual(links, [ready[at - 1], ready[at + 1]].filter(Boolean).map(it => `${it.id}.html`), `${p.path} 的上一頁、下一頁`);
+    assert.strictEqual((pager[1].match(/cr-pager-step off/g) || []).length, 2 - links.length, p.path);
+  }
+});

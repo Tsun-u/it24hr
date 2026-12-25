@@ -195,14 +195,27 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
   return Classroom.lessonOrder(course, page.layout).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
 
+// 窄螢幕用的翻頁列（桌機不顯示）：上一頁｜這一頁的名字和第幾頁（按了展開整份目錄）｜下一頁。上一頁、下一頁跳過還沒寫好的頁
+function pager(course, current) {
+  const PAGES = Classroom.PAGES[course] || {};
+  const all = Classroom.TOC[course].flatMap(g => g.items); const ready = all.filter(it => PAGES[it.id]);
+  const at = ready.findIndex(it => it.id === current); const item = ready[at];
+  const step = (to, word, label) => (to
+    ? `<a class="cr-pager-step" href="${Classroom.href(course, course, to.id)}" aria-label="${label}：${esc(to.zh)}">${word}</a>`
+    : `<span class="cr-pager-step off" aria-hidden="true">${word}</span>`);
+  return tag('div', 'cr-pager', step(ready[at - 1], '‹ 上一頁', '上一頁')
+    + `<button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav">${text('span', 'cr-pager-name', item.zh)}${text('small', '', `第 ${all.indexOf(item) + 1}／${all.length} 頁・目錄`)}</button>`
+    + step(ready[at + 1], '下一頁 ›', '下一頁'));
+}
+
 // 講義頁左欄的目錄：寫好的是連結，準備中的不是
 function nav(course, current) {
   const PAGES = Classroom.PAGES[course] || {};
-  return tag('nav', 'cr-nav', Classroom.TOC[course].map(g => text('p', 'cr-group', g.group) + g.items.map((it) => {
+  return `<nav class="cr-nav" id="cr-nav">${Classroom.TOC[course].map(g => text('p', 'cr-group', g.group) + g.items.map((it) => {
     const inner = text('span', 'mono', it.name) + text('small', '', PAGES[it.id] ? it.zh : `${it.zh}・準備中`);
     if (!PAGES[it.id]) return tag('span', 'cr-item soon', inner);
     return `<a class="cr-item${it.id === current ? ' on' : ''}" href="${Classroom.href(course, course, it.id)}">${inner}</a>`;
-  }).join('')).join(''));
+  }).join('')).join('')}</nav>`;
 }
 
 // description 至少 20 字：「中文名（英文名）：」加上那頁的比喻；比喻太長就只取第一句
@@ -217,7 +230,7 @@ function lessonPage(c, it) {
   const html = [
     `<a class="csie-back" href="index.html">‹ ${esc(c.name)}</a>`,
     text('h2', 'csie-course-title', c.name),
-    tag('div', 'csie-room', tag('div', 'cr-main', nav(c.id, it.id)
+    tag('div', 'csie-room', tag('div', 'cr-main', pager(c.id, it.id) + nav(c.id, it.id)
       + tag('div', 'cr-body', tag('article', 'cr-page', [text('h3', 'cr-title', `${it.name}　${it.zh}`), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
   ].join('\n');
   return {

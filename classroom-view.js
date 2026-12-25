@@ -83,7 +83,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'intro', 'ai_intro', 'security'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'probability', 'intro', 'ai_intro', 'security'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -431,7 +431,7 @@
     const right = memo.guess === guess.answer;
     const box = h('div', 'cr-guess-recall');
     box.append(rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`),
-      rich('p', '', right ? `你選了 ${option(memo.guess)}，猜對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
+      rich('p', '', right ? `你選了 ${option(memo.guess)}，答對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
       rich('p', '', guess.why[memo.guess]), ...(right ? [] : [rich('p', '', guess.why[guess.answer])]));
     return box;
   };
@@ -572,7 +572,23 @@
   const savedLang = () => { try { return sessionStorage.getItem(LANG_KEY); } catch { return null; } };
   const saveLang = (v) => { try { sessionStorage.setItem(LANG_KEY, v); } catch { /* 無痕模式存不了就只記這一頁 */ } };
   // 講義頁（csie/<課>/<頁>.html）的右欄：把預先寫好的文字換成有圖、沙盒、追蹤器的互動版；左欄目錄是靜態頁產生的
+  // 窄螢幕的翻頁列（classroom-static.js 的 pager）：按中間那一格，整份目錄從它正下方展開；再按一次、按 Esc、按面板外面都會收起來
+  function wirePager() {
+    const button = document.querySelector('.cr-pager-now'); const list = document.getElementById('cr-nav');
+    if (!button || !list || button.dataset.wired) return;
+    button.dataset.wired = '1';
+    const set = (open) => {
+      button.setAttribute('aria-expanded', String(open)); list.classList.toggle('open', open);
+      if (!open) return;
+      list.style.top = `${Math.round(button.parentElement.getBoundingClientRect().bottom)}px`;   // 面板貼在翻頁列的下緣
+      const here = list.querySelector('.cr-item.on'); if (here) list.scrollTop = here.offsetTop - list.clientHeight / 2;   // 目前這一頁捲到中間
+    };
+    button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', (event) => { if (!event.target.closest('.cr-pager-now, #cr-nav')) set(false); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { set(false); button.focus(); } });
+  }
   function render(body, { course: c, page: id }) {
+    wirePager();
     course = c;
     body.replaceChildren(pageNode(id));
   }
