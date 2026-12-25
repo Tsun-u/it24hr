@@ -492,6 +492,14 @@
     const all = items(course); const ready = all.filter(it => (PAGES[course] || {})[it.id]); const at = ready.findIndex(it => it.id === id);
     return { prev: ready[at - 1], next: ready[at + 1], number: all.findIndex(it => it.id === id) + 1, total: all.length };
   };
+  // 想再深入：一門課讀完之後可以接著看的外部資源（公開的課程、書），列在那門課的目錄頁最下面。
+  // 每一筆只寫客觀的資訊：title 名稱、by 誰開的或誰寫的、note 有什麼內容和跟這門課的關係、url
+  const FURTHER = {
+    calculus: [
+      { title: '微積分（一）【字幕版】', by: '國立中興大學 李林滄老師・教師開放式課程', url: 'https://course.video.nchu.edu.tw/km/1090',
+        note: '17 支上課錄影，有字幕，免費公開。從函數、導數、微分的應用、積分，講到指數、對數、反三角函數和積分技巧。這門課的十頁先建立直覺；想把大一的微積分完整學一遍，可以接著看它。' },
+    ],
+  };
   // 一頁的名字：英文名加中文名；不放英文的課（數位素養）只有中文名
   const label = (it, gap = '　') => (it.name ? `${it.name}${gap}${it.zh}` : it.zh);
   // 短頁（layout: 'short'）的共用小工具。boldParts 把「前面**粗體**後面」切成 [{ text, bold }]；
@@ -585,7 +593,7 @@
     return parts.join('；');
   }
 
-  const api = { sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { FURTHER, sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

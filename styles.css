@@ -1388,6 +1388,11 @@ a.csie-course:hover { border-color: var(--accent); }
 .cr-item.soon { opacity: .55; cursor: default; }
 a.cr-item, a.cr-link { text-decoration: none; }
 .csie-group { margin: 18px 0 8px; font-size: 16px; }
+/* 課程目錄頁最下面的「想再深入」：一筆一張卡，名稱是連結，下面一行是誰開的、再一段說明 */
+.csie-further { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.csie-further li { display: grid; gap: 4px; padding: 12px 16px; border: 1px solid #d8cfbd; border-radius: 10px; background: #fffdf8; }
+.csie-further .cr-link { font-size: 17px; font-weight: 700; color: var(--accent); text-decoration: underline; }
+.csie-further small { color: var(--muted); } .csie-further p { margin: 2px 0 0; line-height: 1.7; }
 .cr-body { padding: 4px 0 26px 22px; }
 .cr-title { margin: 0 0 6px; font-size: 22px; }
 .cr-hook { font-size: 18px; font-weight: 700; }   /* 生活比喻是一句話的 Hook */

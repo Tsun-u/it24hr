@@ -18,9 +18,9 @@ test('CSIE 課程：入口加四區共十九門課，「從這裡開始」是計
   for (const c of C.COURSES) assert.ok(c.name && c.note, c.id);
 });
 
-test('CSIE 課程：目前可以讀的十二門，其他七門在目錄上標籌備中', () => {
-  assert.deepStrictEqual(C.COURSES.filter(c => c.ready).map(c => c.id), ['intro', 'programming', 'ds', 'algorithms', 'co', 'os', 'security', 'discrete', 'linear', 'calculus', 'probability', 'ai_intro']);
-  assert.deepStrictEqual(C.COURSES.filter(c => !c.ready).map(c => c.id), ['image_processing', 'network', 'iot', 'database', 'data_mining', 'machine_learning', 'generative_ai']);
+test('CSIE 課程：目前可以讀的十三門，其他六門在目錄上標籌備中', () => {
+  assert.deepStrictEqual(C.COURSES.filter(c => c.ready).map(c => c.id), ['intro', 'programming', 'ds', 'algorithms', 'co', 'os', 'security', 'discrete', 'linear', 'calculus', 'probability', 'ai_intro', 'data_mining']);
+  assert.deepStrictEqual(C.COURSES.filter(c => !c.ready).map(c => c.id), ['image_processing', 'network', 'iot', 'database', 'machine_learning', 'generative_ai']);
 });
 
 test('網址：#課程/頁 拆成課程和頁；沒有 # 是課程目錄', () => {

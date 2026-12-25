@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommender Systems　推薦系統｜資料探勘｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="推薦系統（Recommender Systems）：2006 年，Netflix 公開懸賞一百萬美元：誰能讓「猜你會給這部片幾顆星」比他們自己的系統準 10%，獎金就是誰的。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/data_mining/recommender.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/data_mining/recommender.html">
+<meta property="og:title" content="Recommender Systems　推薦系統｜資料探勘｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="推薦系統（Recommender Systems）：2006 年，Netflix 公開懸賞一百萬美元：誰能讓「猜你會給這部片幾顆星」比他們自己的系統準 10%，獎金就是誰的。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Recommender Systems 推薦系統","description":"推薦系統（Recommender Systems）：2006 年，Netflix 公開懸賞一百萬美元：誰能讓「猜你會給這部片幾顆星」比他們自己的系統準 10%，獎金就是誰的。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資料探勘","url":"https://tsun-u.github.io/it24hr/csie/data_mining/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/data_mining/recommender.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資料探勘</a>
+<h2 class="csie-course-title">資料探勘</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="evaluation.html" aria-label="上一頁：找到的規律是真的嗎">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">推薦系統</span><small>第 13／13 頁・目錄</small></button><span class="cr-pager-step off" aria-hidden="true">下一頁 ›</span></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・先看懂資料</p><a class="cr-item" href="overview.html"><span class="mono">Data Mining</span><small>資料探勘在做什麼</small></a><a class="cr-item" href="data_quality.html"><span class="mono">Knowing Your Data</span><small>資料長什麼樣子</small></a><a class="cr-item" href="preprocessing.html"><span class="mono">Preprocessing</span><small>資料前處理</small></a><a class="cr-item" href="similarity.html"><span class="mono">Similarity</span><small>相似度與距離</small></a><p class="cr-group">基礎篇・找規律</p><a class="cr-item" href="association.html"><span class="mono">Association Rules</span><small>關聯規則</small></a><a class="cr-item" href="apriori.html"><span class="mono">Apriori</span><small>找出常一起出現的組合</small></a><a class="cr-item" href="kmeans.html"><span class="mono">k-means Clustering</span><small>分群：k-means</small></a><a class="cr-item" href="hierarchical.html"><span class="mono">Hierarchical Clustering</span><small>階層式分群與分幾群</small></a><a class="cr-item" href="anomaly.html"><span class="mono">Anomaly Detection</span><small>異常偵測</small></a><p class="cr-group">基礎篇・學會分類</p><a class="cr-item" href="decision_tree.html"><span class="mono">Decision Tree</span><small>決策樹</small></a><a class="cr-item" href="knn_bayes.html"><span class="mono">k-NN &amp; Naive Bayes</span><small>k 最近鄰與單純貝氏</small></a><a class="cr-item" href="evaluation.html"><span class="mono">Evaluation</span><small>找到的規律是真的嗎</small></a><a class="cr-item on" href="recommender.html"><span class="mono">Recommender Systems</span><small>推薦系統</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Recommender Systems　推薦系統</h3>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">2006 年，Netflix 公開懸賞一百萬美元：誰能讓「猜你會給這部片幾顆星」比他們自己的系統準 10%，獎金就是誰的。全世界的研究者花了將近三年，才有隊伍做到。猜一個人喜不喜歡一部片，為什麼這麼難？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>這門課學過的東西，這一頁幾乎都用得上：把人變成一串數字、量誰跟誰像、找最近的鄰居、最後檢查猜得準不準。</p><p>先想想看：你給兩部動作片 5 分和 4 分，給兩部愛情片 1 分和 2 分。小華給這四部片 5、5、1、1 分，小美給 1、2、5、4 分。現在有一部新片，小華給 5 分，小美給 1 分。你覺得自己會給幾分？你比較相信誰的分數？為什麼？</p><blockquote class="cr-quote">這一頁要學會的事：推薦系統最基本的做法叫協同過濾。先找出過去評分跟你相近的人，再用他們對一樣東西的評分，猜你會不會喜歡。要聽幾個人的、聽誰的，會決定猜得準不準。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>推薦系統（recommender system）要回答的問題是：這個人還沒看過（買過、聽過）的東西裡，哪些他最可能喜歡？手上的資料是一張很大的表：一列是一個人，一欄是一樣東西，格子裡是評分或有沒有看過。這張表絕大部分是空的，推薦就是在猜空格。</p><p>協同過濾（collaborative filtering）：不去分析影片的內容，只看大家的評分。以使用者為主的做法分兩步。第一步，把每個人的評分當成一個向量，算出誰跟你最像。第二步，拿這些人對某部片的評分取平均（通常愈像的人份量愈重），當成你的預測分數。這就是 k 最近鄰用在評分表上。 <a class="cr-link cr-see" href="similarity.html" target="_blank" rel="noopener">→ 相似度與距離</a><a class="cr-link cr-see" href="knn_bayes.html" target="_blank" rel="noopener">→ k 最近鄰與單純貝氏</a></p><p>也可以反過來，以物品為主：找出「喜歡這部片的人，通常也喜歡哪些片」，你看了其中一部，就推薦其他幾部。購物網站的「買了這個的人也買了」多半是這一種，因為商品之間的關係比人的口味穩定。</p><p>另一條路叫以內容為主的推薦（content-based）：看東西本身的特徵（類型、導演、演員、關鍵字），推薦跟你喜歡過的東西相似的。它不需要別人的評分，新上架的東西也能推薦，但只會推薦跟你看過的很像的東西。</p><p>協同過濾有幾個天生的難處。新使用者、新影片沒有任何評分，無從比較，這叫冷啟動（cold start）。表太空，兩個人共同看過的片常常只有一兩部，算出來的相似度不可靠。熱門的東西評分多、容易被推薦，愈推薦愈熱門，冷門的好東西出不了頭。</p><p>預測準不準，常用均方根誤差（RMSE）來量：每一個預測跟真正的分數相減、平方、取平均，再開根號。Netflix 那場比賽比的就是它：公開了大約一億筆評分（大約 48 萬位使用者、一萬七千多部影片）；Netflix 自己的系統在這份資料上的 RMSE 是 0.9514，目標是再降低 10%。 <a class="cr-link cr-see" href="evaluation.html" target="_blank" rel="noopener">→ 找到的規律是真的嗎</a><span class="cr-cites"><a class="cr-cite" id="cite-spectrum" href="#src-spectrum" aria-label="資料來源 1">[1]</a><a class="cr-cite" id="cite-bennett" href="#src-bennett" aria-label="資料來源 2">[2]</a><a class="cr-cite" id="cite-narayanan" href="#src-narayanan" aria-label="資料來源 3">[3]</a></span></p><p>評分資料即使拿掉姓名，也不一定匿名。兩位研究者示範過：只要知道一個人少數幾部片的評分和大概的日期，就可能從那份公開的資料裡認出他。Netflix 原本要辦第二屆比賽，2010 年在美國聯邦貿易委員會關切和一件訴訟之後取消了。 <a class="cr-link cr-see" href="../security/personal_data.html" target="_blank" rel="noopener">→ 你的資料怎麼流出去的</a><span class="cr-cites"><a class="cr-cite" href="#src-narayanan" aria-label="資料來源 3">[3]</a><a class="cr-cite" id="cite-ap2010" href="#src-ap2010" aria-label="資料來源 4">[4]</a></span></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>推薦系統知道你喜歡什麼</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只知道你做過什麼：看了、按了讚、看到一半關掉。從這些紀錄去猜，猜的是「跟你有類似紀錄的人」通常喜歡什麼。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>參考的人越多，猜得越準</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>把口味跟你相反的人也算進來，平均會被拉往中間。要挑跟你像的人，而且不能只挑一個。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>預測分數最準的方法，就是最好的推薦系統</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>Netflix 那場比賽的冠軍做法沒有整套上線：多出來的準確度，不值得把它搬進正式系統的工程代價。Netflix 用的是比賽早期就出現的兩種方法，後來的重心也不再是猜星星。</span><span class="cr-cites"><a class="cr-cite" id="cite-amatriain" href="#src-amatriain" aria-label="資料來源 5">[5]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>比賽的冠軍遙遙領先</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>2009 年有兩隊的成績一樣，都超過了 10% 的門檻。冠軍隊只是早交了不到半小時。將近三年的比賽，最後由繳交的時間決定。</span><span class="cr-cites"><a class="cr-cite" id="cite-ap2009" href="#src-ap2009" aria-label="資料來源 6">[6]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>推薦給我的，就是對我最好的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>系統被設定成要讓某個數字變大：可能是點擊，可能是觀看時間，可能是營收。這個數字跟「對你好」不一定是同一件事。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：你的評分是 (5, 4, 1, 2)，小華是 (5, 5, 1, 1)，小美是 (1, 2, 5, 4)。用餘弦相似度，誰跟你比較像？</p><ol class="cr-steps"><li><div class="cr-lines">你的長度：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>25</mn><mo>+</mo><mn>16</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn></mrow></msqrt><mo>=</mo><msqrt><mn>46</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{25 + 16 + 1 + 4} = \sqrt{46}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1744em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8656em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span></span></span><span style="top:-2.8256em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1744em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">46</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span></div><p class="cr-step-why">四個分數各自平方、加起來、開根號。</p></li><li><div class="cr-lines">小華：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>25</mn><mo>+</mo><mn>20</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mrow><msqrt><mn>46</mn></msqrt><mo>×</mo><msqrt><mn>52</mn></msqrt></mrow></mfrac></mstyle><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>48</mn><msqrt><mn>2392</mn></msqrt></mfrac></mstyle><mo>≈</mo><mn>0.98</mn></mrow><annotation encoding="application/x-tex">\dfrac{25 + 20 + 1 + 2}{\sqrt{46} \times \sqrt{52}} = \dfrac{48}{\sqrt{2392}} \approx 0.98</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.2514em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.2028em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">46</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">52</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.2514em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.2028em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">2392</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">48</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.98</span></span></span></span></div><p class="cr-step-why">分子是對應的分數相乘再相加；小華的長度是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>25</mn><mo>+</mo><mn>25</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{25 + 25 + 1 + 1}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1744em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8656em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-2.8256em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1744em;"><span></span></span></span></span></span></span></span></span>。</p></li><li><div class="cr-lines">小美：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>5</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>5</mn><mo>+</mo><mn>8</mn></mrow><mrow><msqrt><mn>46</mn></msqrt><mo>×</mo><msqrt><mn>46</mn></msqrt></mrow></mfrac></mstyle><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>26</mn><mn>46</mn></mfrac></mstyle><mo>≈</mo><mn>0.57</mn></mrow><annotation encoding="application/x-tex">\dfrac{5 + 8 + 5 + 8}{\sqrt{46} \times \sqrt{46}} = \dfrac{26}{46} \approx 0.57</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.2514em;vertical-align:-0.93em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.2028em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">46</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">46</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">8</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.93em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">46</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">26</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.57</span></span></span></span></div><p class="cr-step-why">小美的長度剛好也是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>46</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{46}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">46</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span></span></span></span>。</p></li></ol><p class="cr-example-answer">小華 0.98，小美 0.57，小華跟你像得多。另外兩位，阿傑是 0.98、小玲是 0.68。</p></div><div class="cr-example"><p class="cr-sub">例題 2：新片的分數是小華 5、小美 1、阿傑 4、小玲 2。分別用「所有人的平均」和「最像的 2 位的平均」猜你的分數。</p><ol class="cr-steps"><li><div class="cr-lines">所有人：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>5</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>2</mn></mrow><mn>4</mn></mfrac></mstyle><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\dfrac{5 + 1 + 4 + 2}{4} = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></div><p class="cr-step-why">四個人不分親疏，直接平均。</p></li><li><div class="cr-lines">最像的 2 位（小華、阿傑）：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>5</mn><mo>+</mo><mn>4</mn></mrow><mn>2</mn></mfrac></mstyle><mo>=</mo><mn>4.5</mn></mrow><annotation encoding="application/x-tex">\dfrac{5 + 4}{2} = 4.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4.5</span></span></span></span></div><p class="cr-step-why">只聽相似度最高的兩位。</p></li></ol><p class="cr-example-answer">所有人的平均是 3 分，最像的 2 位是 4.5 分。你後來給了 4 分，後者差 0.5 分，前者差 1 分。</p></div><div class="cr-example"><p class="cr-sub">例題 3：一個系統對三部片的預測是 4.5、3、2 分，實際的評分是 4、5、2 分。均方根誤差是多少？</p><ol class="cr-steps"><li><div class="cr-lines">每一個的誤差：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn></mrow><annotation encoding="application/x-tex">0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0.5</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">-2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">2</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></div><p class="cr-step-why">預測減掉實際。</p></li><li><div class="cr-lines">平方後取平均：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>0.25</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>0</mn></mrow><mn>3</mn></mfrac></mstyle><mo>≈</mo><mn>1.42</mn></mrow><annotation encoding="application/x-tex">\dfrac{0.25 + 4 + 0}{3} \approx 1.42</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">0.25</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.42</span></span></span></span></div><p class="cr-step-why">平方之後，差得多的那一個影響特別大。</p></li><li><div class="cr-lines">開根號：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mn>1.42</mn></msqrt><mo>≈</mo><mn>1.19</mn></mrow><annotation encoding="application/x-tex">\sqrt{1.42} \approx 1.19</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1.04em;vertical-align:-0.1328em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9072em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord">1.42</span></span></span><span style="top:-2.8672em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
+c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14
+c0,-2,0.3,-3.3,1,-4c1.3,-2.7,23.83,-20.7,67.5,-54
+c44.2,-33.3,65.8,-50.3,66.5,-51c1.3,-1.3,3,-2,5,-2c4.7,0,8.7,3.3,12,10
+s173,378,173,378c0.7,0,35.3,-71,104,-213c68.7,-142,137.5,-285,206.5,-429
+c69,-144,104.5,-217.7,106.5,-221
+l0 -0
+c5.3,-9.3,12,-14,20,-14
+H400000v40H845.2724
+s-225.272,467,-225.272,467s-235,486,-235,486c-2.7,4.7,-9,7,-19,7
+c-6,0,-10,-1,-12,-3s-194,-422,-194,-422s-65,47,-65,47z
+M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1328em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.19</span></span></span></span></div><p class="cr-step-why">單位回到「分」。</p></li></ol><p class="cr-example-answer">大約 1.19 分。三個預測裡有兩個很準，但差了 2 分的那一個把整體拉高了。因為先平方再平均，錯得離譜的預測會被特別放大。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 同樣的評分表，改成問最像的 3 位（小華、阿傑、小玲，新片的分數是 5、4、2）。預測是幾分？比問最像的 2 位準嗎？（你後來給 4 分）</p><ol class="cr-try-opts"><li>約 3.67 分，這一次比問 2 位準一點</li><li>4.5 分，一樣準</li><li>4 分，剛好全對</li><li>3 分，比較不準</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 一位今天才註冊、還沒給過任何評分的新使用者，協同過濾為什麼很難替他推薦？</p><ol class="cr-try-opts"><li>沒有他的評分，算不出他跟誰像</li><li>他的電腦太舊</li><li>影片的資料不夠多</li><li>其他使用者太少</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 「買了這本書的人，也買了那本書」這種推薦，是哪一種做法？</p><ol class="cr-try-opts"><li>以物品為主的協同過濾</li><li>以內容為主的推薦</li><li>決策樹</li><li>異常偵測</li></ol></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+
+/* 餘弦相似度：兩個人對四部片的評分，方向有多接近 */
+double cosine(double a[], double b[]) {
+    double dot = 0, length_a = 0, length_b = 0;
+    for (int i = 0; i &lt; 4; i++) {
+        dot += a[i] * b[i];
+        length_a += a[i] * a[i];
+        length_b += b[i] * b[i];
+    }
+    return dot / (sqrt(length_a) * sqrt(length_b));
+}
+
+int main(void) {
+    double you[4] = {5, 4, 1, 2};
+    const char *names[4] = {&quot;hua&quot;, &quot;mei&quot;, &quot;jie&quot;, &quot;ling&quot;};
+    double seen[4][4] = {{5, 5, 1, 1}, {1, 2, 5, 4}, {4, 4, 2, 2}, {3, 1, 4, 5}};
+    double fresh[4] = {5, 1, 4, 2};   /* 每個人給新片的分數 */
+    double alike[4];
+
+    for (int i = 0; i &lt; 4; i++) {
+        alike[i] = cosine(you, seen[i]);
+        printf(&quot;%s: similarity %.2f\n&quot;, names[i], alike[i]);
+    }
+
+    /* 問所有人：直接平均 */
+    double everyone = 0;
+    for (int i = 0; i &lt; 4; i++) everyone += fresh[i] / 4;
+
+    /* 問最像的 2 位：找出相似度最高的兩個人，取他們的平均 */
+    int first = 0, second = -1;
+    for (int i = 1; i &lt; 4; i++) {
+        if (alike[i] &gt; alike[first]) first = i;
+    }
+    for (int i = 0; i &lt; 4; i++) {
+        if (i != first &amp;&amp; (second &lt; 0 || alike[i] &gt; alike[second])) second = i;
+    }
+    printf(&quot;ask everyone: %.2f\n&quot;, everyone);
+    printf(&quot;ask top 2: %.2f\n&quot;, (fresh[first] + fresh[second]) / 2);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// 餘弦相似度：兩個人對四部片的評分，方向有多接近
+double cosine(const std::vector&lt;double&gt;&amp; a, const std::vector&lt;double&gt;&amp; b) {
+    double dot = 0, lengthA = 0, lengthB = 0;
+    for (size_t i = 0; i &lt; a.size(); i++) {
+        dot += a[i] * b[i];
+        lengthA += a[i] * a[i];
+        lengthB += b[i] * b[i];
+    }
+    return dot / (std::sqrt(lengthA) * std::sqrt(lengthB));
+}
+
+int main() {
+    std::vector&lt;double&gt; you = {5, 4, 1, 2};
+    std::vector&lt;std::string&gt; names = {&quot;hua&quot;, &quot;mei&quot;, &quot;jie&quot;, &quot;ling&quot;};
+    std::vector&lt;std::vector&lt;double&gt;&gt; seen = {{5, 5, 1, 1}, {1, 2, 5, 4}, {4, 4, 2, 2}, {3, 1, 4, 5}};
+    std::vector&lt;double&gt; fresh = {5, 1, 4, 2};   // 每個人給新片的分數
+    std::vector&lt;double&gt; alike(4);
+
+    for (int i = 0; i &lt; 4; i++) {
+        alike[i] = cosine(you, seen[i]);
+        std::printf(&quot;%s: similarity %.2f\n&quot;, names[i].c_str(), alike[i]);
+    }
+
+    // 問所有人：直接平均
+    double everyone = 0;
+    for (double score : fresh) everyone += score / 4;
+
+    // 問最像的 2 位：找出相似度最高的兩個人，取他們的平均
+    int first = 0, second = -1;
+    for (int i = 1; i &lt; 4; i++) {
+        if (alike[i] &gt; alike[first]) first = i;
+    }
+    for (int i = 0; i &lt; 4; i++) {
+        if (i != first &amp;&amp; (second &lt; 0 || alike[i] &gt; alike[second])) second = i;
+    }
+    std::printf(&quot;ask everyone: %.2f\n&quot;, everyone);
+    std::printf(&quot;ask top 2: %.2f\n&quot;, (fresh[first] + fresh[second]) / 2);
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    // 餘弦相似度：兩個人對四部片的評分，方向有多接近
+    static double cosine(double[] a, double[] b) {
+        double dot = 0, lengthA = 0, lengthB = 0;
+        for (int i = 0; i &lt; a.length; i++) {
+            dot += a[i] * b[i];
+            lengthA += a[i] * a[i];
+            lengthB += b[i] * b[i];
+        }
+        return dot / (Math.sqrt(lengthA) * Math.sqrt(lengthB));
+    }
+
+    public static void main(String[] args) {
+        double[] you = {5, 4, 1, 2};
+        String[] names = {&quot;hua&quot;, &quot;mei&quot;, &quot;jie&quot;, &quot;ling&quot;};
+        double[][] seen = {{5, 5, 1, 1}, {1, 2, 5, 4}, {4, 4, 2, 2}, {3, 1, 4, 5}};
+        double[] fresh = {5, 1, 4, 2};   // 每個人給新片的分數
+        double[] alike = new double[4];
+
+        for (int i = 0; i &lt; 4; i++) {
+            alike[i] = cosine(you, seen[i]);
+            System.out.printf(&quot;%s: similarity %.2f%n&quot;, names[i], alike[i]);
+        }
+
+        // 問所有人：直接平均
+        double everyone = 0;
+        for (double score : fresh) everyone += score / 4;
+
+        // 問最像的 2 位：找出相似度最高的兩個人，取他們的平均
+        int first = 0, second = -1;
+        for (int i = 1; i &lt; 4; i++) {
+            if (alike[i] &gt; alike[first]) first = i;
+        }
+        for (int i = 0; i &lt; 4; i++) {
+            if (i != first &amp;&amp; (second &lt; 0 || alike[i] &gt; alike[second])) second = i;
+        }
+        System.out.printf(&quot;ask everyone: %.2f%n&quot;, everyone);
+        System.out.printf(&quot;ask top 2: %.2f%n&quot;, (fresh[first] + fresh[second]) / 2);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">import math
+
+
+def cosine(a, b):
+    &quot;&quot;&quot;餘弦相似度：兩個人對四部片的評分，方向有多接近&quot;&quot;&quot;
+    dot = sum(x * y for x, y in zip(a, b))
+    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))
+
+
+you = [5, 4, 1, 2]
+# 每個人：名字、對四部片的評分、給新片的分數
+others = [(&quot;hua&quot;, [5, 5, 1, 1], 5), (&quot;mei&quot;, [1, 2, 5, 4], 1), (&quot;jie&quot;, [4, 4, 2, 2], 4), (&quot;ling&quot;, [3, 1, 4, 5], 2)]
+
+alike = {name: cosine(you, seen) for name, seen, _ in others}
+for name, score in alike.items():
+    print(f&quot;{name}: similarity {score:.2f}&quot;)
+
+# 問所有人：直接平均
+everyone = sum(fresh for _, _, fresh in others) / len(others)
+
+# 問最像的 2 位：照相似度由高到低排，取前兩位的平均
+ranked = sorted(others, key=lambda person: alike[person[0]], reverse=True)
+top_two = sum(fresh for _, _, fresh in ranked[:2]) / 2
+
+print(f&quot;ask everyone: {everyone:.2f}&quot;)
+print(f&quot;ask top 2: {top_two:.2f}&quot;)</pre><p class="cr-out mono">輸出：hua: similarity 0.98
+mei: similarity 0.57
+jie: similarity 0.98
+ling: similarity 0.68
+ask everyone: 3.00
+ask top 2: 4.50</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>影音和音樂平台：首頁的每一排、下一首自動播什麼，都是推薦系統排出來的。</li><li>購物網站：「買了這個的人也買了」「你可能也喜歡」，用的是物品之間一起被買的紀錄。</li><li>社群平台和新聞：你看到哪些貼文、哪些新聞排在前面，是照「你可能會停下來看」的預測排的。</li><li>徵才、交友、找房子：把人跟工作、人跟人、人跟房子配在一起，也是同一類問題；配得好不好，影響比選一部電影大得多。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">因為手上的線索少得可憐。每個人看過的片，只是所有影片裡的一點點；新上架的片沒有人評過分；同一個人的口味還會變。能做的是找出口味跟你相近的人，看他們給這部片幾分。聽太多人，口味不同的會把答案拉偏；只聽一個人，又太看他個人的偏好。那場比賽最後的冠軍把上百種方法疊在一起才擠出 10%，而 Netflix 並沒有把整套搬上線：為了那一點點準確度，要付的工程代價太大，而且「猜星星猜得準」跟「讓人找到想看的片」不是同一件事。推薦是猜，不是知道。下次看到「為你推薦」，可以想一想：它是拿誰來猜我的？它想讓我看到適合的，還是只想讓我多看一點？</p></section>
+<section class="cr-sec"><h4>資料來源</h4><ol class="cr-sources"><li id="src-spectrum"><a class="cr-link" href="https://spectrum.ieee.org/the-million-dollar-programming-prize" target="_blank" rel="noopener">Bell、Bennett、Koren、Volinsky〈The Million Dollar Programming Prize〉，IEEE Spectrum，2009 年 5 月（英文）</a><a class="cr-cite-back" href="#cite-spectrum" aria-label="回到第一次引用的地方">↩</a></li><li id="src-bennett"><a class="cr-link" href="https://www.cs.uic.edu/~liub/KDD-cup-2007/NetflixPrize-description.pdf" target="_blank" rel="noopener">Bennett、Lanning〈The Netflix Prize〉，KDD Cup and Workshop 2007（英文）</a><a class="cr-cite-back" href="#cite-bennett" aria-label="回到第一次引用的地方">↩</a></li><li id="src-narayanan"><a class="cr-link" href="https://arxiv.org/abs/cs/0610105" target="_blank" rel="noopener">Narayanan、Shmatikov〈How To Break Anonymity of the Netflix Prize Dataset〉，arXiv cs/0610105，2006 年（英文）</a><a class="cr-cite-back" href="#cite-narayanan" aria-label="回到第一次引用的地方">↩</a></li><li id="src-ap2010"><a class="cr-link" href="https://www.nbcnews.com/news/amp/wbna35841301" target="_blank" rel="noopener">美聯社〈Privacy issues nix Netflix movie-picking contest〉，NBC News 刊登，2010 年 3 月 12 日（英文）</a><a class="cr-cite-back" href="#cite-ap2010" aria-label="回到第一次引用的地方">↩</a></li><li id="src-amatriain"><a class="cr-link" href="https://www.kdd.org/exploration_files/V14-02-05-Amatriain.pdf" target="_blank" rel="noopener">Amatriain〈Mining Large Streams of User Data for Personalized Recommendations〉，SIGKDD Explorations 14(2)，2012 年（英文）</a><a class="cr-cite-back" href="#cite-amatriain" aria-label="回到第一次引用的地方">↩</a></li><li id="src-ap2009"><a class="cr-link" href="https://www.nbcnews.com/id/wbna32956119" target="_blank" rel="noopener">美聯社 2009 年 9 月 21 日關於 Netflix Prize 頒獎的報導，NBC News 刊登（英文）</a><a class="cr-cite-back" href="#cite-ap2009" aria-label="回到第一次引用的地方">↩</a></li><li id="src-witten"><a class="cr-link" href="https://shop.elsevier.com/books/data-mining/witten/978-0-443-15888-9" target="_blank" rel="noopener">Witten 等，《Data Mining: Practical Machine Learning Tools and Techniques》第 5 版，Elsevier 的書籍頁（英文）</a><a class="cr-cite-back" href="#cite-witten" aria-label="回到第一次引用的地方">↩</a></li><li id="src-weka"><a class="cr-link" href="https://ml.cms.waikato.ac.nz/weka/" target="_blank" rel="noopener">Weka 官方網站，紐西蘭懷卡托大學（英文）</a><a class="cr-cite-back" href="#cite-weka" aria-label="回到第一次引用的地方">↩</a></li><li id="src-wekamooc"><a class="cr-link" href="https://ml.cms.waikato.ac.nz/weka/mooc/dataminingwithweka/" target="_blank" rel="noopener">「Data Mining with Weka」課程教材，紐西蘭懷卡托大學（英文）</a><a class="cr-cite-back" href="#cite-wekamooc" aria-label="回到第一次引用的地方">↩</a></li><li id="src-han"><a class="cr-link" href="https://shop.elsevier.com/books/data-mining/han/978-0-12-811760-6" target="_blank" rel="noopener">Han、Pei、Tong，《Data Mining: Concepts and Techniques》第 4 版，Elsevier 的書籍頁（英文）</a><a class="cr-cite-back" href="#cite-han" aria-label="回到第一次引用的地方">↩</a></li><li id="src-hanzh"><a class="cr-link" href="https://www.tenlong.com.tw/products/9789863784470" target="_blank" rel="noopener">《資料探勘》第 4 版（郝沛毅編譯，高立圖書），天瓏網路書店的書籍頁</a><a class="cr-cite-back" href="#cite-hanzh" aria-label="回到第一次引用的地方">↩</a></li><li id="src-tan"><a class="cr-link" href="https://www-users.cse.umn.edu/~kumar001/dmbook/index.php" target="_blank" rel="noopener">Tan、Steinbach、Karpatne、Kumar，《Introduction to Data Mining》第 2 版，作者的書籍網站（英文）</a><a class="cr-cite-back" href="#cite-tan" aria-label="回到第一次引用的地方">↩</a></li><li id="src-htlin"><a class="cr-link" href="https://www.csie.ntu.edu.tw/~htlin/mooc/" target="_blank" rel="noopener">林軒田老師的線上課程頁（兩門課的投影片與影片連結），臺灣大學資訊工程學系（英文頁面，中文授課）</a><a class="cr-cite-back" href="#cite-htlin" aria-label="回到第一次引用的地方">↩</a></li><li id="src-foundations"><a class="cr-link" href="https://www.youtube.com/playlist?list=PLXVfgk9fNX2I7tB6oIINGBmW50rrmFTqf" target="_blank" rel="noopener">林軒田「機器學習基石」播放清單，YouTube</a><a class="cr-cite-back" href="#cite-foundations" aria-label="回到第一次引用的地方">↩</a></li><li id="src-techniques"><a class="cr-link" href="https://www.youtube.com/playlist?list=PLXVfgk9fNX2IQOYPmqjqWsNUFl2kpk1U2" target="_blank" rel="noopener">林軒田「機器學習技法」播放清單，YouTube</a><a class="cr-cite-back" href="#cite-techniques" aria-label="回到第一次引用的地方">↩</a></li></ol></section>
+<section class="cr-sec"><h4>課外補充</h4><p>想再深入：這門課只帶到每一種方法的想法和最小的例子。想把公式、演算法和實作補齊，下面是幾本大學資料探勘課常用的書，和一門公開的線上課程。</p><p>想邊學邊動手、先不寫程式：Witten、Frank、Hall、Pal、Foulds 合著的《Data Mining: Practical Machine Learning Tools and Techniques》（第 5 版，2025 年，英文）。它搭配的軟體 Weka 是開放原始碼的，用滑鼠點選就能跑這門課講到的大部分方法。紐西蘭懷卡托大學也把配套課程「Data Mining with Weka」的投影片和影片公開在網路上（英文）。 <span class="cr-cites"><a class="cr-cite" id="cite-witten" href="#src-witten" aria-label="資料來源 7">[7]</a><a class="cr-cite" id="cite-weka" href="#src-weka" aria-label="資料來源 8">[8]</a><a class="cr-cite" id="cite-wekamooc" href="#src-wekamooc" aria-label="資料來源 9">[9]</a></span></p><p>想把概念和演算法完整學一遍：Han、Pei、Tong 合著的《Data Mining: Concepts and Techniques》（第 4 版，英文），很多大學拿它當課本。這本有正體中文版《資料探勘》（郝沛毅編譯，高立圖書，2025 年）。 <span class="cr-cites"><a class="cr-cite" id="cite-han" href="#src-han" aria-label="資料來源 10">[10]</a><a class="cr-cite" id="cite-hanzh" href="#src-hanzh" aria-label="資料來源 11">[11]</a></span></p><p>另一本常見的入門教科書是 Tan、Steinbach、Karpatne、Kumar 合著的《Introduction to Data Mining》（第 2 版，英文）。 <span class="cr-cites"><a class="cr-cite" id="cite-tan" href="#src-tan" aria-label="資料來源 12">[12]</a></span></p><p>想看中文的上課影片：臺灣大學林軒田老師的「機器學習基石」和「機器學習技法」，兩門課的錄影都公開在 YouTube，投影片在老師的網頁上。基石從「機器能不能學」講到分類、過度配適和驗證，技法接著講決策樹、隨機森林這些方法，正好接在這門課的第三組後面。 <span class="cr-cites"><a class="cr-cite" id="cite-htlin" href="#src-htlin" aria-label="資料來源 13">[13]</a><a class="cr-cite" id="cite-foundations" href="#src-foundations" aria-label="資料來源 14">[14]</a><a class="cr-cite" id="cite-techniques" href="#src-techniques" aria-label="資料來源 15">[15]</a></span></p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/data_mining/anomaly.js"></script>
+<script src="../../classroom/data_mining/apriori.js"></script>
+<script src="../../classroom/data_mining/association.js"></script>
+<script src="../../classroom/data_mining/data_quality.js"></script>
+<script src="../../classroom/data_mining/decision_tree.js"></script>
+<script src="../../classroom/data_mining/evaluation.js"></script>
+<script src="../../classroom/data_mining/hierarchical.js"></script>
+<script src="../../classroom/data_mining/kmeans.js"></script>
+<script src="../../classroom/data_mining/knn_bayes.js"></script>
+<script src="../../classroom/data_mining/overview.js"></script>
+<script src="../../classroom/data_mining/preprocessing.js"></script>
+<script src="../../classroom/data_mining/recommender.js"></script>
+<script src="../../classroom/data_mining/similarity.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

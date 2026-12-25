@@ -278,6 +278,9 @@ function coursePage(c) {
       const inner = text('strong', '', Classroom.label(it)) + text('small', '', PAGES[it.id] ? '開始讀' : '準備中');
       return PAGES[it.id] ? `<a class="csie-course" href="${it.id}.html">${inner}</a>` : tag('div', 'csie-course soon', inner);
     }).join(''))),
+    // 想再深入：這門課讀完可以接著看的外部資源（有登記才出現），連結開新分頁
+    ...(Classroom.FURTHER[c.id] ? [text('h3', 'csie-group', '想再深入') + tag('ul', 'csie-further', Classroom.FURTHER[c.id].map(({ title, by, note, url }) => tag('li', '',
+      `<a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>${text('small', '', by)}${text('p', '', note)}`)).join(''))] : []),
   ].join('\n');
   return {
     path: `csie/${c.id}/index.html`, title: `${c.name}｜CSIE 課程｜IT24hr`, description: `${c.name}的互動講義：${c.note}`, html, type: 'website',

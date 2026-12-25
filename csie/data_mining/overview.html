@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Mining　資料探勘在做什麼｜資料探勘｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="資料探勘在做什麼（Data Mining）：有個流傳了三十年的故事：一家超市分析發票，發現買尿布的人常常順手買啤酒，於是把這兩樣東西擺在一起，業績大增。這個故事是真的嗎？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/data_mining/overview.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/data_mining/overview.html">
+<meta property="og:title" content="Data Mining　資料探勘在做什麼｜資料探勘｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="資料探勘在做什麼（Data Mining）：有個流傳了三十年的故事：一家超市分析發票，發現買尿布的人常常順手買啤酒，於是把這兩樣東西擺在一起，業績大增。這個故事是真的嗎？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Data Mining 資料探勘在做什麼","description":"資料探勘在做什麼（Data Mining）：有個流傳了三十年的故事：一家超市分析發票，發現買尿布的人常常順手買啤酒，於是把這兩樣東西擺在一起，業績大增。這個故事是真的嗎？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資料探勘","url":"https://tsun-u.github.io/it24hr/csie/data_mining/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/data_mining/overview.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資料探勘</a>
+<h2 class="csie-course-title">資料探勘</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><span class="cr-pager-step off" aria-hidden="true">‹ 上一頁</span><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">資料探勘在做什麼</span><small>第 1／13 頁・目錄</small></button><a class="cr-pager-step" href="data_quality.html" aria-label="下一頁：資料長什麼樣子">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・先看懂資料</p><a class="cr-item on" href="overview.html"><span class="mono">Data Mining</span><small>資料探勘在做什麼</small></a><a class="cr-item" href="data_quality.html"><span class="mono">Knowing Your Data</span><small>資料長什麼樣子</small></a><a class="cr-item" href="preprocessing.html"><span class="mono">Preprocessing</span><small>資料前處理</small></a><a class="cr-item" href="similarity.html"><span class="mono">Similarity</span><small>相似度與距離</small></a><p class="cr-group">基礎篇・找規律</p><a class="cr-item" href="association.html"><span class="mono">Association Rules</span><small>關聯規則</small></a><a class="cr-item" href="apriori.html"><span class="mono">Apriori</span><small>找出常一起出現的組合</small></a><a class="cr-item" href="kmeans.html"><span class="mono">k-means Clustering</span><small>分群：k-means</small></a><a class="cr-item" href="hierarchical.html"><span class="mono">Hierarchical Clustering</span><small>階層式分群與分幾群</small></a><a class="cr-item" href="anomaly.html"><span class="mono">Anomaly Detection</span><small>異常偵測</small></a><p class="cr-group">基礎篇・學會分類</p><a class="cr-item" href="decision_tree.html"><span class="mono">Decision Tree</span><small>決策樹</small></a><a class="cr-item" href="knn_bayes.html"><span class="mono">k-NN &amp; Naive Bayes</span><small>k 最近鄰與單純貝氏</small></a><a class="cr-item" href="evaluation.html"><span class="mono">Evaluation</span><small>找到的規律是真的嗎</small></a><a class="cr-item" href="recommender.html"><span class="mono">Recommender Systems</span><small>推薦系統</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Data Mining　資料探勘在做什麼</h3>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">有個流傳了三十年的故事：一家超市分析發票，發現買尿布的人常常順手買啤酒，於是把這兩樣東西擺在一起，業績大增。這個故事是真的嗎？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>店裡每結一次帳就多一筆紀錄：幾點、買了什麼、花了多少。一家店一天幾千筆，一年就是上百萬筆。這些紀錄本來只是拿來對帳的。</p><p>先想想看：老闆想知道「哪些東西常常被一起買」。如果只有十張發票，你會怎麼找？如果是一百萬張、一千種商品呢？你會先猜幾組再去數，還是有辦法讓電腦自己把常見的組合找出來？</p><blockquote class="cr-quote">這一頁要學會的事：資料探勘是從大量的紀錄裡，找出事先沒有人知道、而且可能有用的規律。找到之後，還要檢查它是不是真的、有沒有用。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>資料探勘（data mining）做的事，是從大量的資料裡找出規律（pattern）。跟「查資料」不一樣：查資料是你已經知道要問什麼（這位會員上個月買了什麼），資料探勘是連問題都還沒有，讓資料自己把值得注意的地方浮出來（哪些東西常常一起買、客人可以分成哪幾種）。</p><p>它通常分成幾個步驟：把資料收集在一起；清理（補上沒填的、修掉打錯的）；挑方法去找規律；檢查找到的規律可不可信；最後才是拿去用。實際做的時候，大部分的時間花在前兩步。這一整個流程也叫「從資料裡發現知識」（knowledge discovery）。</p><p>常見的任務有四種，也是這門課後面的主角。關聯：哪些東西常一起出現。分群：不事先告訴電腦答案，讓它把像的放在一起。分類：有一批已經知道答案的例子，學會判斷新的。異常偵測：找出跟大家都不像的那一個。</p><p>找到規律不等於找到原因。兩樣東西常被一起買，可能是一個帶動另一個，也可能只是同一群人、同一個時段的習慣。資料只說了「一起出現」。 <a class="cr-link cr-see" href="../probability/correlation.html" target="_blank" rel="noopener">→ 相關與迴歸直線</a></p><p>找到規律也不等於它是真的。拿一千種商品兩兩去比，有將近五十萬種組合；裡面一定有一些只是碰巧一起出現。找得越多，越要小心把巧合當成發現。 <a class="cr-link cr-see" href="../probability/hypothesis_test.html" target="_blank" rel="noopener">→ 假設檢定與 p 值</a></p><p>這門課會跟機率統計、機器學習互相連著用。大致的分工是：統計提供「這是不是巧合」的判斷方法，資料探勘著重從大量資料裡把規律找出來，機器學習著重讓電腦從例子裡學會預測。三邊的界線並不清楚，很多方法三門課都會教。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>超市把啤酒和尿布擺在一起之後業績大增，這是資料探勘最有名的成功案例</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>分析是真的：1992 年有顧問替一家連鎖藥妝店分析了大約 120 萬筆購物紀錄，發現傍晚有人同時買這兩樣。但那家店沒有因此調整貨架，「擺在一起、業績大增」是故事流傳的過程中加上去的。</span><span class="cr-cites"><a class="cr-cite" id="cite-dss" href="#src-dss" aria-label="資料來源 1">[1]</a><a class="cr-cite" id="cite-forbes" href="#src-forbes" aria-label="資料來源 2">[2]</a></span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>資料夠多，規律就會自己跳出來，而且一定是對的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>資料越多、比的組合越多，碰巧出現的「規律」也越多。找到之後要檢查：換一批資料還在不在？有沒有合理的解釋？</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>兩樣東西常一起出現，所以一個造成了另一個</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>一起出現只是相關。買尿布的人順手買啤酒，不代表尿布讓人想喝啤酒；可能只是下班順路採買的同一群人。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>資料探勘就是機器學習，只是換個名字</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>兩者重疊很多，但重點不同。資料探勘常常沒有標準答案，目的是發現；機器學習多半有明確要預測的東西，目的是學會做一件事。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>只要是自己手上的資料，想怎麼分析都可以</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>從購物紀錄可以推測出很多當事人沒有說的事。能分析，不代表可以分析、可以拿來用；個人資料怎麼用有法規，也有該不該的問題。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：開頭的故事。把查得到的部分和查不到的部分分開。</p><ol class="cr-steps"><li><div class="cr-lines">查得到：1992 年，分析約 25 家店、約 120 萬筆購物紀錄</div><p class="cr-step-why">做分析的顧問後來在演講裡提過這件事，也有記者去問過他本人。</p></li><li><div class="cr-lines">查得到：傍晚 5 點到 7 點，有人同時買啤酒和尿布</div><p class="cr-step-why">這是當時分析出來的幾個發現之一。</p></li><li><div class="cr-lines">查不到：把兩樣東西擺在一起、業績大增</div><p class="cr-step-why">記者問「店家有沒有因此調整貨架」，得到的回答是沒有。</p></li></ol><p class="cr-example-answer">故事的前半是真的，後半是傳說。找到規律是一回事，有沒有人照著做、做了有沒有用，是另一回事。</p></div><div class="cr-example"><p class="cr-sub">例題 2：自己數一次。圖上的十張發票裡，尿布和啤酒一起出現了幾次？有買尿布的發票裡，有多少比例也買了啤酒？</p><ol class="cr-steps"><li><div class="cr-lines">有尿布的發票：第 3、5、7、10 張，共 4 張</div><p class="cr-step-why">先找出有第一樣東西的發票。</p></li><li><div class="cr-lines">其中也有啤酒的：第 3、5、7 張，共 3 張</div><p class="cr-step-why">在這 4 張裡，再看有沒有第二樣。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>3</mn><mn>4</mn></mfrac></mstyle><mo>=</mo><mn>75</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">\dfrac{3}{4} = 75\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">75%</span></span></span></span></div><p class="cr-step-why">兩樣都有的張數，除以有尿布的張數。</p></li></ol><p class="cr-example-answer">一起出現 3 次。有買尿布的發票裡，75% 也買了啤酒。這種「買了 A 的人有多少也買 B」的數法，之後的關聯規則那一頁會正式定義。</p></div><div class="cr-example"><p class="cr-sub">例題 3：反過來問。同樣十張發票，有買牛奶的人裡，有多少比例也買了尿布？這能說明「買牛奶的人會買尿布」嗎？</p><ol class="cr-steps"><li><div class="cr-lines">有牛奶的發票：第 1、2、4、7、8、10 張，共 6 張</div><p class="cr-step-why">先找出有牛奶的發票。</p></li><li><div class="cr-lines">其中也有尿布的：第 7、10 張，共 2 張</div><p class="cr-step-why">再看這 6 張裡有沒有尿布。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>2</mn><mn>6</mn></mfrac></mstyle><mo>≈</mo><mn>33</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">\dfrac{2}{6} \approx 33\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">6</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">33%</span></span></span></span></div><p class="cr-step-why">兩樣都有的，除以有牛奶的。</p></li><li><div class="cr-lines">全部 10 張裡有尿布的：4 張，也就是 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>40</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">40\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">40%</span></span></span></span></div><p class="cr-step-why">拿來比較：不管買不買牛奶，本來就有四成的發票有尿布。</p></li></ol><p class="cr-example-answer">33%，比全部發票的 40% 還低。買牛奶的人並沒有比較常買尿布。一個比例高不高，要跟「本來就有多常見」比才知道。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 同樣的十張發票，牛奶和麵包一起出現了幾張？</p><ol class="cr-try-opts"><li>3 張</li><li>4 張</li><li>5 張</li><li>6 張</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 下面哪一件事最像資料探勘在做的事？</p><ol class="cr-try-opts"><li>查出某位會員上個月買了哪些東西</li><li>從一百萬筆購物紀錄裡，找出可以把客人分成哪幾種</li><li>算出上個月的總營業額</li><li>把紙本的發票掃描成電子檔</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 關於「啤酒與尿布」的故事，下面哪一個說法跟查得到的事實相符？</p><ol class="cr-try-opts"><li>整個故事都是編的，從來沒有人做過這個分析</li><li>超市把兩樣東西擺在一起之後，啤酒的銷量翻倍</li><li>有顧問分析過購物紀錄並發現這個現象，但店家沒有因此調整貨架</li><li>這是 2010 年以後才有的大數據案例</li></ol></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 每樣商品用一個位元代表，一張發票就是幾個位元合起來 */
+enum { MILK = 1, BREAD = 2, EGG = 4, DIAPER = 8, BEER = 16, CHIPS = 32 };
+
+int receipts[10] = {
+    MILK | BREAD, MILK | BREAD | EGG, DIAPER | BEER | CHIPS, MILK | BREAD, DIAPER | BEER,
+    BREAD | EGG, MILK | DIAPER | BEER, MILK | BREAD | EGG, BEER | CHIPS, MILK | DIAPER,
+};
+
+/* 十張發票裡，a 和 b 兩樣都有的有幾張 */
+int together(int a, int b) {
+    int count = 0;
+    for (int i = 0; i &lt; 10; i++) {
+        if ((receipts[i] &amp; a) &amp;&amp; (receipts[i] &amp; b)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int main(void) {
+    printf(&quot;milk+bread: %d\n&quot;, together(MILK, BREAD));
+    printf(&quot;diaper+beer: %d\n&quot;, together(DIAPER, BEER));
+    printf(&quot;milk+diaper: %d\n&quot;, together(MILK, DIAPER));
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;cstdio&gt;
+
+// 每樣商品用一個位元代表，一張發票就是幾個位元合起來
+enum { MILK = 1, BREAD = 2, EGG = 4, DIAPER = 8, BEER = 16, CHIPS = 32 };
+
+const int receipts[10] = {
+    MILK | BREAD, MILK | BREAD | EGG, DIAPER | BEER | CHIPS, MILK | BREAD, DIAPER | BEER,
+    BREAD | EGG, MILK | DIAPER | BEER, MILK | BREAD | EGG, BEER | CHIPS, MILK | DIAPER,
+};
+
+// 十張發票裡，a 和 b 兩樣都有的有幾張
+int together(int a, int b) {
+    int count = 0;
+    for (int receipt : receipts) {
+        if ((receipt &amp; a) &amp;&amp; (receipt &amp; b)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+int main() {
+    std::printf(&quot;milk+bread: %d\n&quot;, together(MILK, BREAD));
+    std::printf(&quot;diaper+beer: %d\n&quot;, together(DIAPER, BEER));
+    std::printf(&quot;milk+diaper: %d\n&quot;, together(MILK, DIAPER));
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">import java.util.List;
+
+public class Main {
+    // 十張發票：每一張買了哪些東西
+    static List&lt;List&lt;String&gt;&gt; receipts = List.of(
+        List.of(&quot;milk&quot;, &quot;bread&quot;), List.of(&quot;milk&quot;, &quot;bread&quot;, &quot;egg&quot;), List.of(&quot;diaper&quot;, &quot;beer&quot;, &quot;chips&quot;),
+        List.of(&quot;milk&quot;, &quot;bread&quot;), List.of(&quot;diaper&quot;, &quot;beer&quot;), List.of(&quot;bread&quot;, &quot;egg&quot;),
+        List.of(&quot;milk&quot;, &quot;diaper&quot;, &quot;beer&quot;), List.of(&quot;milk&quot;, &quot;bread&quot;, &quot;egg&quot;), List.of(&quot;beer&quot;, &quot;chips&quot;),
+        List.of(&quot;milk&quot;, &quot;diaper&quot;));
+
+    // 十張發票裡，a 和 b 兩樣都有的有幾張
+    static int together(String a, String b) {
+        int count = 0;
+        for (List&lt;String&gt; receipt : receipts) {
+            if (receipt.contains(a) &amp;&amp; receipt.contains(b)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(&quot;milk+bread: &quot; + together(&quot;milk&quot;, &quot;bread&quot;));
+        System.out.println(&quot;diaper+beer: &quot; + together(&quot;diaper&quot;, &quot;beer&quot;));
+        System.out.println(&quot;milk+diaper: &quot; + together(&quot;milk&quot;, &quot;diaper&quot;));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre"># 十張發票：每一張買了哪些東西
+receipts = [
+    {&quot;milk&quot;, &quot;bread&quot;}, {&quot;milk&quot;, &quot;bread&quot;, &quot;egg&quot;}, {&quot;diaper&quot;, &quot;beer&quot;, &quot;chips&quot;},
+    {&quot;milk&quot;, &quot;bread&quot;}, {&quot;diaper&quot;, &quot;beer&quot;}, {&quot;bread&quot;, &quot;egg&quot;},
+    {&quot;milk&quot;, &quot;diaper&quot;, &quot;beer&quot;}, {&quot;milk&quot;, &quot;bread&quot;, &quot;egg&quot;}, {&quot;beer&quot;, &quot;chips&quot;},
+    {&quot;milk&quot;, &quot;diaper&quot;},
+]
+
+
+def together(a, b):
+    &quot;&quot;&quot;十張發票裡，a 和 b 兩樣都有的有幾張&quot;&quot;&quot;
+    count = 0
+    for receipt in receipts:
+        if a in receipt and b in receipt:
+            count += 1
+    return count
+
+
+print(f&quot;milk+bread: {together('milk', 'bread')}&quot;)
+print(f&quot;diaper+beer: {together('diaper', 'beer')}&quot;)
+print(f&quot;milk+diaper: {together('milk', 'diaper')}&quot;)</pre><p class="cr-out mono">輸出：milk+bread: 4
+diaper+beer: 3
+milk+diaper: 2</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>賣場和網路商店：哪些東西常被一起買，可以拿來決定組合優惠、結帳頁的「順便帶一件」。</li><li>銀行和信用卡：從幾百萬筆正常的交易裡，找出跟平常很不一樣的那一筆，在盜刷發生的當下攔住它。</li><li>醫院和公共衛生：從就診紀錄裡看出某一區、某一週的某種症狀突然變多，比等通報更早發現疫情。</li><li>機器學習和推薦系統：影音平台從大家看過什麼，找出「跟你口味相近的人」，再把他們喜歡、你還沒看過的推薦給你。這是這門課最後一頁的主題。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">一半是真的。1992 年確實有顧問分析了一百多萬筆購物紀錄，發現傍晚有人同時買啤酒和尿布；但那家連鎖店並沒有因此把兩樣東西擺在一起，「業績大增」是後來越傳越精彩的部分。這個故事剛好說明資料探勘的兩件事：從一大堆紀錄裡找出沒人事先知道的規律，是做得到的；但「找到一個規律」離「這個規律有用」還有一段路，中間要有人去問它是不是巧合、為什麼會這樣、照著做划不划算。下次聽到「大數據發現了某某」，可以多問一句：然後呢，有人照著做了嗎？結果怎麼樣？</p></section>
+<section class="cr-sec"><h4>資料來源</h4><ol class="cr-sources"><li id="src-dss"><a class="cr-link" href="https://www.dssresources.com/newsletters/66.php" target="_blank" rel="noopener">D. J. Power, &quot;What is the “true story” about data mining, beer and diapers?&quot;, DSS News, 2002-11-10</a><a class="cr-cite-back" href="#cite-dss" aria-label="回到第一次引用的地方">↩</a></li><li id="src-forbes"><a class="cr-link" href="https://www.forbes.com/forbes/1998/0406/6107128s1.html" target="_blank" rel="noopener">Forbes, &quot;Birth of a legend&quot;, 1998-04-06</a><a class="cr-cite-back" href="#cite-forbes" aria-label="回到第一次引用的地方">↩</a></li></ol></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/data_mining/anomaly.js"></script>
+<script src="../../classroom/data_mining/apriori.js"></script>
+<script src="../../classroom/data_mining/association.js"></script>
+<script src="../../classroom/data_mining/data_quality.js"></script>
+<script src="../../classroom/data_mining/decision_tree.js"></script>
+<script src="../../classroom/data_mining/evaluation.js"></script>
+<script src="../../classroom/data_mining/hierarchical.js"></script>
+<script src="../../classroom/data_mining/kmeans.js"></script>
+<script src="../../classroom/data_mining/knn_bayes.js"></script>
+<script src="../../classroom/data_mining/overview.js"></script>
+<script src="../../classroom/data_mining/preprocessing.js"></script>
+<script src="../../classroom/data_mining/recommender.js"></script>
+<script src="../../classroom/data_mining/similarity.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

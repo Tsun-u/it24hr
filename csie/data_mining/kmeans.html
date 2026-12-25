@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k-means Clustering　分群：k-means｜資料探勘｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="分群：k-means（k-means Clustering）：咖啡店有一萬個會員，老闆想替不同的客人寫不同的廣告。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/data_mining/kmeans.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/data_mining/kmeans.html">
+<meta property="og:title" content="k-means Clustering　分群：k-means｜資料探勘｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="分群：k-means（k-means Clustering）：咖啡店有一萬個會員，老闆想替不同的客人寫不同的廣告。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"k-means Clustering 分群：k-means","description":"分群：k-means（k-means Clustering）：咖啡店有一萬個會員，老闆想替不同的客人寫不同的廣告。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資料探勘","url":"https://tsun-u.github.io/it24hr/csie/data_mining/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/data_mining/kmeans.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資料探勘</a>
+<h2 class="csie-course-title">資料探勘</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="apriori.html" aria-label="上一頁：找出常一起出現的組合">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">分群：k-means</span><small>第 7／13 頁・目錄</small></button><a class="cr-pager-step" href="hierarchical.html" aria-label="下一頁：階層式分群與分幾群">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・先看懂資料</p><a class="cr-item" href="overview.html"><span class="mono">Data Mining</span><small>資料探勘在做什麼</small></a><a class="cr-item" href="data_quality.html"><span class="mono">Knowing Your Data</span><small>資料長什麼樣子</small></a><a class="cr-item" href="preprocessing.html"><span class="mono">Preprocessing</span><small>資料前處理</small></a><a class="cr-item" href="similarity.html"><span class="mono">Similarity</span><small>相似度與距離</small></a><p class="cr-group">基礎篇・找規律</p><a class="cr-item" href="association.html"><span class="mono">Association Rules</span><small>關聯規則</small></a><a class="cr-item" href="apriori.html"><span class="mono">Apriori</span><small>找出常一起出現的組合</small></a><a class="cr-item on" href="kmeans.html"><span class="mono">k-means Clustering</span><small>分群：k-means</small></a><a class="cr-item" href="hierarchical.html"><span class="mono">Hierarchical Clustering</span><small>階層式分群與分幾群</small></a><a class="cr-item" href="anomaly.html"><span class="mono">Anomaly Detection</span><small>異常偵測</small></a><p class="cr-group">基礎篇・學會分類</p><a class="cr-item" href="decision_tree.html"><span class="mono">Decision Tree</span><small>決策樹</small></a><a class="cr-item" href="knn_bayes.html"><span class="mono">k-NN &amp; Naive Bayes</span><small>k 最近鄰與單純貝氏</small></a><a class="cr-item" href="evaluation.html"><span class="mono">Evaluation</span><small>找到的規律是真的嗎</small></a><a class="cr-item" href="recommender.html"><span class="mono">Recommender Systems</span><small>推薦系統</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">k-means Clustering　分群：k-means</h3>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">咖啡店有一萬個會員，老闆想替不同的客人寫不同的廣告。可是會員資料裡只有「每個月來幾次」和「每次花多少」，沒有一欄寫著「這是哪一種客人」，店裡也沒有人說得出客人該分成哪幾種。沒有人告訴電腦答案，它有辦法自己把客人分一分嗎？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>前面幾頁找的是「哪些東西常一起出現」。這一頁換一個問題：把一大堆人或東西分成幾堆，像的放在一起。量像不像，用的是相似度那一頁的距離。</p><p>先想想看：八位會員的（每月來幾次，每次花幾百元）是 (1, 2)、(2, 1)、(2, 3)、(3, 2)、(6, 5)、(7, 6)、(7, 4)、(8, 5)。畫在方格紙上，你會怎麼圈成兩群？你圈的時候，心裡用的是什麼標準？</p><blockquote class="cr-quote">這一頁要學會的事：分群是在沒有答案的情況下，把像的放在一起。k-means 的做法是兩個動作輪流做：每個點歸給最近的中心、每個中心搬到自己這一群的平均位置，做到沒有點換群為止。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>分群（clustering）要做的事：手上的資料沒有標好「這一筆屬於哪一類」，讓電腦自己把像的放成一群。因為沒有答案可以對照著學，這類方法叫非監督式學習（unsupervised learning）。</p><p>k-means 是最常用的分群方法。先決定要分成 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 群，隨便放 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi></mrow><annotation encoding="application/x-tex">k</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> 個中心（centroid）。接著重複兩個動作。指派：每個點看自己離哪一個中心最近，就歸給那一群。更新：每一群算出所有點的平均位置，把中心搬過去。中心搬了，有些點最近的中心可能換了，所以再指派一次；一直做到沒有任何一個點換群。</p><p>「最近」用的是歐氏距離，所以做之前每一欄要先調到差不多的範圍，不然數字大的那一欄會自己決定分法。 <a class="cr-link cr-see" href="similarity.html" target="_blank" rel="noopener">→ 相似度與距離</a><a class="cr-link cr-see" href="preprocessing.html" target="_blank" rel="noopener">→ 資料前處理</a></p><p>k-means 想讓一個數字越小越好：每個點到自己那一群中心的距離平方，全部加起來。指派和更新這兩個動作，都只會讓這個數字變小或不變，所以一定會停下來。</p><p>停下來的地方跟一開始中心放哪裡有關。運氣不好的時候，會停在一個不算最好的分法。實際使用時會換好幾組起點各跑一次，挑距離平方和最小的那一次。</p><p>k 要自己給。叫它分 3 群，它就會交出 3 群，即使資料看起來明明只有兩團。到底該分幾群，是下一頁的主題。</p><p>k-means 適合一團一團、大小差不多的資料。群的形狀是長條或環狀的時候它分不好；一筆離得很遠的資料，也會把中心拉過去，因為中心是用平均算的。 <a class="cr-link cr-see" href="data_quality.html" target="_blank" rel="noopener">→ 資料長什麼樣子</a></p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>分群會告訴你每一群是哪一種客人</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只交出「誰跟誰一群」，每一群只有編號。這一群是「學生」還是「上班族」，要人去看這群人的資料才說得出來。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>同一份資料，k-means 每次跑出來的結果都一樣</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>結果跟一開始中心放哪裡有關。起點不同，可能停在不同的分法，所以會多跑幾次再挑。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>分出來的群，就是資料裡本來就有的類別</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>你叫它分幾群，它就交出幾群。分出 3 群不代表客人真的有 3 種，可能只是把一團切成兩半。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>每一群的中心，是那一群裡最有代表性的那個人</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>中心是平均位置，通常不是任何一筆真的資料。(2, 2) 是四個人的平均，這四個人沒有一個剛好是 (2, 2)。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>分群和分類是同一件事</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>分類有標準答案：先拿一批已經知道類別的例子來學，再判斷新的。分群沒有答案，連有幾類都不知道。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：兩個中心在 (1, 1) 和 (4, 3)。點 (2, 3) 該歸給哪一個？</p><ol class="cr-steps"><li><div class="cr-lines">到 (1, 1)：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">(2 - 1)^2 + (3 - 1)^2 = 1 + 4 = 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span></div><p class="cr-step-why">比遠近的時候，比距離的平方就夠了，不用開根號。</p></li><li><div class="cr-lines">到 (4, 3)：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>4</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">(2 - 4)^2 + (3 - 3)^2 = 4 + 0 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1.0641em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></div><p class="cr-step-why">同樣的算法。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>&lt;</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">4 &lt; 5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span></div><p class="cr-step-why">離 (4, 3) 比較近。</p></li></ol><p class="cr-example-answer">歸給 (4, 3) 那一群。它看起來明明跟左下角那幾個點是一夥的，但這一輪中心還沒搬好，先照規則走。</p></div><div class="cr-example"><p class="cr-sub">例題 2：第一輪指派完，(1, 1) 那一群有 (1, 2)、(2, 1) 兩個點。中心要搬到哪裡？</p><ol class="cr-steps"><li><div class="cr-lines">橫的：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn></mrow><mn>2</mn></mfrac></mstyle><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\dfrac{1 + 2}{2} = 1.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.5</span></span></span></span></div><p class="cr-step-why">這一群每個點的第一個數字取平均。</p></li><li><div class="cr-lines">直的：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow><mn>2</mn></mfrac></mstyle><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">\dfrac{2 + 1}{2} = 1.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1.5</span></span></span></span></div><p class="cr-step-why">第二個數字也取平均。</p></li></ol><p class="cr-example-answer">搬到 (1.5, 1.5)。另一群有六個點，平均是 (5.5, 4.17)。中心搬了之後，(2, 3) 和 (3, 2) 變成離 (1.5, 1.5) 比較近，下一輪就會換群。</p></div><div class="cr-example"><p class="cr-sub">例題 3：分完之後，兩群的中心是 (2, 2) 和 (7, 5)，每群四個點。每個點到自己中心的距離平方，加起來是多少？</p><ol class="cr-steps"><li><div class="cr-lines">左下那一群：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1 + 1 + 1 + 1 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></div><p class="cr-step-why">(1, 2)、(2, 1)、(2, 3)、(3, 2) 到 (2, 2) 的距離平方都是 1。</p></li><li><div class="cr-lines">右上那一群：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1 + 1 + 1 + 1 = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></div><p class="cr-step-why">(6, 5)、(7, 6)、(7, 4)、(8, 5) 到 (7, 5) 的距離平方也都是 1。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">4 + 4 = 8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span></div><p class="cr-step-why">兩群加起來。</p></li></ol><p class="cr-example-answer">8。一開始隨便放中心、第一次指派的時候，這個數字是 64，分完降到 8。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 分完之後，兩群的中心是 (2, 2) 和 (7, 5)。來了一位新會員 (4, 4)，他該歸給哪一群？</p><ol class="cr-try-opts"><li>(2, 2) 那一群</li><li>(7, 5) 那一群</li><li>兩群一樣近</li><li>要全部重新分一次才知道</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 一群裡有三個點：(1, 1)、(2, 3)、(6, 2)。這一群的中心要搬到哪裡？</p><ol class="cr-try-opts"><li>(3, 2)</li><li>(2, 3)</li><li>(2, 2)</li><li>(6, 2)</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 下面哪一件事，k-means 不會替你做？</p><ol class="cr-try-opts"><li>決定要分成幾群</li><li>算每個點離哪一個中心最近</li><li>把中心搬到那一群的平均位置</li><li>重複到沒有點換群為止</li></ol></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+#define N 8
+#define K 2
+
+double points[N][2] = {{1, 2}, {2, 1}, {2, 3}, {3, 2}, {6, 5}, {7, 6}, {7, 4}, {8, 5}};
+double centers[K][2] = {{1, 1}, {4, 3}};   /* 一開始隨便放的兩個中心 */
+int group[N];                               /* 每個點現在屬於哪一群 */
+
+/* 指派：每個點歸給最近的中心；回傳有幾個點換了群 */
+int assign(void) {
+    int changed = 0;
+    for (int i = 0; i &lt; N; i++) {
+        int best = 0;
+        double best_far = 1e9;
+        for (int k = 0; k &lt; K; k++) {
+            double dx = points[i][0] - centers[k][0], dy = points[i][1] - centers[k][1];
+            if (dx * dx + dy * dy &lt; best_far) {
+                best_far = dx * dx + dy * dy;
+                best = k;
+            }
+        }
+        if (group[i] != best) changed++;
+        group[i] = best;
+    }
+    return changed;
+}
+
+/* 更新：每個中心搬到自己這一群的平均位置 */
+void move(void) {
+    for (int k = 0; k &lt; K; k++) {
+        double sum_x = 0, sum_y = 0;
+        int members = 0;
+        for (int i = 0; i &lt; N; i++) {
+            if (group[i] == k) {
+                sum_x += points[i][0];
+                sum_y += points[i][1];
+                members++;
+            }
+        }
+        centers[k][0] = sum_x / members;
+        centers[k][1] = sum_y / members;
+    }
+}
+
+int main(void) {
+    for (int i = 0; i &lt; N; i++) group[i] = -1;
+    for (int round = 1; ; round++) {
+        if (assign() == 0) {
+            printf(&quot;round %d: no change\n&quot;, round);
+            break;
+        }
+        move();
+        printf(&quot;round %d: (%.2f, %.2f) (%.2f, %.2f)\n&quot;, round, centers[0][0], centers[0][1], centers[1][0], centers[1][1]);
+    }
+    int first = 0;
+    for (int i = 0; i &lt; N; i++) {
+        if (group[i] == 0) first++;
+    }
+    printf(&quot;sizes: %d %d\n&quot;, first, N - first);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+
+const int K = 2;
+std::vector&lt;std::vector&lt;double&gt;&gt; points = {{1, 2}, {2, 1}, {2, 3}, {3, 2}, {6, 5}, {7, 6}, {7, 4}, {8, 5}};
+std::vector&lt;std::vector&lt;double&gt;&gt; centers = {{1, 1}, {4, 3}};   // 一開始隨便放的兩個中心
+std::vector&lt;int&gt; group(points.size(), -1);                      // 每個點現在屬於哪一群
+
+// 指派：每個點歸給最近的中心；回傳有幾個點換了群
+int assign() {
+    int changed = 0;
+    for (size_t i = 0; i &lt; points.size(); i++) {
+        int best = 0;
+        double bestFar = 1e9;
+        for (int k = 0; k &lt; K; k++) {
+            double dx = points[i][0] - centers[k][0], dy = points[i][1] - centers[k][1];
+            if (dx * dx + dy * dy &lt; bestFar) {
+                bestFar = dx * dx + dy * dy;
+                best = k;
+            }
+        }
+        if (group[i] != best) changed++;
+        group[i] = best;
+    }
+    return changed;
+}
+
+// 更新：每個中心搬到自己這一群的平均位置
+void move() {
+    for (int k = 0; k &lt; K; k++) {
+        double sumX = 0, sumY = 0;
+        int members = 0;
+        for (size_t i = 0; i &lt; points.size(); i++) {
+            if (group[i] == k) {
+                sumX += points[i][0];
+                sumY += points[i][1];
+                members++;
+            }
+        }
+        centers[k] = {sumX / members, sumY / members};
+    }
+}
+
+int main() {
+    for (int round = 1; ; round++) {
+        if (assign() == 0) {
+            std::printf(&quot;round %d: no change\n&quot;, round);
+            break;
+        }
+        move();
+        std::printf(&quot;round %d: (%.2f, %.2f) (%.2f, %.2f)\n&quot;, round, centers[0][0], centers[0][1], centers[1][0], centers[1][1]);
+    }
+    int first = 0;
+    for (int g : group) {
+        if (g == 0) first++;
+    }
+    std::printf(&quot;sizes: %d %d\n&quot;, first, static_cast&lt;int&gt;(points.size()) - first);
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    static final int K = 2;
+    static double[][] points = {{1, 2}, {2, 1}, {2, 3}, {3, 2}, {6, 5}, {7, 6}, {7, 4}, {8, 5}};
+    static double[][] centers = {{1, 1}, {4, 3}};   // 一開始隨便放的兩個中心
+    static int[] group = new int[points.length];    // 每個點現在屬於哪一群
+
+    // 指派：每個點歸給最近的中心；回傳有幾個點換了群
+    static int assign() {
+        int changed = 0;
+        for (int i = 0; i &lt; points.length; i++) {
+            int best = 0;
+            double bestFar = 1e9;
+            for (int k = 0; k &lt; K; k++) {
+                double dx = points[i][0] - centers[k][0], dy = points[i][1] - centers[k][1];
+                if (dx * dx + dy * dy &lt; bestFar) {
+                    bestFar = dx * dx + dy * dy;
+                    best = k;
+                }
+            }
+            if (group[i] != best) changed++;
+            group[i] = best;
+        }
+        return changed;
+    }
+
+    // 更新：每個中心搬到自己這一群的平均位置
+    static void move() {
+        for (int k = 0; k &lt; K; k++) {
+            double sumX = 0, sumY = 0;
+            int members = 0;
+            for (int i = 0; i &lt; points.length; i++) {
+                if (group[i] == k) {
+                    sumX += points[i][0];
+                    sumY += points[i][1];
+                    members++;
+                }
+            }
+            centers[k][0] = sumX / members;
+            centers[k][1] = sumY / members;
+        }
+    }
+
+    public static void main(String[] args) {
+        java.util.Arrays.fill(group, -1);
+        for (int round = 1; ; round++) {
+            if (assign() == 0) {
+                System.out.println(&quot;round &quot; + round + &quot;: no change&quot;);
+                break;
+            }
+            move();
+            System.out.printf(&quot;round %d: (%.2f, %.2f) (%.2f, %.2f)%n&quot;, round, centers[0][0], centers[0][1], centers[1][0], centers[1][1]);
+        }
+        int first = 0;
+        for (int g : group) {
+            if (g == 0) first++;
+        }
+        System.out.println(&quot;sizes: &quot; + first + &quot; &quot; + (points.length - first));
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">points = [(1, 2), (2, 1), (2, 3), (3, 2), (6, 5), (7, 6), (7, 4), (8, 5)]
+centers = [(1, 1), (4, 3)]      # 一開始隨便放的兩個中心
+group = [-1] * len(points)      # 每個點現在屬於哪一群
+
+
+def assign():
+    &quot;&quot;&quot;指派：每個點歸給最近的中心；回傳有幾個點換了群&quot;&quot;&quot;
+    changed = 0
+    for i, (x, y) in enumerate(points):
+        far = [(x - cx) ** 2 + (y - cy) ** 2 for cx, cy in centers]
+        best = far.index(min(far))
+        if group[i] != best:
+            changed += 1
+        group[i] = best
+    return changed
+
+
+def move():
+    &quot;&quot;&quot;更新：每個中心搬到自己這一群的平均位置&quot;&quot;&quot;
+    for k in range(len(centers)):
+        mine = [p for i, p in enumerate(points) if group[i] == k]
+        centers[k] = (sum(x for x, _ in mine) / len(mine), sum(y for _, y in mine) / len(mine))
+
+
+round_number = 1
+while True:
+    if assign() == 0:
+        print(f&quot;round {round_number}: no change&quot;)
+        break
+    move()
+    print(f&quot;round {round_number}: &quot; + &quot; &quot;.join(f&quot;({x:.2f}, {y:.2f})&quot; for x, y in centers))
+    round_number += 1
+
+print(f&quot;sizes: {group.count(0)} {group.count(1)}&quot;)</pre><p class="cr-out mono">輸出：round 1: (1.50, 1.50) (5.50, 4.17)
+round 2: (2.00, 2.00) (7.00, 5.00)
+round 3: no change
+sizes: 4 4</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>把客人分成幾種：依來店的次數、花的錢、買的東西，分成幾群，再針對每一群設計優惠。</li><li>把照片的顏色變少：一張照片有幾十萬種顏色，把相近的顏色分成 16 群，每一群用它的中心那個顏色代替，檔案就小很多。</li><li>整理大量的文章或留言：把談同一件事的放成一群，先看每一群在講什麼，不用一篇一篇讀。</li><li>替其他方法打底：先分群，再從每一群挑幾筆請人標上答案，可以省下很多人工。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">可以，只要告訴它「像的放在一起」。先隨便放幾個中心，讓每個人歸給離自己最近的中心，再把中心搬到自己這群人的平均位置；兩個動作輪流做，做到沒有人換群為止。八位會員走兩輪，就分成「偶爾來、花得少」和「常來、花得多」兩群。電腦只交出「誰跟誰一群」，這一群叫什麼、該寫什麼廣告，要人看了資料自己決定；要分幾群，也是人說的。沒有標準答案的時候，「讓像的靠在一起」本身就可以當成目標。下次看到「系統把使用者分成五種類型」，可以想一想：五這個數字是誰決定的？</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/data_mining/anomaly.js"></script>
+<script src="../../classroom/data_mining/apriori.js"></script>
+<script src="../../classroom/data_mining/association.js"></script>
+<script src="../../classroom/data_mining/data_quality.js"></script>
+<script src="../../classroom/data_mining/decision_tree.js"></script>
+<script src="../../classroom/data_mining/evaluation.js"></script>
+<script src="../../classroom/data_mining/hierarchical.js"></script>
+<script src="../../classroom/data_mining/kmeans.js"></script>
+<script src="../../classroom/data_mining/knn_bayes.js"></script>
+<script src="../../classroom/data_mining/overview.js"></script>
+<script src="../../classroom/data_mining/preprocessing.js"></script>
+<script src="../../classroom/data_mining/recommender.js"></script>
+<script src="../../classroom/data_mining/similarity.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

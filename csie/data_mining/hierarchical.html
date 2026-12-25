@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hierarchical Clustering　階層式分群與分幾群｜資料探勘｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="階層式分群與分幾群（Hierarchical Clustering）：k-means 要先說好分幾群。可是咖啡店老闆就是不知道客人有幾種，才想請電腦幫忙分的。有沒有一種分法，不用一開始就講好要分幾群？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/data_mining/hierarchical.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/data_mining/hierarchical.html">
+<meta property="og:title" content="Hierarchical Clustering　階層式分群與分幾群｜資料探勘｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="階層式分群與分幾群（Hierarchical Clustering）：k-means 要先說好分幾群。可是咖啡店老闆就是不知道客人有幾種，才想請電腦幫忙分的。有沒有一種分法，不用一開始就講好要分幾群？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Hierarchical Clustering 階層式分群與分幾群","description":"階層式分群與分幾群（Hierarchical Clustering）：k-means 要先說好分幾群。可是咖啡店老闆就是不知道客人有幾種，才想請電腦幫忙分的。有沒有一種分法，不用一開始就講好要分幾群？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資料探勘","url":"https://tsun-u.github.io/it24hr/csie/data_mining/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/data_mining/hierarchical.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資料探勘</a>
+<h2 class="csie-course-title">資料探勘</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="kmeans.html" aria-label="上一頁：分群：k-means">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">階層式分群與分幾群</span><small>第 8／13 頁・目錄</small></button><a class="cr-pager-step" href="anomaly.html" aria-label="下一頁：異常偵測">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・先看懂資料</p><a class="cr-item" href="overview.html"><span class="mono">Data Mining</span><small>資料探勘在做什麼</small></a><a class="cr-item" href="data_quality.html"><span class="mono">Knowing Your Data</span><small>資料長什麼樣子</small></a><a class="cr-item" href="preprocessing.html"><span class="mono">Preprocessing</span><small>資料前處理</small></a><a class="cr-item" href="similarity.html"><span class="mono">Similarity</span><small>相似度與距離</small></a><p class="cr-group">基礎篇・找規律</p><a class="cr-item" href="association.html"><span class="mono">Association Rules</span><small>關聯規則</small></a><a class="cr-item" href="apriori.html"><span class="mono">Apriori</span><small>找出常一起出現的組合</small></a><a class="cr-item" href="kmeans.html"><span class="mono">k-means Clustering</span><small>分群：k-means</small></a><a class="cr-item on" href="hierarchical.html"><span class="mono">Hierarchical Clustering</span><small>階層式分群與分幾群</small></a><a class="cr-item" href="anomaly.html"><span class="mono">Anomaly Detection</span><small>異常偵測</small></a><p class="cr-group">基礎篇・學會分類</p><a class="cr-item" href="decision_tree.html"><span class="mono">Decision Tree</span><small>決策樹</small></a><a class="cr-item" href="knn_bayes.html"><span class="mono">k-NN &amp; Naive Bayes</span><small>k 最近鄰與單純貝氏</small></a><a class="cr-item" href="evaluation.html"><span class="mono">Evaluation</span><small>找到的規律是真的嗎</small></a><a class="cr-item" href="recommender.html"><span class="mono">Recommender Systems</span><small>推薦系統</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Hierarchical Clustering　階層式分群與分幾群</h3>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">k-means 要先說好分幾群。可是咖啡店老闆就是不知道客人有幾種，才想請電腦幫忙分的。有沒有一種分法，不用一開始就講好要分幾群？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>上一頁的 k-means 要先給 k。給 2 就分 2 群，給 3 就分 3 群，可是該給多少，它不會告訴你。</p><p>先想想看：六位客人每個月來 1、2、5、11、13、20 次。如果規定「每次只能把最接近的兩個人（或兩群人）併在一起」，你會先併誰？併到剩幾群的時候，你會覺得「再併下去就太勉強了」？</p><blockquote class="cr-quote">這一頁要學會的事：階層式分群從每個點自己一群開始，每次把最近的兩群合起來，整個過程畫成一棵樹。要分幾群，就看哪一次合併的距離突然變大，在那之前停下來。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>階層式分群（hierarchical clustering）最常見的做法是由下往上合併：一開始每個點自己是一群，找出最近的兩群合成一群，再找最近的兩群，一直做到全部合成一群為止。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 個點要合併 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n - 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> 次。</p><p>把合併的過程畫出來，是一棵倒過來的樹，叫樹狀圖（dendrogram）：最下面是每一個點，兩群合併的時候用一條橫線接起來，橫線的高度就是合併時兩群相距多遠。在某個高度橫切一刀，切到幾條直線，就是分成幾群。</p><p>兩群之間「相距多遠」有幾種算法。看兩邊最近的那兩個點（單一連結，single linkage）、看最遠的那兩個點（完全連結，complete linkage），或是所有配對的平均（平均連結，average linkage）。算法不同，合併的順序和畫出來的樹都可能不同。這一頁用的是最近的兩個點。</p><p>要分幾群，就看樹上哪一段特別長：連續好幾次合併的距離都差不多，突然有一次要跨很遠才合得起來，表示再合下去，就是把本來不太像的東西硬湊在一起。在那一次之前停下來。</p><p>k-means 也有類似的看法，叫手肘法（elbow method）：k 從 1、2、3 一路試上去，每次記下「點到自己中心的距離平方和」。k 越大這個數一定越小，要找的是它從掉得很快變成幾乎不掉的那個轉折，形狀像彎起來的手肘。 <a class="cr-link cr-see" href="kmeans.html" target="_blank" rel="noopener">→ 分群：k-means</a></p><p>另一個常用的指標是輪廓係數（silhouette coefficient）：對每個點比較「離自己這一群多近」和「離最近的別群多遠」，算出 −1 到 1 之間的數，越接近 1 表示分得越清楚。把每一種 k 的平均輪廓係數算出來，挑最高的。</p><p>階層式分群的代價是慢：要先算每兩個點之間的距離，<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi></mrow><annotation encoding="application/x-tex">n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 個點有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac></mstyle></mrow><annotation encoding="application/x-tex">\dfrac{n(n - 1)}{2}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.113em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> 對，一萬個點就是將近五千萬對。資料很多的時候通常用 k-means，或先抽一部分資料畫樹狀圖，看出大概有幾群，再拿這個 k 去跑 k-means。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>階層式分群不用決定要分幾群</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>還是要決定在樹的哪個高度切。差別是不用事先猜，可以把整棵樹畫出來，看著圖再決定。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>樹狀圖上排在隔壁的兩個點，就是最像的兩個點</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>要看它們是在多高的地方才接在一起。每一個分岔的左右兩邊可以對調，所以排在隔壁不代表什麼。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>距離平方和越小表示分得越好，所以 k 越大越好</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>k 等於資料筆數的時候，每個點自己一群，距離平方和是 0，但這樣等於沒有分。要看的是它在哪裡從掉得快變成掉得慢。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>手肘法一定找得到一個清楚的轉折</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>很多真實的資料畫出來是一條平滑的曲線，沒有明顯的手肘。這時候要搭配其他指標，或是回到「分成幾群才用得上」這個實際的問題。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>合得不好的話，之後還可以拆開重新合</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>由下往上的做法一旦把兩群合起來就不再拆開。前面合錯一次，後面整棵樹都會受影響。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：六位客人每月來 1、2、5、11、13、20 次。第一次該合併哪兩位？第二次呢？</p><ol class="cr-steps"><li><div class="cr-lines">相鄰的差：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2 - 1 = 1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">5 - 2 = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">11 - 5 = 6</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mo>−</mo><mn>11</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">13 - 11 = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">11</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span>、<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>−</mo><mn>13</mn><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">20 - 13 = 7</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">20</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">13</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span></div><p class="cr-step-why">只有一個數字的時候，最近的一定是排在隔壁的，所以只要看相鄰的差。</p></li><li><div class="cr-lines">最小的是 1：合併 1 和 2</div><p class="cr-step-why">這是第一次合併，距離 1。</p></li><li><div class="cr-lines">剩下最小的是 2：合併 11 和 13</div><p class="cr-step-why">這是第二次合併，距離 2。</p></li></ol><p class="cr-example-answer">第一次合併 1 和 2（相距 1），第二次合併 11 和 13（相距 2）。</p></div><div class="cr-example"><p class="cr-sub">例題 2：{1, 2} 和 {5} 這兩群相距多遠？分別用最近的兩點和最遠的兩點來算。</p><ol class="cr-steps"><li><div class="cr-lines">最近的兩點：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mn>5</mn><mo>−</mo><mn>1</mn><mi mathvariant="normal">∣</mi><mo separator="true">,</mo><mi mathvariant="normal">∣</mi><mn>5</mn><mo>−</mo><mn>2</mn><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo><mo>=</mo><mi>min</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">\min(|5 - 1|, |5 - 2|) = \min(4, 3) = 3</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">∣5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1∣</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2∣</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3</span></span></span></span></div><p class="cr-step-why">單一連結：兩邊各挑一個點，取最近的那一對。</p></li><li><div class="cr-lines">最遠的兩點：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi mathvariant="normal">∣</mi><mn>5</mn><mo>−</mo><mn>1</mn><mi mathvariant="normal">∣</mi><mo separator="true">,</mo><mi mathvariant="normal">∣</mi><mn>5</mn><mo>−</mo><mn>2</mn><mi mathvariant="normal">∣</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\max(|5 - 1|, |5 - 2|) = \max(4, 3) = 4</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">∣5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1∣</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣5</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2∣</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">max</span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span></div><p class="cr-step-why">完全連結：取最遠的那一對。</p></li></ol><p class="cr-example-answer">最近的兩點是 3，最遠的兩點是 4。算法不同，數字就不同；這一頁的沙盒用的是 3。</p></div><div class="cr-example"><p class="cr-sub">例題 3：上一頁的八位會員，用 k-means 分成 1、2、3 群，距離平方和分別是 76、8、6。用手肘法該分幾群？</p><ol class="cr-steps"><li><div class="cr-lines">從 1 群到 2 群：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>76</mn><mo>−</mo><mn>8</mn><mo>=</mo><mn>68</mn></mrow><annotation encoding="application/x-tex">76 - 8 = 68</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">76</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">68</span></span></span></span></div><p class="cr-step-why">多分一群，距離平方和掉了 68。</p></li><li><div class="cr-lines">從 2 群到 3 群：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8 - 6 = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></div><p class="cr-step-why">再多分一群，只掉了 2。</p></li></ol><p class="cr-example-answer">分 2 群。從 1 到 2 掉得很多，從 2 到 3 幾乎沒有掉，轉折在 2。這跟上一頁用眼睛看到的兩團是一致的。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 同樣六位客人（1、2、5、11、13、20），照「每次合併最近的兩群，兩群的距離看最近的兩個點」做到只剩 2 群。這 2 群是哪兩群？</p><ol class="cr-try-opts"><li>{1, 2, 5, 11, 13} 和 {20}</li><li>{1, 2, 5} 和 {11, 13, 20}</li><li>{1, 2} 和 {5, 11, 13, 20}</li><li>{1, 2, 5, 11} 和 {13, 20}</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 在樹狀圖的某個高度橫切一刀，切到 4 條直線。這樣是分成幾群？</p><ol class="cr-try-opts"><li>3 群</li><li>4 群</li><li>5 群</li><li>要看切的高度是多少</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 用 k-means 分成 1 到 5 群，距離平方和分別是 100、40、15、13、12。用手肘法該選幾群？</p><ol class="cr-try-opts"><li>2 群</li><li>3 群</li><li>4 群</li><li>5 群</li></ol></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+#define N 6
+
+int main(void) {
+    int values[N] = {1, 2, 5, 11, 13, 20};
+    int group[N];        /* 每個點現在屬於第幾群 */
+    int distances[N];    /* 每一次合併時兩群相距多遠 */
+    for (int i = 0; i &lt; N; i++) group[i] = i;
+
+    for (int step = 1; step &lt; N; step++) {
+        /* 找出不同群的兩個點裡，最近的那一對 */
+        int best_a = -1, best_b = -1, best = 1000000;
+        for (int a = 0; a &lt; N; a++) {
+            for (int b = a + 1; b &lt; N; b++) {
+                if (group[a] != group[b] &amp;&amp; abs(values[a] - values[b]) &lt; best) {
+                    best = abs(values[a] - values[b]);
+                    best_a = a;
+                    best_b = b;
+                }
+            }
+        }
+        /* 把這兩個點所在的兩群合成一群 */
+        int from = group[best_b], to = group[best_a];
+        for (int i = 0; i &lt; N; i++) {
+            if (group[i] == from) group[i] = to;
+        }
+        distances[step] = best;
+        printf(&quot;merge %d: distance %d, clusters %d\n&quot;, step, best, N - step);
+    }
+
+    /* 相鄰兩次合併的距離，差最多的是哪一步 */
+    int stop = 1;
+    for (int step = 2; step &lt; N - 1; step++) {
+        if (distances[step + 1] - distances[step] &gt; distances[stop + 1] - distances[stop]) stop = step;
+    }
+    printf(&quot;biggest jump: %d -&gt; %d, stop at %d clusters\n&quot;, distances[stop], distances[stop + 1], N - stop);
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;cstdio&gt;
+#include &lt;cstdlib&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; values = {1, 2, 5, 11, 13, 20};
+    int n = values.size();
+    std::vector&lt;int&gt; group(n);          // 每個點現在屬於第幾群
+    std::vector&lt;int&gt; distances(n);      // 每一次合併時兩群相距多遠
+    for (int i = 0; i &lt; n; i++) group[i] = i;
+
+    for (int step = 1; step &lt; n; step++) {
+        // 找出不同群的兩個點裡，最近的那一對
+        int bestA = -1, bestB = -1, best = 1000000;
+        for (int a = 0; a &lt; n; a++) {
+            for (int b = a + 1; b &lt; n; b++) {
+                if (group[a] != group[b] &amp;&amp; std::abs(values[a] - values[b]) &lt; best) {
+                    best = std::abs(values[a] - values[b]);
+                    bestA = a;
+                    bestB = b;
+                }
+            }
+        }
+        // 把這兩個點所在的兩群合成一群
+        int from = group[bestB], to = group[bestA];
+        for (int i = 0; i &lt; n; i++) {
+            if (group[i] == from) group[i] = to;
+        }
+        distances[step] = best;
+        std::printf(&quot;merge %d: distance %d, clusters %d\n&quot;, step, best, n - step);
+    }
+
+    // 相鄰兩次合併的距離，差最多的是哪一步
+    int stop = 1;
+    for (int step = 2; step &lt; n - 1; step++) {
+        if (distances[step + 1] - distances[step] &gt; distances[stop + 1] - distances[stop]) stop = step;
+    }
+    std::printf(&quot;biggest jump: %d -&gt; %d, stop at %d clusters\n&quot;, distances[stop], distances[stop + 1], n - stop);
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        int[] values = {1, 2, 5, 11, 13, 20};
+        int n = values.length;
+        int[] group = new int[n];         // 每個點現在屬於第幾群
+        int[] distances = new int[n];     // 每一次合併時兩群相距多遠
+        for (int i = 0; i &lt; n; i++) group[i] = i;
+
+        for (int step = 1; step &lt; n; step++) {
+            // 找出不同群的兩個點裡，最近的那一對
+            int bestA = -1, bestB = -1, best = 1000000;
+            for (int a = 0; a &lt; n; a++) {
+                for (int b = a + 1; b &lt; n; b++) {
+                    if (group[a] != group[b] &amp;&amp; Math.abs(values[a] - values[b]) &lt; best) {
+                        best = Math.abs(values[a] - values[b]);
+                        bestA = a;
+                        bestB = b;
+                    }
+                }
+            }
+            // 把這兩個點所在的兩群合成一群
+            int from = group[bestB], to = group[bestA];
+            for (int i = 0; i &lt; n; i++) {
+                if (group[i] == from) group[i] = to;
+            }
+            distances[step] = best;
+            System.out.println(&quot;merge &quot; + step + &quot;: distance &quot; + best + &quot;, clusters &quot; + (n - step));
+        }
+
+        // 相鄰兩次合併的距離，差最多的是哪一步
+        int stop = 1;
+        for (int step = 2; step &lt; n - 1; step++) {
+            if (distances[step + 1] - distances[step] &gt; distances[stop + 1] - distances[stop]) stop = step;
+        }
+        System.out.println(&quot;biggest jump: &quot; + distances[stop] + &quot; -&gt; &quot; + distances[stop + 1] + &quot;, stop at &quot; + (n - stop) + &quot; clusters&quot;);
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">values = [1, 2, 5, 11, 13, 20]
+n = len(values)
+group = list(range(n))   # 每個點現在屬於第幾群
+distances = [0] * n      # 每一次合併時兩群相距多遠
+
+for step in range(1, n):
+    # 找出不同群的兩個點裡，最近的那一對
+    best, best_a, best_b = 1000000, -1, -1
+    for a in range(n):
+        for b in range(a + 1, n):
+            if group[a] != group[b] and abs(values[a] - values[b]) &lt; best:
+                best, best_a, best_b = abs(values[a] - values[b]), a, b
+    # 把這兩個點所在的兩群合成一群
+    old, new = group[best_b], group[best_a]
+    group = [new if g == old else g for g in group]
+    distances[step] = best
+    print(f&quot;merge {step}: distance {best}, clusters {n - step}&quot;)
+
+# 相鄰兩次合併的距離，差最多的是哪一步
+stop = 1
+for step in range(2, n - 1):
+    if distances[step + 1] - distances[step] &gt; distances[stop + 1] - distances[stop]:
+        stop = step
+print(f&quot;biggest jump: {distances[stop]} -&gt; {distances[stop + 1]}, stop at {n - stop} clusters&quot;)</pre><p class="cr-out mono">輸出：merge 1: distance 1, clusters 5
+merge 2: distance 2, clusters 4
+merge 3: distance 3, clusters 3
+merge 4: distance 6, clusters 2
+merge 5: distance 7, clusters 1
+biggest jump: 3 -&gt; 6, stop at 3 clusters</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>生物分類：界、門、綱、目、科、屬、種本身就是一棵由粗到細的樹。用基因有多像替物種畫出來的演化樹，用的就是階層式分群。</li><li>整理資料夾和商品分類：先看出東西自然分成幾大類、每一類底下又有哪幾小類，再決定分類要做幾層。</li><li>問卷和訪談：把回答相近的受訪者一層一層併起來，看大方向有幾種人、每一種裡面又有什麼差別。</li><li>替 k-means 決定 k：先抽一小部分資料畫樹狀圖，看哪裡切最自然，再用那個群數去分全部的資料。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">有。從每位客人自己一群開始，每次把最近的兩群合起來，一路合到只剩一群，再把整個過程畫成一棵樹。想分幾群，就在樹上橫切一刀。六位客人的合併距離依序是 1、2、3、6、7：合到剩三群的時候，下一次要合的兩群突然遠了一倍，所以停在三群最自然，剛好是偶爾來、常來、天天來。在哪裡切還是人決定的，只是現在有一張圖可以看著決定。不知道答案該有幾個的時候，不用急著先選一個數，把從最細到最粗的每一種分法都排出來，再看哪裡最合理。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/data_mining/anomaly.js"></script>
+<script src="../../classroom/data_mining/apriori.js"></script>
+<script src="../../classroom/data_mining/association.js"></script>
+<script src="../../classroom/data_mining/data_quality.js"></script>
+<script src="../../classroom/data_mining/decision_tree.js"></script>
+<script src="../../classroom/data_mining/evaluation.js"></script>
+<script src="../../classroom/data_mining/hierarchical.js"></script>
+<script src="../../classroom/data_mining/kmeans.js"></script>
+<script src="../../classroom/data_mining/knn_bayes.js"></script>
+<script src="../../classroom/data_mining/overview.js"></script>
+<script src="../../classroom/data_mining/preprocessing.js"></script>
+<script src="../../classroom/data_mining/recommender.js"></script>
+<script src="../../classroom/data_mining/similarity.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

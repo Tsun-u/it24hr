@@ -28,7 +28,7 @@
     { id: 'calculus', group: 'math', name: '微積分', note: '變化有多快、累積了多少：極限、微分、積分，一路走到機器學習用的梯度下降。每頁有準確的函數圖、可以按的互動圖、例題和試試看。', ready: true },
     { id: 'probability', ready: true, group: 'math', name: '機率統計', note: '不確定的事怎麼算：機率、條件機率、期望值、常見的分布、估計與檢定。' },
     { id: 'ai_intro', group: 'ai', name: '人工智慧概論', note: '沒有人告訴電腦答案，它怎麼自己想出辦法：搜尋、對弈、推理、從例子學。這門課是人工智慧區的地圖，讀完就知道後面三門課各在哪裡。每頁有圖解、可以按的沙盒和試試看。', ready: true },
-    { id: 'data_mining', group: 'ai', name: '資料探勘', note: '從一大堆資料裡找出規律：分群、關聯規則、分類、異常偵測。' },
+    { id: 'data_mining', ready: true, group: 'ai', name: '資料探勘', note: '從一大堆資料裡找出規律：分群、關聯規則、分類、異常偵測。' },
     { id: 'machine_learning', group: 'ai', name: '機器學習', note: '讓電腦從例子裡自己學會：迴歸、分類、神經網路，怎麼訓練、怎麼知道學得好不好。' },
     { id: 'generative_ai', group: 'ai', name: '生成式人工智慧', note: '會寫字、會畫圖的模型怎麼運作：語言模型、Transformer、擴散模型。' },
   ];

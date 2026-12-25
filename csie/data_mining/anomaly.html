@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anomaly Detection　異常偵測｜資料探勘｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="異常偵測（Anomaly Detection）：半夜三點，你的信用卡在國外的網站刷了一筆。幾秒鐘之後，銀行的簡訊就來了：「這是您本人的消費嗎？」銀行每天有幾百萬筆交易，不可能有人一筆一筆盯著看。它怎麼知道這一筆不對勁？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/data_mining/anomaly.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/data_mining/anomaly.html">
+<meta property="og:title" content="Anomaly Detection　異常偵測｜資料探勘｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="異常偵測（Anomaly Detection）：半夜三點，你的信用卡在國外的網站刷了一筆。幾秒鐘之後，銀行的簡訊就來了：「這是您本人的消費嗎？」銀行每天有幾百萬筆交易，不可能有人一筆一筆盯著看。它怎麼知道這一筆不對勁？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Anomaly Detection 異常偵測","description":"異常偵測（Anomaly Detection）：半夜三點，你的信用卡在國外的網站刷了一筆。幾秒鐘之後，銀行的簡訊就來了：「這是您本人的消費嗎？」銀行每天有幾百萬筆交易，不可能有人一筆一筆盯著看。它怎麼知道這一筆不對勁？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"資料探勘","url":"https://tsun-u.github.io/it24hr/csie/data_mining/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/data_mining/anomaly.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="../../vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../../vendor/jsxgraph/jsxgraph.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 資料探勘</a>
+<h2 class="csie-course-title">資料探勘</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="hierarchical.html" aria-label="上一頁：階層式分群與分幾群">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">異常偵測</span><small>第 9／13 頁・目錄</small></button><a class="cr-pager-step" href="decision_tree.html" aria-label="下一頁：決策樹">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・先看懂資料</p><a class="cr-item" href="overview.html"><span class="mono">Data Mining</span><small>資料探勘在做什麼</small></a><a class="cr-item" href="data_quality.html"><span class="mono">Knowing Your Data</span><small>資料長什麼樣子</small></a><a class="cr-item" href="preprocessing.html"><span class="mono">Preprocessing</span><small>資料前處理</small></a><a class="cr-item" href="similarity.html"><span class="mono">Similarity</span><small>相似度與距離</small></a><p class="cr-group">基礎篇・找規律</p><a class="cr-item" href="association.html"><span class="mono">Association Rules</span><small>關聯規則</small></a><a class="cr-item" href="apriori.html"><span class="mono">Apriori</span><small>找出常一起出現的組合</small></a><a class="cr-item" href="kmeans.html"><span class="mono">k-means Clustering</span><small>分群：k-means</small></a><a class="cr-item" href="hierarchical.html"><span class="mono">Hierarchical Clustering</span><small>階層式分群與分幾群</small></a><a class="cr-item on" href="anomaly.html"><span class="mono">Anomaly Detection</span><small>異常偵測</small></a><p class="cr-group">基礎篇・學會分類</p><a class="cr-item" href="decision_tree.html"><span class="mono">Decision Tree</span><small>決策樹</small></a><a class="cr-item" href="knn_bayes.html"><span class="mono">k-NN &amp; Naive Bayes</span><small>k 最近鄰與單純貝氏</small></a><a class="cr-item" href="evaluation.html"><span class="mono">Evaluation</span><small>找到的規律是真的嗎</small></a><a class="cr-item" href="recommender.html"><span class="mono">Recommender Systems</span><small>推薦系統</small></a></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Anomaly Detection　異常偵測</h3>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">半夜三點，你的信用卡在國外的網站刷了一筆。幾秒鐘之後，銀行的簡訊就來了：「這是您本人的消費嗎？」銀行每天有幾百萬筆交易，不可能有人一筆一筆盯著看。它怎麼知道這一筆不對勁？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>第 2 頁把離群值當成算平均之前要小心的麻煩。這一頁反過來：那個跟大家都不一樣的，就是我們要找的東西。</p><p>先想想看：你過去刷卡的金額大多在 350 到 650 元之間，平均 500 元。現在來了五筆：620、680、720、820、1500 元。哪幾筆你會覺得「不太對」？你是怎麼判斷的？1500 很明顯，那 720 和 820 呢？</p><blockquote class="cr-quote">這一頁要學會的事：先從過去的資料知道「平常」是什麼樣子，再量新的一筆離平常有多遠，太遠的就標出來。多遠才算太遠是自己訂的：訂鬆了會漏掉，訂緊了會誤報。</blockquote></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>異常偵測（anomaly detection）要找的，是跟大多數資料很不一樣的那幾筆，也叫離群值偵測（outlier detection）。盜刷、機器快要故障、有人入侵網路，共同點都是「平常不會這樣」。 <a class="cr-link cr-see" href="data_quality.html" target="_blank" rel="noopener">→ 資料長什麼樣子</a></p><p>不管用哪一種方法，做的都是兩件事。第一，用過去的資料描述「正常」是什麼樣子。第二，替新來的每一筆算一個分數，表示它離正常有多遠；分數超過門檻的就標出來。</p><p>只有一個數字的時候，最常用的分數是「離平均幾個標準差」：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>x</mi><mo>−</mo><mtext>平均</mtext></mrow><mtext>標準差</mtext></mfrac></mstyle></mrow><annotation encoding="application/x-tex">z = \dfrac{x - \text{平均}}{\text{標準差}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.0463em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord cjk_fallback">標準差</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord text"><span class="mord cjk_fallback">平均</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>。平均 500、標準差 100 的時候，820 元是 3.2 個標準差。資料如果大致是常態分布，超過 3 個標準差的不到千分之三，所以「3 個標準差」是很常見的門檻。 <a class="cr-link cr-see" href="../probability/variance.html" target="_blank" rel="noopener">→ 變異數與標準差</a><a class="cr-link cr-see" href="../probability/normal.html" target="_blank" rel="noopener">→ 連續分布與常態分布</a></p><p>實際上不會只看金額，還有時間、地點、商店的種類。把每一筆交易當成一個點，「正常」就是點聚在一起的那幾團；離每一團都很遠的點，就是異常。量遠近用的是相似度那一頁的距離，找出那幾團用的是分群。 <a class="cr-link cr-see" href="similarity.html" target="_blank" rel="noopener">→ 相似度與距離</a><a class="cr-link cr-see" href="kmeans.html" target="_blank" rel="noopener">→ 分群：k-means</a></p><p>門檻是一個取捨。沒事卻發出警告叫誤報（false alarm），有事卻沒抓到叫漏報（miss）。門檻訂得鬆，漏報多；訂得緊，誤報多。哪一種比較不能接受，要看後果：漏掉一筆盜刷是賠錢，誤擋一筆是客人被打擾，兩邊的代價不一樣大。</p><p>異常本來就很少。一萬筆交易裡可能只有幾筆盜刷，一個什麼都不做、每一筆都說「正常」的系統，答對的比例也超過 99.9%。所以評估異常偵測不能只看「答對幾成」，要分開看抓到多少、誤擋多少。後面講評估的那一頁會再回來談。</p><p>「平常」會變。你搬了家、換了工作、出國旅行，消費的樣子就不一樣了。描述正常的那份資料要一直更新，不然系統會把新的日常當成異常。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>被標成異常的，就是有問題的</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>異常只表示「不尋常」。聚餐刷了 820 元很不尋常，但那是本人。標出來之後，還要有人或別的規則來確認。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>門檻訂得越嚴越安全</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>訂得太嚴，警告多到大家開始不理它，或是乾脆關掉。一個天天誤報的警報器，等於沒有警報器。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>偵測器的正確率有 99.9%，表示它很厲害</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>異常只佔萬分之幾的時候，全部說「正常」也有 99.9% 以上。要看的是：真的異常抓到了幾成，被它標出來的又有幾成是真的。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>沒有超過門檻的，就一定沒問題</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>知道有門檻的人會躲在門檻底下：先用小額試刷，或是一點一點慢慢來。所以實際的系統會同時看很多條線索。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>「正常」是什麼樣子，學一次就可以一直用</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>人的習慣會變，機器會老化，季節會換。用舊的「正常」去量現在的資料，誤報會越來越多。</span></p></div></div></section>
+<section class="cr-sec"><h4>例題</h4><div class="cr-example"><p class="cr-sub">例題 1：過去的刷卡金額平均 500 元、標準差 100 元。820 元和 720 元各離平常幾個標準差？</p><ol class="cr-steps"><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>820</mn><mo>−</mo><mn>500</mn></mrow><mn>100</mn></mfrac></mstyle><mo>=</mo><mn>3.2</mn></mrow><annotation encoding="application/x-tex">\dfrac{820 - 500}{100} = 3.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">100</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">820</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">500</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">3.2</span></span></span></span></div><p class="cr-step-why">比平均多 320 元，一個標準差是 100 元。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mn>720</mn><mo>−</mo><mn>500</mn></mrow><mn>100</mn></mfrac></mstyle><mo>=</mo><mn>2.2</mn></mrow><annotation encoding="application/x-tex">\dfrac{720 - 500}{100} = 2.2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">100</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">720</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">500</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2.2</span></span></span></span></div><p class="cr-step-why">比平均多 220 元。</p></li></ol><p class="cr-example-answer">820 元是 3.2 個標準差，720 元是 2.2 個標準差。</p></div><div class="cr-example"><p class="cr-sub">例題 2：五筆新交易是 620、680、720、820、1500 元，其中 720 和 1500 是盜刷。門檻訂在 2 個標準差，結果如何？</p><ol class="cr-steps"><li><div class="cr-lines">門檻金額：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>500</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>100</mn><mo>=</mo><mn>700</mn></mrow><annotation encoding="application/x-tex">500 + 2 \times 100 = 700</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">500</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">100</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">700</span></span></span></span></div><p class="cr-step-why">超過 700 元的會被警告。</p></li><li><div class="cr-lines">被警告的：720、820、1500</div><p class="cr-step-why">這三筆超過 700 元；620 和 680 通過。</p></li><li><div class="cr-lines">抓到 2 筆盜刷，漏掉 0 筆，誤擋 1 筆</div><p class="cr-step-why">720 和 1500 是盜刷，都抓到了；820 是本人聚餐，被誤擋。</p></li></ol><p class="cr-example-answer">兩筆盜刷都抓到，代價是聚餐那一筆被擋下來多問一次。</p></div><div class="cr-example"><p class="cr-sub">例題 3：一萬筆交易裡有 5 筆盜刷。一個系統不管什麼交易都說「正常」，它答對的比例是多少？抓到幾筆盜刷？</p><ol class="cr-steps"><li><div class="cr-lines">答對的：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10000</mn><mo>−</mo><mn>5</mn><mo>=</mo><mn>9995</mn></mrow><annotation encoding="application/x-tex">10000 - 5 = 9995</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">10000</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">9995</span></span></span></span> 筆</div><p class="cr-step-why">正常的 9995 筆它都說對了，5 筆盜刷說錯。</p></li><li><div class="cr-lines"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><mfrac><mn>9995</mn><mn>10000</mn></mfrac></mstyle><mo>=</mo><mn>99.95</mn><mi mathvariant="normal">%</mi></mrow><annotation encoding="application/x-tex">\dfrac{9995}{10000} = 99.95\%</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:2.0074em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">10000</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">9995</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8056em;vertical-align:-0.0556em;"></span><span class="mord">99.95%</span></span></span></span></div><p class="cr-step-why">答對的比例。</p></li><li><div class="cr-lines">抓到的盜刷：<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn></mrow><annotation encoding="application/x-tex">0</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span> 筆</div><p class="cr-step-why">它從來不發警告。</p></li></ol><p class="cr-example-answer">答對 99.95%，一筆盜刷都沒抓到。所以異常偵測不能只看答對的比例。</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 同樣五筆交易（超市 620、加油 680、陌生網站 720、聚餐 820、國外網站 1500），門檻改成 3 個標準差。哪幾筆會被警告？</p><ol class="cr-try-opts"><li>聚餐 820 和國外網站 1500</li><li>只有國外網站 1500</li><li>陌生網站 720、聚餐 820、國外網站 1500</li><li>五筆都會</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 某一科的考試平均 60 分、標準差 10 分。有一次你考了 95 分，離平均幾個標準差？</p><ol class="cr-try-opts"><li>1.5</li><li>2.5</li><li>3.5</li><li>35</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 廚房的火災警報器太敏感，每次煎魚就響，最後住戶把它的電池拔掉了。這個故事在說哪一件事？</p><ol class="cr-try-opts"><li>誤報太多，大家就不再理會警告</li><li>漏報太多，所以沒有人相信它</li><li>警報器的正確率太低</li><li>門檻應該再訂嚴一點</li></ol></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C</p><pre class="cr-pre">#include &lt;math.h&gt;
+#include &lt;stdio.h&gt;
+
+int main(void) {
+    double history[12] = {350, 350, 400, 450, 450, 500, 500, 550, 550, 600, 650, 650};
+    const char *names[5] = {&quot;supermarket&quot;, &quot;gas&quot;, &quot;unknown site&quot;, &quot;dinner&quot;, &quot;overseas site&quot;};
+    double amounts[5] = {620, 680, 720, 820, 1500};
+    int fraud[5] = {0, 0, 1, 0, 1};   /* 1 表示這一筆其實是盜刷 */
+
+    /* 先從過去的資料算出「平常」：平均和標準差 */
+    double mean = 0, spread = 0;
+    for (int i = 0; i &lt; 12; i++) mean += history[i] / 12;
+    for (int i = 0; i &lt; 12; i++) spread += (history[i] - mean) * (history[i] - mean) / 12;
+    double sd = sqrt(spread);
+    printf(&quot;mean %.1f, sd %.1f\n&quot;, mean, sd);
+
+    /* 每一筆新交易離平常幾個標準差 */
+    for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;%s %.0f: z %.1f\n&quot;, names[i], amounts[i], (amounts[i] - mean) / sd);
+    }
+
+    /* 門檻訂在 2 個和 3 個標準差，各抓到幾筆盜刷、誤擋幾筆 */
+    for (int limit = 2; limit &lt;= 3; limit++) {
+        int caught = 0, alarms = 0;
+        for (int i = 0; i &lt; 5; i++) {
+            if ((amounts[i] - mean) / sd &gt; limit) {
+                if (fraud[i]) caught++; else alarms++;
+            }
+        }
+        printf(&quot;threshold %d: caught %d, false alarms %d\n&quot;, limit, caught, alarms);
+    }
+    return 0;
+}</pre><p class="cr-sub">C++</p><pre class="cr-pre">#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;double&gt; history = {350, 350, 400, 450, 450, 500, 500, 550, 550, 600, 650, 650};
+    std::vector&lt;std::string&gt; names = {&quot;supermarket&quot;, &quot;gas&quot;, &quot;unknown site&quot;, &quot;dinner&quot;, &quot;overseas site&quot;};
+    std::vector&lt;double&gt; amounts = {620, 680, 720, 820, 1500};
+    std::vector&lt;bool&gt; fraud = {false, false, true, false, true};   // true 表示這一筆其實是盜刷
+
+    // 先從過去的資料算出「平常」：平均和標準差
+    double mean = 0, spread = 0;
+    for (double value : history) mean += value / history.size();
+    for (double value : history) spread += (value - mean) * (value - mean) / history.size();
+    double sd = std::sqrt(spread);
+    std::printf(&quot;mean %.1f, sd %.1f\n&quot;, mean, sd);
+
+    // 每一筆新交易離平常幾個標準差
+    for (size_t i = 0; i &lt; amounts.size(); i++) {
+        std::printf(&quot;%s %.0f: z %.1f\n&quot;, names[i].c_str(), amounts[i], (amounts[i] - mean) / sd);
+    }
+
+    // 門檻訂在 2 個和 3 個標準差，各抓到幾筆盜刷、誤擋幾筆
+    for (int limit = 2; limit &lt;= 3; limit++) {
+        int caught = 0, alarms = 0;
+        for (size_t i = 0; i &lt; amounts.size(); i++) {
+            if ((amounts[i] - mean) / sd &gt; limit) {
+                if (fraud[i]) caught++; else alarms++;
+            }
+        }
+        std::printf(&quot;threshold %d: caught %d, false alarms %d\n&quot;, limit, caught, alarms);
+    }
+}</pre><p class="cr-sub">Java</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        double[] history = {350, 350, 400, 450, 450, 500, 500, 550, 550, 600, 650, 650};
+        String[] names = {&quot;supermarket&quot;, &quot;gas&quot;, &quot;unknown site&quot;, &quot;dinner&quot;, &quot;overseas site&quot;};
+        double[] amounts = {620, 680, 720, 820, 1500};
+        boolean[] fraud = {false, false, true, false, true};   // true 表示這一筆其實是盜刷
+
+        // 先從過去的資料算出「平常」：平均和標準差
+        double mean = 0, spread = 0;
+        for (double value : history) mean += value / history.length;
+        for (double value : history) spread += (value - mean) * (value - mean) / history.length;
+        double sd = Math.sqrt(spread);
+        System.out.printf(&quot;mean %.1f, sd %.1f%n&quot;, mean, sd);
+
+        // 每一筆新交易離平常幾個標準差
+        for (int i = 0; i &lt; amounts.length; i++) {
+            System.out.printf(&quot;%s %.0f: z %.1f%n&quot;, names[i], amounts[i], (amounts[i] - mean) / sd);
+        }
+
+        // 門檻訂在 2 個和 3 個標準差，各抓到幾筆盜刷、誤擋幾筆
+        for (int limit = 2; limit &lt;= 3; limit++) {
+            int caught = 0, alarms = 0;
+            for (int i = 0; i &lt; amounts.length; i++) {
+                if ((amounts[i] - mean) / sd &gt; limit) {
+                    if (fraud[i]) caught++; else alarms++;
+                }
+            }
+            System.out.println(&quot;threshold &quot; + limit + &quot;: caught &quot; + caught + &quot;, false alarms &quot; + alarms);
+        }
+    }
+}</pre><p class="cr-sub">Python</p><pre class="cr-pre">import math
+
+history = [350, 350, 400, 450, 450, 500, 500, 550, 550, 600, 650, 650]
+# 五筆新交易：名稱、金額、是不是盜刷
+new = [(&quot;supermarket&quot;, 620, False), (&quot;gas&quot;, 680, False), (&quot;unknown site&quot;, 720, True),
+       (&quot;dinner&quot;, 820, False), (&quot;overseas site&quot;, 1500, True)]
+
+# 先從過去的資料算出「平常」：平均和標準差
+mean = sum(history) / len(history)
+sd = math.sqrt(sum((value - mean) ** 2 for value in history) / len(history))
+print(f&quot;mean {mean:.1f}, sd {sd:.1f}&quot;)
+
+# 每一筆新交易離平常幾個標準差
+for name, amount, _ in new:
+    print(f&quot;{name} {amount}: z {(amount - mean) / sd:.1f}&quot;)
+
+# 門檻訂在 2 個和 3 個標準差，各抓到幾筆盜刷、誤擋幾筆
+for limit in (2, 3):
+    flagged = [fraud for _, amount, fraud in new if (amount - mean) / sd &gt; limit]
+    print(f&quot;threshold {limit}: caught {flagged.count(True)}, false alarms {flagged.count(False)}&quot;)</pre><p class="cr-out mono">輸出：mean 500.0, sd 100.0
+supermarket 620: z 1.2
+gas 680: z 1.8
+unknown site 720: z 2.2
+dinner 820: z 3.2
+overseas site 1500: z 10.0
+threshold 2: caught 2, false alarms 1
+threshold 3: caught 1, false alarms 1</p></div></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>信用卡和行動支付：每一筆交易在幾百毫秒內被打一個分數，分數太高就先擋下來，或是傳簡訊確認。</li><li>工廠的機器和電梯：感測器的溫度、震動、聲音跟平常不一樣，在真的壞掉之前先安排檢修。</li><li>網路和資訊安全：半夜突然有大量的登入失敗、一台電腦突然往外傳很多資料，都是值得查的異常。</li><li>醫療：心電圖裡跟平常不一樣的那幾下、檢驗數值突然的變化，先標出來請醫師看。</li></ul></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">因為它記得你平常的樣子：平常刷多少、在哪裡刷、幾點刷。每來一筆新的交易，就量它離「平常的你」有多遠，太遠的先擋下來問。它並不知道那是不是盜刷，只知道「這不像你」。多遠才算太遠是銀行自己訂的：訂得鬆，小額的試刷會溜過去；訂得緊，你難得請朋友吃一頓飯也會被擋。沒有一個門檻兩邊都顧得到，只能選一邊多擔一點。下次接到銀行的確認簡訊，雖然有點煩，可以知道那是系統選了「寧可多問一次」。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../vendor/katex/katex.min.js"></script>
+<script src="../../vendor/jsxgraph/jsxgraphcore.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/data_mining/anomaly.js"></script>
+<script src="../../classroom/data_mining/apriori.js"></script>
+<script src="../../classroom/data_mining/association.js"></script>
+<script src="../../classroom/data_mining/data_quality.js"></script>
+<script src="../../classroom/data_mining/decision_tree.js"></script>
+<script src="../../classroom/data_mining/evaluation.js"></script>
+<script src="../../classroom/data_mining/hierarchical.js"></script>
+<script src="../../classroom/data_mining/kmeans.js"></script>
+<script src="../../classroom/data_mining/knn_bayes.js"></script>
+<script src="../../classroom/data_mining/overview.js"></script>
+<script src="../../classroom/data_mining/preprocessing.js"></script>
+<script src="../../classroom/data_mining/recommender.js"></script>
+<script src="../../classroom/data_mining/similarity.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

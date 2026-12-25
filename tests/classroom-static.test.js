@@ -135,3 +135,16 @@ test('短頁：頁尾有上一頁、下一頁（跳過還沒寫好的頁），�
   const { prev, next, number, total } = Classroom.neighbors('ds', 'stack');
   assert.deepStrictEqual([prev.id, next.id, number > 1, total >= number], ['linked_list', 'queue', true, true]);
 });
+
+test('課程目錄頁的「想再深入」：有登記的課才有；每一筆有名稱、誰開的、說明和 https 的網址，連結開新分頁', () => {
+  for (const [course, list] of Object.entries(Classroom.FURTHER)) {
+    assert.ok(Classroom.TOC[course], `${course} 不是一門課`); assert.ok(list.length > 0);
+    for (const item of list) { for (const key of ['title', 'by', 'note']) assert.ok(item[key] && !/[<>]/.test(item[key]), `${course} 的 ${key}`); assert.match(item.url, /^https:\/\//); }
+  }
+  const index = (course) => pages.find(p => p.path === `csie/${course}/index.html`).html;
+  const calculus = index('calculus');
+  assert.ok(calculus.includes('<h3 class="csie-group">想再深入</h3><ul class="csie-further">'));
+  assert.ok(calculus.includes('<a class="cr-link" href="https://course.video.nchu.edu.tw/km/1090" target="_blank" rel="noopener">微積分（一）【字幕版】</a><small>國立中興大學 李林滄老師・教師開放式課程</small>'));
+  assert.ok(calculus.indexOf('想再深入') > calculus.lastIndexOf('csie-courses'), '放在頁清單的後面');
+  for (const course of ['linear', 'ds']) assert.ok(!index(course).includes('想再深入'));
+});
