@@ -521,14 +521,15 @@
   }
 
   // ── 短頁（layout: 'short'，數位素養）：一則消息、你會怎麼做、把圖拉遠、換你試試、記住一句話 ──
-  // 一張示意圖：page.scenes[name](k) 畫在 640×360 的畫布上，k 有 box(x, y, 寬, 高, 顏色)、circle(x, y, 直徑, 顏色)、line(點)、text(x, y, 字, 字級)。
+  // 一張示意圖：page.scenes[name](k) 畫在 640×360 的畫布上，k 有 box(x, y, 寬, 高, 顏色)、circle(x, y, 直徑, 顏色)、line(點)、text(x, y, 字, 字級)，
+  // 和四格圖 cells([[標題, 內容, 底色] ×4])。
   // box 是取景（viewBox）；alt 是替代文字，沒給的圖旁邊要有文字說明同一件事
   function sceneNode(page, name, box, alt) {
     const { width, height } = root.Classroom.SCENE;
     const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', box || `0 0 ${width} ${height}`); svg.setAttribute('class', 'sp-scene');
     if (alt) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', alt); } else svg.setAttribute('aria-hidden', 'true');
     const pen = root.rough.svg(svg); const style = { stroke: '#4b463c', strokeWidth: 2, roughness: 0.8, fillStyle: 'solid' }; let seed = 1;
-    page.scenes[name]({
+    const pens = {
       box: (x, y, w, tall, fill) => svg.append(pen.rectangle(x, y, w, tall, { ...style, fill, seed: seed++ })),
       circle: (x, y, across, fill) => svg.append(pen.circle(x, y, across, { ...style, fill, seed: seed++ })),
       line: (points) => svg.append(pen.linearPath(points, { ...style, seed: seed++ })),
@@ -537,7 +538,9 @@
         for (const [key, value] of Object.entries({ x, y, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 700, fill: '#2b2a27' })) t.setAttribute(key, value);
         t.textContent = words; svg.append(t);
       },
-    });
+    };
+    pens.cells = (cells) => { for (const cell of root.Classroom.sceneCells(cells)) { pens.box(...cell.box); pens.text(...cell.title); pens.text(...cell.words); } };
+    page.scenes[name](pens);
     return svg;
   }
   // 把圖的取景從現在的位置移到 box；讀者設定減少動態效果時直接切換

@@ -499,6 +499,12 @@
   const boldParts = (s) => s.split('**').map((text, k) => ({ text, bold: k % 2 === 1 })).filter(part => part.text);
   const ZOOM_BUTTONS = ['拉遠一點看', '再拉遠一點', '再看一次'];
   const zoomButtons = (zoom) => zoom.buttons || ZOOM_BUTTONS;
+  // 短頁的四格示意圖：cells 是四格的 [標題, 內容, 底色]，回傳每一格要畫的東西（位置和字級）。
+  // 每格 320×180，跟整張圖同一個比例，所以拉遠圖可以一格一格看（取景 '0 0 320 180'、'320 0 320 180'…）
+  const sceneCells = (cells) => cells.map(([title, words, color], k) => {
+    const x = (k % 2) * 320; const y = Math.floor(k / 2) * 180;
+    return { box: [x + 8, y + 8, 304, 164, color], title: [x + 160, y + 62, title, 46], words: [x + 160, y + 122, words, 30] };
+  });
   // 短頁的圖畫在這麼大的畫布上；圖裡的字至少這麼大，在 390px 寬的手機上才有 15px
   const SCENE = { width: 640, height: 360, minText: 30 };
   // 附錄 Big-O 的總表：照目錄順序，那門課每一頁的時間複雜度
@@ -579,7 +585,7 @@
     return parts.join('；');
   }
 
-  const api = { neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

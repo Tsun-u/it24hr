@@ -288,7 +288,12 @@ test('圖上可以拖的沙盒（draw 用到 live）：保留按鈕，圖下面�
 });
 
 // 把短頁的一張圖畫一次，記下畫了幾筆、每一行字的字級
-const sceneLog = (draw) => { const log = { shapes: 0, sizes: [] }; draw({ box: () => { log.shapes += 1; }, circle: () => { log.shapes += 1; }, line: () => { log.shapes += 1; }, text: (x, y, words, size) => { log.sizes.push(size); } }); return log; };
+const sceneLog = (draw) => {
+  const log = { shapes: 0, sizes: [] };
+  const pens = { box: () => { log.shapes += 1; }, circle: () => { log.shapes += 1; }, line: () => { log.shapes += 1; }, text: (x, y, words, size) => { log.sizes.push(size); } };
+  pens.cells = (cells) => { assert.strictEqual(cells.length, 4, '四格圖要剛好四格'); for (const cell of CR.sceneCells(cells)) { pens.box(...cell.box); pens.text(...cell.title); pens.text(...cell.words); } };
+  draw(pens); return log;
+};
 
 test('短頁：用到的圖都有畫、都有替代文字，圖裡的字夠大', () => {
   assert.ok(shortPages().length > 0);
@@ -369,4 +374,11 @@ test('段首的小標 lead：只寫在會畫它的版面和段落，冒號由版
       assert.ok(!/[：:。，\s]$/.test(part.lead), `${where} 的 lead「${part.lead}」結尾不要標點，冒號由版面加`);
     }
   }
+});
+
+test('短頁的四格示意圖：左上、右上、左下、右下，每格 320×180，字夠大', () => {
+  const cells = CR.sceneCells([['先嚇你', '傳訊息就要收費！', '#f6cdc4'], ['再催你', '今天就要辦！', '#ffe3a3'], ['叫你做', '加入會員才能取消！', '#cfe0fb'], ['換你了', '停一下，問一個人', '#cdebc9']]);
+  assert.deepStrictEqual(cells.map(c => c.box.slice(0, 2)), [[8, 8], [328, 8], [8, 188], [328, 188]]);
+  assert.deepStrictEqual(cells[3], { box: [328, 188, 304, 164, '#cdebc9'], title: [480, 242, '換你了', 46], words: [480, 302, '停一下，問一個人', 30] });
+  for (const c of cells) assert.ok(c.title[3] >= CR.SCENE.minText && c.words[3] >= CR.SCENE.minText);
 });

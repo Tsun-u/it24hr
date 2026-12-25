@@ -103,7 +103,10 @@ test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項�
   assert.ok(page.html.includes('<details class="sp-facts" open>'));
   // 目錄：只有中文名；還沒寫的頁標準備中
   assert.ok(page.html.includes('<a class="cr-item plain on" href="photo.html"><span>這張照片是真的嗎？</span></a>'));
-  assert.ok(page.html.includes('<span class="cr-item plain soon"><span>這是廣告嗎？</span><small>準備中</small></span>'));
+  // 找一頁還沒寫的來比；十五頁都寫好之後就沒有準備中的頁，這一條略過
+  const unwritten = Classroom.items('digital').find(it => !Classroom.PAGES.digital[it.id]);
+  if (unwritten) assert.ok(page.html.includes(`<span class="cr-item plain soon"><span>${unwritten.zh}</span><small>準備中</small></span>`));
+  else assert.ok(!page.html.includes('準備中'));
   assert.ok(page.html.includes('<span class="cr-pager-name">這張照片是真的嗎？</span><small>第 4／15 頁・目錄</small>'));
 });
 
