@@ -139,7 +139,7 @@
       { text: '舊機型不一定馬上被放下。2026 年 12 月 21 日，Apple 替比較新的 iPhone 推出 iOS 27.3.1，同一天也替 iPhone XS 和 XR 推出 iOS 18.7.13。升級不到最新的大版本，還是有可能繼續收到安全性更新。反過來說，Google 的說明也列出了已經不再收到更新的 Pixel 手機。想知道自己這支還有幾年，到廠商的網站查型號最準。', cite: ['asec', 'pixel'] },
     ],
     sources: [
-      { id: 'acsc', title: '澳洲網路安全中心（ACSC）〈Keep your devices and software up to date〉（英文，2026 年 12 月 25 日查）', url: 'https://www.cyber.gov.au/protect-yourself/securing-your-devices/how-update-your-device-and-software' },
+      { id: 'acsc', title: '澳洲網路安全中心（ACSC）《Personal cyber security handbook》〈Keep your devices and software up to date〉，2026 年 10 月 7 日（英文）', url: 'https://www.cyber.gov.au/publication/personal-cyber-security-handbook/keep-your-devices-and-software-up-to-date' },
       { id: 'msauto', title: 'Microsoft 支援〈在 Windows 更新可供您的裝置使用後，立即取得〉（2026 年 12 月 25 日查）', url: 'https://support.microsoft.com/zh-tw/windows/cad7b32b-001e-435b-9110-f18309b54168' },
       { id: 'asec', title: 'Apple 支援〈Apple 安全性發布〉（2026 年 12 月 25 日查）', url: 'https://support.apple.com/zh-tw/100100' },
       { id: 'chrome', title: 'Google 安全部落格〈An update on Chrome Security updates – shipping security fixes to you faster〉，2023 年 8 月 8 日（英文）', url: 'https://security.googleblog.com/2023/08/an-update-on-chrome-security-updates.html' },
