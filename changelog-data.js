@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "303ce3f",
+    "date": "2026-12-25",
+    "subject": "小教室：手機上的章節選單改成上一頁、目錄、下一頁"
+  },
+  {
     "hash": "20c3dc9",
     "date": "2026-12-25",
     "subject": "可以拖的圖下面固定留一行提示"
