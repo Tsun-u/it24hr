@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "f20274b",
+    "date": "2026-12-25",
+    "subject": "小教室：常見誤解的引用編號跟在正解的句子後面"
+  },
+  {
     "hash": "e0d36cf",
     "date": "2026-12-25",
     "subject": "小教室：內文在句尾換行；計算機網路新增「路由」"
