@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "e6e8b4c",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程：機率統計十三頁上線；離散數學的按按看補上開場提示"
+  },
+  {
     "hash": "17cdba0",
     "date": "2026-12-25",
     "subject": "CSIE 課程：人工智慧概論新增「為什麼要發展AI？」；按按看改成讀者親手做那一頁教的事"
