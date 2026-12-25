@@ -581,7 +581,7 @@ report("fewest options first")
     // 沙盒：「填下一次」走一步、「一路填完」走到底；「換一種填法」在照日期和先填選項最少的之間切換
     sandbox: {
       ops: [{ op: 'fill', label: '填下一次' }, { op: 'run', label: '一路填完' }, { op: 'swap', label: '換一種填法' }],
-      hint: '「可」是那天可以來的人，每個人只能上一天。現在照日期順序填，按「填下一次」。',
+      hint: '目標是把五天排滿，試的次數愈少愈好。「可」是那天可以來的人，每個人只能上一天。先照日期順序填，再換一種填法比比看。',
       errors: { done: '五天都排好了。按「換一種填法」，比比看要試幾次。' },
       init() { return { way: 0, step: 0, last: null, error: null }; },
       apply(s, op) {

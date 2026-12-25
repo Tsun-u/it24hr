@@ -17,12 +17,12 @@
   const SAY = {
     one: (s) => `a = ${pair(s.a)}：${walk(s.a)}`,
     two: (s) => `a = ${pair(s.a)}、b = ${pair(s.b)}`,
-    sum: (s) => `a + b = ${pair(s.a)} + ${pair(s.b)} = ${pair(add(s.a, s.b))}`,
-    scale: (s) => `${TIMES_NAME[s.k]} = ${TIMES_BY[s.k]} × ${pair(s.a)} = ${pair(times(s.k, s.a))}`,
+    sum: (s) => `a + b = ${pair(s.a)} + ${pair(s.b)} = ${pair(add(s.a, s.b))}\n相加：先走 a，再接著走 b，各格的數字分開加`,
+    scale: (s) => `${TIMES_NAME[s.k]} = ${TIMES_BY[s.k]} × ${pair(s.a)} = ${pair(times(s.k, s.a))}\n伸縮：${s.k < 0 ? '乘負數，方向反過來' : s.k > 1 ? `方向不變，長度變 ${s.k} 倍` : '方向不變，長度剩一半'}`,
   };
 
   const sandbox = {
-    hint: '拖箭頭端的圓點，或按下面的鈕試試看。',
+    hint: '向量只有兩個動作：相加和伸縮。各按一次，看箭頭怎麼接起來、怎麼變長變短，下面的數字怎麼跟著算。',
     drag: '這張也可以按住箭頭端的圓點拖動',
     ops: [
       { op: ['show', 'sum'], label: 'a + b' },

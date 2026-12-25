@@ -41,7 +41,9 @@ test('講義頁的內文是預先寫好的：有標題、比喻和總結，沒�
     const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/);
     if (!m || m[2] === 'index') continue;
     const page = Classroom.PAGES[m[1]][m[2]];
-    for (const s of [page.analogy, page.summary]) assert.ok(p.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), `${p.path}`);
+    // 短頁沒有比喻和總結，改看開場的兩句和「記住一句話」的每一行
+    const mustShow = page.layout === 'short' ? [...page.story, ...page.remember.split('\n')] : [page.analogy, page.summary];
+    for (const s of mustShow) assert.ok(p.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), `${p.path}`);
     assert.ok(p.scripts.includes(`classroom/${m[1]}/${m[2]}.js`), `${p.path} 要載自己那頁的 JS`);
   }
 });
@@ -84,4 +86,52 @@ test('窄螢幕的翻頁列：每一頁都有上一頁、這一頁的名字和�
     assert.deepStrictEqual(links, [ready[at - 1], ready[at + 1]].filter(Boolean).map(it => `${it.id}.html`), `${p.path} 的上一頁、下一頁`);
     assert.strictEqual((pager[1].match(/cr-pager-step off/g) || []).length, 2 - links.length, p.path);
   }
+});
+
+test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項的回覆、每一段取景、練習的每個回覆、資料來源），而且不出現英文名', () => {
+  const { lessonPage } = require('../classroom-static.js'); const { COURSES } = require('../csie.js');
+  if (!Classroom.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
+  const course = COURSES.find(c => c.id === 'digital'); const item = Classroom.item('digital', 'photo'); const p = Classroom.PAGES.digital.photo;
+  const page = lessonPage(course, item);
+  assert.strictEqual(page.title, '這張照片是真的嗎？｜數位素養｜CSIE 課程｜IT24hr');
+  assert.ok(page.description.length >= 20 && !page.description.includes('undefined'), page.description);
+  assert.ok(page.html.includes('<article class="cr-page cr-short"><h3 class="cr-title">這張照片是真的嗎？</h3>'));
+  assert.ok(!page.html.includes('undefined'));
+  const said = (s) => page.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+  for (const s of [...p.ask.options.flatMap(o => [o.text, o.reply]), ...p.zoom.views.map(v => v.say), ...p.practice.items.flatMap(it => [it.text, ...it.replies, p.alts[it.scene]]),
+    p.post.alt, ...p.practice.choices, ...p.looks.items.flat(), ...p.next.flat(), ...p.sources.flatMap(s => [s.title, s.url])]) assert.ok(said(s), `靜態頁少了：${s}`);
+  assert.ok(page.html.includes('<strong>下面那句話</strong>') && !page.html.includes('**'));
+  assert.ok(page.html.includes('<details class="sp-facts" open>'));
+  // 目錄：只有中文名；還沒寫的頁標準備中
+  assert.ok(page.html.includes('<a class="cr-item plain on" href="photo.html"><span>這張照片是真的嗎？</span></a>'));
+  // 找一頁還沒寫的來比；十五頁都寫好之後就沒有準備中的頁，這一條略過
+  const unwritten = Classroom.items('digital').find(it => !Classroom.PAGES.digital[it.id]);
+  if (unwritten) assert.ok(page.html.includes(`<span class="cr-item plain soon"><span>${unwritten.zh}</span><small>準備中</small></span>`));
+  else assert.ok(!page.html.includes('準備中'));
+  assert.ok(page.html.includes('<span class="cr-pager-name">這張照片是真的嗎？</span><small>第 4／15 頁・目錄</small>'));
+});
+
+test('靜態頁：寫了 lead 的段落，開頭有粗體的小標和冒號，後面接著內文', () => {
+  const escaped = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  for (const p of pages) {
+    const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); if (!m || m[2] === 'index') continue;
+    const page = Classroom.PAGES[m[1]][m[2]];
+    for (const part of ['uses', 'concept', 'extra'].flatMap(key => (Array.isArray(page[key]) ? page[key] : [])).filter(x => x && x.lead))
+      assert.ok(p.html.includes(`<strong class="cr-lead">${escaped(part.lead)}：</strong>${escaped(part.text)}`), `${p.path} 沒有畫出小標「${part.lead}」`);
+  }
+});
+
+test('短頁：頁尾有上一頁、下一頁（跳過還沒寫好的頁），外框帶 cr-main-short 讓手機的翻頁列放大', () => {
+  const short = pages.filter((p) => { const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); return m && m[2] !== 'index' && Classroom.PAGES[m[1]][m[2]].layout === 'short'; });
+  if (!Classroom.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
+  assert.ok(short.length >= 2);
+  for (const p of short) {
+    const [, course, id] = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); const { prev, next } = Classroom.neighbors(course, id);
+    assert.ok(p.html.includes('<div class="cr-main cr-main-short">'), p.path);
+    const links = [...(p.html.match(/<nav class="sp-turn" aria-label="換頁">(.*?)<\/nav>/s) || ['', ''])[1].matchAll(/<a class="sp-btn" href="([^"]+)"><small>([^<]+)<\/small>([^<]+)<\/a>/g)].map(m => m.slice(1));
+    assert.deepStrictEqual(links, [[prev, '上一頁'], [next, '下一頁']].filter(([to]) => to).map(([to, word]) => [`${to.id}.html`, word, to.zh]), p.path);
+  }
+  assert.ok(pages.filter(p => !short.includes(p)).every(p => !p.html.includes('cr-main-short') && !p.html.includes('sp-turn')));
+  const { prev, next, number, total } = Classroom.neighbors('ds', 'stack');
+  assert.deepStrictEqual([prev.id, next.id, number > 1, total >= number], ['linked_list', 'queue', true, true]);
 });

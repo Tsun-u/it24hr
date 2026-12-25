@@ -341,7 +341,7 @@ print("explore every 2 days:", eat(60, 2))
     // 沙盒：每按一次吃一天，「去目前最好的」是利用、「試試別家」是探索（去得最少的另一家）
     sandbox: {
       ops: [{ op: 'best', label: '去目前最好的' }, { op: 'other', label: '試試別家' }],
-      hint: '第一天三家都沒吃過。先按幾次「去目前最好的」，再試試別家。',
+      hint: '目標是吃到的總分愈高愈好。第一天三家都沒吃過，先按幾次「去目前最好的」，再試試別家。',
       errors: {},
       init: begin,
       apply(s, op) { return { ...eat(s, op === 'best' ? favorite(s) : leastTried(s)), last: { op }, error: null }; },

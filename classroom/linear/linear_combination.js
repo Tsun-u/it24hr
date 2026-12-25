@@ -11,7 +11,7 @@
   const at = (s) => combine(s.s, A, s.t, bOf(s));
 
   const sandbox = {
-    hint: '按下面的鈕調 a 和 b 的倍數，看綠色的點走到哪裡。',
+    hint: '只用 a 和 b 兩枝箭頭，綠色的點走得到平面上的每一格嗎？調它們的倍數試試看；最後按「b 換方向」，看有什麼不一樣。',
     ops: [
       { op: 'a+', label: 'a 多一倍' }, { op: 'a-', label: 'a 少一倍' },
       { op: 'b+', label: 'b 多一倍' }, { op: 'b-', label: 'b 少一倍' },

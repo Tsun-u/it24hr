@@ -1,16 +1,18 @@
-// classroom/ai_intro/ai_map.js — 人工智慧概論小教室「人工智慧的地圖」這一頁：講義內容、把七個問題放進三個圈的沙盒（寫法見 classroom-handout skill）
+// classroom/ai_intro/ai_map.js — 人工智慧概論小教室「人工智慧的地圖」這一頁：講義內容、問兩件事、把七個問題放進三個圈的沙盒（寫法見 classroom-handout skill）
 (function (root) {
-  // 三個圈的圓心；七個問題各放在哪裡（in 是屬於哪幾圈）
+  // 三個圈的圓心；七個問題的兩個答案（rule、many）和放在哪裡（in 是屬於哪幾圈）
   const CIRCLES = [{ id: 'search', name: '搜尋', at: [112, 104] }, { id: 'infer', name: '推理', at: [208, 104] }, { id: 'learn', name: '學習', at: [160, 188] }];
   const PROBLEMS = [
-    { name: '導航找路', in: ['search'], at: [76, 84], why: '路線多到數不完，從裡面找出一條好的。' },
-    { name: '排班', in: ['search'], at: [76, 112], why: '每個人哪天不能來都說得清楚，麻煩的是把大家排在一起。' },
-    { name: '抓故障', in: ['infer'], at: [244, 84], why: '老師傅說得出「燈不亮就先檢查電源」，照著一條一條推。' },
-    { name: '辨認貓', in: ['learn'], at: [160, 204], why: '說不出規則，只好給它看很多照片。' },
-    { name: '寫文章', in: ['learn'], at: [160, 228], why: '看過很多文章，學會接下來常常是什麼字。' },
-    { name: '下棋', in: ['search', 'learn'], at: [112, 158], why: '往後想幾步是搜尋，看一眼就知道局面好不好可以用學的。' },
-    { name: '擋垃圾信', in: ['infer', 'learn'], at: [212, 158], why: '從標過的信學到哪些字可疑，再把幾項證據合起來推。' },
+    { name: '導航找路', rule: '說得出來', many: '要', in: ['search'], at: [76, 84], why: '路線多到數不完，從裡面找出一條好的。' },
+    { name: '辨認貓', rule: '說不出來', many: '不太用', in: ['learn'], at: [160, 204], why: '說不出規則，只好給它看很多照片。' },
+    { name: '抓故障', rule: '說得出來', many: '不太用', in: ['infer'], at: [244, 84], why: '老師傅說得出「燈不亮就先檢查電源」，照著一條一條推。' },
+    { name: '排班', rule: '說得出來', many: '要', in: ['search'], at: [76, 112], why: '每個人哪天不能來都說得清楚，麻煩的是把大家排在一起。' },
+    { name: '寫文章', rule: '說不出來', many: '不太用', in: ['learn'], at: [160, 228], why: '看過很多文章，學會接下來常常是什麼字。' },
+    { name: '下棋', rule: '只說得出一部分', many: '要', in: ['search', 'learn'], at: [112, 158], why: '往後想幾步是搜尋，看一眼就知道局面好不好可以用學的。' },
+    { name: '擋垃圾信', rule: '只說得出一部分', many: '不太用', in: ['infer', 'learn'], at: [212, 158], why: '從標過的信學到哪些字可疑，再把幾項證據合起來推。' },
   ];
+  // 這一頁教的兩個問題
+  const ASKS = [{ op: 'rule', label: '規則說得出來嗎？' }, { op: 'many', label: '要從很多可能裡找嗎？' }];
   const names = (p) => p.in.map(id => CIRCLES.find(c => c.id === id).name).join('加');
 
   const page = {
@@ -22,7 +24,7 @@
       { quote: '先問兩件事：規則說不說得出來？答案要不要從很多可能裡面找？' },
     ],
     summary: '三樣東西用的不是同一招：導航靠搜尋，認臉靠學習，下棋常常兩種一起用。下次看到一個新的 AI 產品，可以猜猜看它落在地圖的哪裡：它是在很多可能裡面找、照規則推，還是看例子學來的？猜得到位置，你就知道它擅長什麼、可能錯在哪裡。',
-    frames: ['next', 'next', 'next', 'next', 'next', 'next', 'next'],
+    frames: ['rule', 'many', 'next', 'rule', 'many'],
     uses: [
       '挑工具：想做一個小程式的時候，先看問題落在哪一塊，就不會什麼都想用學習來解決。五個人的班表，用搜尋排得又快又不會排錯。',
       '看懂新聞：同樣寫著「AI」，有的是在找最好的安排，有的是在猜下一個字，出錯的樣子完全不同。',
@@ -57,32 +59,46 @@
     ],
     // 沙盒：「放下一個」照順序把問題放進圈裡；「看重疊的」標出同時在兩圈裡的
     sandbox: {
-      ops: [{ op: 'next', label: '放下一個問題' }, { op: 'overlap', label: '看重疊的' }],
-      hint: '下一個是「導航找路」。先猜它在哪一圈，再按「放下一個問題」。',
-      errors: { done: '七個都放好了。按「看重疊的」，看哪幾個同時用到兩種做法。', none: '重疊的地方還沒有東西，先多放幾個。' },
-      init() { return { step: 0, overlap: false, last: null, error: null }; },
+      ops: [...ASKS, { op: 'next', label: '換下一個問題' }],
+      hint: '要教電腦「導航找路」，該用哪一種做法？先問完兩件事，就知道它該放進哪一圈。',
+      errors: {
+        asked: '這件事問過了，換另一件。',
+        left: '兩件事都問完，才知道它放哪裡。',
+        done: '七個都放好了。要從很多可能裡找的用搜尋，規則說不出來的用學習，說得出來、照著推就好的用推理。',
+      },
+      init() { return { at: 0, asked: [], last: null, error: null }; },
       apply(s, op) {
-        if (op === 'next') return s.step === PROBLEMS.length ? { ...s, last: { op }, error: 'done' } : { step: s.step + 1, overlap: false, last: { op }, error: null };
-        const any = PROBLEMS.slice(0, s.step).some(p => p.in.length > 1);
-        return any ? { ...s, overlap: true, last: { op }, error: null } : { ...s, last: { op }, error: 'none' };
+        const full = s.asked.length === ASKS.length;
+        if (full && s.at === PROBLEMS.length - 1) return { ...s, last: { op }, error: 'done' };
+        if (op === 'next') return full ? { at: s.at + 1, asked: [], last: { op }, error: null } : { ...s, last: { op }, error: 'left' };
+        return s.asked.includes(op) ? { ...s, last: { op }, error: 'asked' } : { ...s, asked: [...s.asked, op], last: { op }, error: null };
       },
       label(op, s) {
-        if (op === 'overlap') return PROBLEMS.slice(0, s.step).filter(p => p.in.length > 1).map(p => `${p.name}：${names(p)}`).join('\n');
-        const p = PROBLEMS[s.step - 1];
-        return `${p.name}：${names(p)}\n${p.why}`;
+        const p = PROBLEMS[s.at];
+        if (op === 'next') return `下一個：${p.name}\n先猜猜看它放在哪一圈`;
+        if (s.asked.length === ASKS.length) return `${p.name}放在「${names(p)}」\n${p.why}`;
+        return `${ASKS.find(a => a.op === op).label}${p[op]}\n還有一件事要問`;
       },
     },
-    // 三個重疊的圈；放好的問題寫在圈裡，剛放的那個（或重疊的那幾個）底下墊黃色
+    // 上面是現在這個問題和兩個答案，下面三個重疊的圈；兩件事都問完才寫進圈裡，剛放的那個墊黃色
     draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
-      const W = 320, H = 282, R = 84;
+      const W = 320, TOP = 92, H = TOP + 282, R = 84, ASK_W = 152;
       const svg = svgEl(W, H); const rc = rough.svg(svg);
-      CIRCLES.forEach((c, i) => svg.append(rc.circle(c.at[0], c.at[1], R * 2, { stroke: INK, strokeWidth: 1.4, roughness: 0.9, seed: 540 + i })));
+      const now = PROBLEMS[s.at], placed = s.at + (s.asked.length === ASKS.length ? 1 : 0);
+      svgText(svg, W / 2, 12, `要教電腦：${now.name}`, 15);
+      ASKS.forEach(({ op, label }, i) => {
+        const y = 28 + i * 32, known = s.asked.includes(op);
+        svgText(svg, 4 + ASK_W / 2, y + 14, label, 13);
+        svg.append(rc.rectangle(8 + ASK_W, y, W - 12 - ASK_W, 28, { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid', fill: !known ? '#ffffff' : s.last.op === op ? NEW : FILL, seed: 560 + i }));
+        svgText(svg, 8 + ASK_W + (W - 12 - ASK_W) / 2, y + 14, known ? now[op] : '？', 13);
+      });
+      CIRCLES.forEach((c, i) => svg.append(rc.circle(c.at[0], TOP + c.at[1], R * 2, { stroke: INK, strokeWidth: 1.4, roughness: 0.9, seed: 540 + i })));
       const TITLES = { search: [80, 42], infer: [240, 42], learn: [160, 252] };
-      for (const c of CIRCLES) svgText(svg, TITLES[c.id][0], TITLES[c.id][1], c.name, 15);
-      PROBLEMS.slice(0, s.step).forEach((p, i) => {
-        const lit = s.overlap ? p.in.length > 1 : i === s.step - 1, w = p.name.length * 13 + 8;
-        svg.append(rc.rectangle(p.at[0] - w / 2, p.at[1] - 11, w, 22, { stroke: 'none', fill: lit ? NEW : FILL, fillStyle: 'solid', roughness: 0.6, seed: 550 + i }));
-        svgText(svg, p.at[0], p.at[1], p.name, 13);
+      for (const c of CIRCLES) svgText(svg, TITLES[c.id][0], TOP + TITLES[c.id][1], c.name, 15);
+      PROBLEMS.slice(0, placed).forEach((p, i) => {
+        const w = p.name.length * 13 + 8;
+        svg.append(rc.rectangle(p.at[0] - w / 2, TOP + p.at[1] - 11, w, 22, { stroke: 'none', fill: i === s.at ? NEW : FILL, fillStyle: 'solid', roughness: 0.6, seed: 550 + i }));
+        svgText(svg, p.at[0], TOP + p.at[1], p.name, 13);
       });
       return svg;
     },

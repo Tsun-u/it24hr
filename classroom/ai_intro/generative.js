@@ -400,7 +400,7 @@ write_sentence("second choice", True)
     // 沙盒：「接最常見的」「接第二常見的」一次接一個詞，接到句號就寫完了
     sandbox: {
       ops: [{ op: 'top', label: '接最常見的' }, { op: 'second', label: '接第二常見的' }],
-      hint: '它只看過六個句子。下面是目前最後一個詞後面接過什麼、接過幾次，挑一個接下去。',
+      hint: '目標是接出一句話。它只看過六個句子，下面是最後一個詞後面接過什麼、接過幾次，挑一個接下去。',
       errors: { done: '接到句號，這一句寫完了。按「重來」，換幾個第二常見的看看。' },
       init() { return { words: [START], last: null, error: null }; },
       apply(s, op) {

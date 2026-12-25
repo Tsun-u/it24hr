@@ -373,7 +373,7 @@ print("O replies at an edge:", negamax(x, o | 1 << 1))
     // 沙盒：「只看最大的」是沒有替對手想的選法；「往回算一格」從對手那一層開始，一格一格往上算
     sandbox: {
       ops: [{ op: 'greedy', label: '直接挑最大的' }, { op: 'back', label: '往回算一格' }],
-      hint: '最下面是我會拿到的分數。先按「直接挑最大的」，看對手會怎麼回。',
+      hint: '目標是就算對手很厲害，也能拿到最多分。最下面是我會拿到的分數，先按「直接挑最大的」，看對手會怎麼回。',
       errors: { done: '算完了：走甲，最差也有 5 分。按「重來」再看一次。' },
       init() { return { solved: 0, greedy: false, last: null, error: null }; },
       apply(s, op) {

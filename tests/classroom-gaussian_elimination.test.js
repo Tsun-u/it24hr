@@ -17,12 +17,21 @@ test('高斯消去法沙盒：四步的矩陣；每一步的每一列，答案 (
   for (const { rows } of STEPS) for (const [a, b, c] of rows) assert.strictEqual(a * SOLUTION[0] + b * SOLUTION[1], c);
 });
 
-test('高斯消去法沙盒：下一步、上一步到頭會說到頭了，步數不變；start 回到第 0 步', () => {
-  assert.strictEqual(run(['next', 'next', 'next']).step, 3);
-  assert.deepStrictEqual(run(['next', 'next', 'next', 'next']), { step: 3, error: 'end' });
-  assert.deepStrictEqual(run(['back']), { step: 0, error: 'first' });
-  assert.deepStrictEqual(run(['next', 'next', 'start']), { step: 0 });
-  assert.strictEqual(box.apply(run(['back']), 'next').error, undefined);
+test('高斯消去法沙盒：三顆鈕是三個列運算，照由上往下的順序才做得下去；順序不對會說為什麼', () => {
+  const [first, second, third] = box.ops.map(o => o.op);
+  assert.deepStrictEqual(box.ops.map(o => o.label), ['第 2 列 − 2 × 第 1 列', '第 2 列 ÷ (−3)', '第 1 列 − 2 × 第 2 列']);
+  assert.strictEqual(run([first, second, third]).step, 3);
+  assert.deepStrictEqual(run([second]), { step: 0, error: 'scale_early' });
+  assert.deepStrictEqual(run([third]), { step: 0, error: 'back_early' });
+  assert.deepStrictEqual(run([first, third]), { step: 1, error: 'back_before_scale' });
+  assert.deepStrictEqual(run([first, first]), { step: 1, error: 'done' });
+  assert.deepStrictEqual(run([first, second, third, first]), { step: 3, error: 'end' });
+  assert.deepStrictEqual(run([first, second, 'start']), { step: 0 });
+  assert.strictEqual(box.apply(run([second]), first).error, undefined);
+  for (const key of ['end', 'done', 'scale_early', 'back_early', 'back_before_scale']) assert.ok(box.errors[key], key);
+  // 提示裡說的算式是真的：第 1 列減 2 倍的第 2 列（原本的）是 −3x = −6；第 1 列減 2 倍的 −3y = −3 是 x + 8y = 10
+  assert.deepStrictEqual(addMultiple(START, 0, 1, -2)[0], [-3, 0, -6]);
+  assert.deepStrictEqual(addMultiple(STEPS[1].rows, 0, 1, -2)[0], [1, 8, 10]);
 });
 
 test('高斯消去法分格圖：四格從原本的式子走到答案', () => {

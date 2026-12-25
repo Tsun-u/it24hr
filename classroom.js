@@ -200,6 +200,54 @@
       { id: 'network_management', name: 'Network Management', zh: '網路管理' },
     ] },
   ],
+  // 資料探勘：先看懂資料，再學沒有標準答案時怎麼找規律，最後是有標準答案時的分類
+  data_mining: [
+    { group: '基礎篇・先看懂資料', items: [
+      { id: 'overview', name: 'Data Mining', zh: '資料探勘在做什麼' },
+      { id: 'data_quality', name: 'Knowing Your Data', zh: '資料長什麼樣子' },
+      { id: 'preprocessing', name: 'Preprocessing', zh: '資料前處理' },
+      { id: 'similarity', name: 'Similarity', zh: '相似度與距離' },
+    ] },
+    { group: '基礎篇・找規律', items: [
+      { id: 'association', name: 'Association Rules', zh: '關聯規則' },
+      { id: 'apriori', name: 'Apriori', zh: '找出常一起出現的組合' },
+      { id: 'kmeans', name: 'k-means Clustering', zh: '分群：k-means' },
+      { id: 'hierarchical', name: 'Hierarchical Clustering', zh: '階層式分群與分幾群' },
+      { id: 'anomaly', name: 'Anomaly Detection', zh: '異常偵測' },
+    ] },
+    { group: '基礎篇・學會分類', items: [
+      { id: 'decision_tree', name: 'Decision Tree', zh: '決策樹' },
+      { id: 'knn_bayes', name: 'k-NN & Naive Bayes', zh: 'k 最近鄰與單純貝氏' },
+      { id: 'evaluation', name: 'Evaluation', zh: '找到的規律是真的嗎' },
+      { id: 'recommender', name: 'Recommender Systems', zh: '推薦系統' },
+    ] },
+  ],
+  // 數位素養：不分年齡的短頁（layout: 'short'）。這門課不放英文，所以每一頁只有中文名
+  digital: [
+    { group: '網路上有什麼', items: [
+      { id: 'who_wrote', zh: '網路上的東西是誰寫的？' },
+      { id: 'ads', zh: '這是廣告嗎？' },
+      { id: 'feed', zh: '為什麼一直看到差不多的東西？' },
+    ] },
+    { group: '真的還是假的', items: [
+      { id: 'photo', zh: '這張照片是真的嗎？' },
+      { id: 'video', zh: '影片裡的人真的這樣說嗎？' },
+      { id: 'ask_ai', zh: '問 AI，它說的就一定對嗎？' },
+      { id: 'fact_check', zh: '想知道是不是真的，要去哪裡查？' },
+    ] },
+    { group: '不被牽著走', items: [
+      { id: 'angry', zh: '為什麼看了這麼生氣？' },
+      { id: 'hurry', zh: '再不處理就來不及了？' },
+      { id: 'same_words', zh: '為什麼大家都說一樣的話？' },
+      { id: 'half_truth', zh: '沒有說謊，也會騙人' },
+    ] },
+    { group: '換我說話的時候', items: [
+      { id: 'before_share', zh: '按下轉傳之前' },
+      { id: 'keep_private', zh: '哪些事不要放上網？' },
+      { id: 'bullying', zh: '有人在網路上欺負人，怎麼辦？' },
+      { id: 'family_talk', zh: '家人傳了假消息，怎麼開口？' },
+    ] },
+  ],
   // 機率統計：前半是機率（從規則算結果），後半是統計（從資料回推）
   probability: [
     { group: '基礎篇・機率', items: [
@@ -266,6 +314,7 @@
     { group: '基礎篇・全貌', items: [
       { id: 'what_is_ai', name: 'What Counts as AI', zh: '什麼算是人工智慧' },
       { id: 'ai_ethics', name: 'AI Ethics & Law', zh: '人工智慧的責任與法規' },
+      { id: 'ai_debate', name: 'The AI Debate', zh: '為什麼要發展AI？' },
       { id: 'ai_map', name: 'The Map of AI', zh: '人工智慧的地圖：搜尋、推理、學習' },
       { id: 'agent', name: 'Agent', zh: '代理人' },
     ] },
@@ -344,6 +393,7 @@
     linear: APCS_LANGS,
     calculus: APCS_LANGS,
     probability: APCS_LANGS,
+    data_mining: APCS_LANGS,
     intro: [],   // 計算機概論不放程式
     security: [],   // 資訊安全也不放程式
   };
@@ -364,6 +414,8 @@
     linear: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     calculus: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
     probability: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'extra'],
+    // 資料探勘跟機率統計同一個順序；有幾頁會引用真實的事件，所以最後多一段資料來源（有寫 sources 才出現）
+    data_mining: ['analogy', 'review', 'frames', 'concept', 'sandbox', 'traps', 'examples', 'tryit', 'code', 'uses', 'summary', 'sources', 'extra'],
   };
   // 計算機概論（童童定：照 BOPPPS 編排）：先猜猜看（guess）是前測，選了先不說對錯、接著標出這一頁的目標；試試看有一題是它的延伸，答完那一題才揭曉一開始猜得對不對。
   // 一般頁用 layout: 'math'，講歷史的故事頁用 layout: 'story'（沒有圖解和沙盒，多了故事和資料來源）
@@ -404,7 +456,7 @@
   const codeTitle = (course) => CODE_TITLE[course] || '實作';
   // 那門課的講義頁另外要載的套件（相對網站根目錄）：線性代數、微積分用 KaTeX 排式子、用 JSXGraph 畫座標圖
   const MATH_VENDOR = { scripts: ['vendor/katex/katex.min.js', 'vendor/jsxgraph/jsxgraphcore.js'], styles: ['vendor/katex/katex.min.css', 'vendor/jsxgraph/jsxgraph.css'] };
-  const VENDOR = { linear: MATH_VENDOR, calculus: MATH_VENDOR, probability: MATH_VENDOR };
+  const VENDOR = { linear: MATH_VENDOR, calculus: MATH_VENDOR, probability: MATH_VENDOR, data_mining: MATH_VENDOR };
   const vendorOf = (course) => VENDOR[course] || { scripts: [], styles: [] };
   // 數學頁的一段文字切成一般文字和式子：$…$ 包起來的是 TeX（交給 KaTeX 排），要寫錢字號寫 \$
   function mathParts(s) {
@@ -435,6 +487,26 @@
   const href = (from, course, id) => `${course === from ? '' : `../${course}/`}${id}.html`;
   const items = (course) => (TOC[course] || []).flatMap(g => g.items);
   const item = (course, id) => items(course).find(i => i.id === id) || null;
+  // 翻頁用：這一頁的上一頁、下一頁（跳過還沒寫好的頁，沒有就是 undefined），和它在整份目錄的第幾頁
+  const neighbors = (course, id) => {
+    const all = items(course); const ready = all.filter(it => (PAGES[course] || {})[it.id]); const at = ready.findIndex(it => it.id === id);
+    return { prev: ready[at - 1], next: ready[at + 1], number: all.findIndex(it => it.id === id) + 1, total: all.length };
+  };
+  // 一頁的名字：英文名加中文名；不放英文的課（數位素養）只有中文名
+  const label = (it, gap = '　') => (it.name ? `${it.name}${gap}${it.zh}` : it.zh);
+  // 短頁（layout: 'short'）的共用小工具。boldParts 把「前面**粗體**後面」切成 [{ text, bold }]；
+  // zoomButtons 是拉遠圖那顆按鈕依序的三個字：還沒按、按到中間、看到最後一段
+  const boldParts = (s) => s.split('**').map((text, k) => ({ text, bold: k % 2 === 1 })).filter(part => part.text);
+  const ZOOM_BUTTONS = ['拉遠一點看', '再拉遠一點', '再看一次'];
+  const zoomButtons = (zoom) => zoom.buttons || ZOOM_BUTTONS;
+  // 短頁的四格示意圖：cells 是四格的 [標題, 內容, 底色]，回傳每一格要畫的東西（位置和字級）。
+  // 每格 320×180，跟整張圖同一個比例，所以拉遠圖可以一格一格看（取景 '0 0 320 180'、'320 0 320 180'…）
+  const sceneCells = (cells) => cells.map(([title, words, color], k) => {
+    const x = (k % 2) * 320; const y = Math.floor(k / 2) * 180;
+    return { box: [x + 8, y + 8, 304, 164, color], title: [x + 160, y + 62, title, 46], words: [x + 160, y + 122, words, 30] };
+  });
+  // 短頁的圖畫在這麼大的畫布上；圖裡的字至少這麼大，在 390px 寬的手機上才有 15px
+  const SCENE = { width: 640, height: 360, minText: 30 };
   // 附錄 Big-O 的總表：照目錄順序，那門課每一頁的時間複雜度
   const complexityTable = (course) => items(course).filter(it => PAGES[course]?.[it.id]?.complexity)
     .map(it => ({ id: it.id, name: it.name, zh: it.zh, rows: PAGES[course][it.id].complexity }));
@@ -513,7 +585,7 @@
     return parts.join('；');
   }
 
-  const api = { TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

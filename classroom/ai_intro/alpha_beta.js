@@ -409,7 +409,7 @@ print(f"alpha-beta: {value} ({positions} positions)")
     // 沙盒：「看下一個分數」照順序打開，剪掉的那幾格打叉；「換看的順序」換成好的先看、差的先看
     sandbox: {
       ops: [{ op: 'next', label: '看下一個分數' }, { op: 'order', label: '換看的順序' }],
-      hint: '下面九個分數一開始都蓋著。每次按「看下一個分數」之前，先猜還要不要看。',
+      hint: '目標是少看幾個分數，選出來的還是一樣好。九個分數都蓋著，每次按「看下一個分數」之前，先猜還要不要看。',
       errors: { done: '看完了。按「換看的順序」，看同樣九個分數會差多少。' },
       init() { return { order: 0, step: 0, last: null, error: null }; },
       apply(s, op) {

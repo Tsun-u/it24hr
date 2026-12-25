@@ -38,16 +38,24 @@
   }
 
   const sandbox = {
-    hint: '按「下一步」，一次做一個列運算。看線怎麼變、交點有沒有動。',
-    ops: [{ op: 'next', label: '下一步' }, { op: 'back', label: '上一步' }],
-    errors: { end: '已經消完了：x = 2、y = 1。', first: '這是最一開始的樣子，前面沒有步驟了。' },
+    hint: '目標：把兩條式子消成「x = 多少」和「y = 多少」。下面是三個列運算，你決定先做哪一個；每做一個，看線怎麼變、交點有沒有動。',
+    // 一顆鈕一個列運算（op 是它在 MOVES 的第幾個）；高斯消去法由上往下消，所以要照順序做
+    ops: [{ op: ['row', 0], label: '第 2 列 − 2 × 第 1 列' }, { op: ['row', 1], label: '第 2 列 ÷ (−3)' }, { op: ['row', 2], label: '第 1 列 − 2 × 第 2 列' }],
+    errors: {
+      end: '已經消完了：x = 2、y = 1。按「重來」可以再做一次。',
+      done: '這個列運算做過了，再做一次會把消掉的東西加回來。',
+      scale_early: '第 2 列現在是 2x + y = 5，還有兩個未知數，除以 −3 也讀不出答案。先用第 1 列把它的 x 消掉。',
+      back_early: '這樣也消得掉一個未知數（會得到 −3x = −6）。高斯消去法習慣由上往下：先用第 1 列消掉第 2 列的 x。',
+      back_before_scale: '第 2 列現在是 −3y = −3，第 1 列減掉它的 2 倍，y 還在（會變成 x + 8y = 10）。先把第 2 列除成 y = 1。',
+    },
     init: () => ({ step: 0 }),
     apply(s, op) {
       if (op === 'start') return { step: 0 };
-      const step = s.step + (op === 'next' ? 1 : -1);
-      if (step > LAST) return { step: s.step, error: 'end' };
-      if (step < 0) return { step: s.step, error: 'first' };
-      return { step };
+      const move = op[1];
+      if (move === s.step) return { step: s.step + 1 };   // 現在該做的就是這一個
+      if (s.step === LAST) return { step: s.step, error: 'end' };
+      if (move < s.step) return { step: s.step, error: 'done' };
+      return { step: s.step, error: move === 1 ? 'scale_early' : s.step === 0 ? 'back_early' : 'back_before_scale' };
     },
     label: (op, s) => `第 ${s.step} 步／共 ${LAST} 步\n${STEPS[s.step].say}`,
   };
@@ -61,7 +69,7 @@
       '兩個未知數的時候，代來代去還應付得來。未知數變成三個、三十個，就需要一套不用動腦、照著做一定做得完的步驟。',
       { quote: '把未知數的名字先放一邊，只留係數排成一張表，一列一列消。' },
     ],
-    frames: ['start', 'next', 'next', 'next'],
+    frames: ['start', ['row', 0], ['row', 1], ['row', 2]],
     concept: [
       '好幾條「未知數只乘上數字、再加起來」的式子放在一起，叫線性方程組（system of linear equations）。兩個未知數的時候，每一條式子是平面上的一條直線，同時滿足兩條式子的 $(x, y)$ 就是兩條線的交點。',
       '解的時候未知數的名字其實不重要，重要的是係數。把每條式子的係數和等號右邊的數抄成一列，排成一張表，叫增廣矩陣（augmented matrix），中間畫一條直線隔開等號兩邊。$x + 2y = 4$、$2x + y = 5$ 寫成 $\\left[\\begin{array}{cc|c} 1 & 2 & 4 \\\\ 2 & 1 & 5 \\end{array}\\right]$。',

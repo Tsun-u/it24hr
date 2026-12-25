@@ -51,6 +51,7 @@
   // 連到另一頁講義的連結
   const pageLink = (cls, text, c, id) => { const a = h('a', cls, text); a.href = root.Classroom.href(course, c, id); return a; };
   // 一段文字；寫成 { text, see } 時後面多幾個翻到別頁的連結。see 是一個或一串頁 id；
+  // 寫了 lead 的段落，開頭多一個粗體的小標「lead：」，跟內文同一行；
   // 同一門課寫頁 id，別門課寫「課程/頁 id」（例：ds/stack）
   const seeLinks = (see) => [].concat(see || []).map((to) => {
     const [c, id] = to.includes('/') ? to.split('/') : [course, to];
@@ -60,7 +61,8 @@
   });
   function prose(tag, t) {
     if (typeof t === 'string') return h(tag, '', t);
-    const el = h(tag, '', `${t.text} `); el.append(...seeLinks(t.see));
+    const el = h(tag); if (t.lead) el.append(h('strong', 'cr-lead', `${t.lead}：`));
+    el.append(`${t.text} `, ...seeLinks(t.see));
     return el;
   }
   const ul = (arr) => { const l = h('ul'); for (const t of arr) l.append(prose('li', t)); return l; };
@@ -83,7 +85,7 @@
 
   // 分格靜態圖：照劇本的操作重播，每一步一格，格子下面寫操作
   // 分格圖換行排、不橫向捲動的課：圖的資訊多，照沙盒原尺寸畫，桌機一列兩格、手機一列一格
-  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'probability', 'intro', 'ai_intro', 'security'];
+  const WRAP_FRAMES = ['os', 'algorithms', 'co', 'discrete', 'linear', 'network', 'calculus', 'probability', 'data_mining', 'intro', 'ai_intro', 'security'];
   function framesNode(id, page) {
     const row = h('div', WRAP_FRAMES.includes(course) ? 'cr-frames wrap' : 'cr-frames');
     for (const f of root.Classroom.replay(course, id, page.frames)) {
@@ -518,9 +520,110 @@
     return lessonOrder(course, page.layout).map(key => build[key]()).filter(Boolean);
   }
 
+  // ── 短頁（layout: 'short'，數位素養）：一則消息、你會怎麼做、把圖拉遠、換你試試、記住一句話 ──
+  // 一張示意圖：page.scenes[name](k) 畫在 640×360 的畫布上，k 有 box(x, y, 寬, 高, 顏色)、circle(x, y, 直徑, 顏色)、line(點)、text(x, y, 字, 字級)，
+  // 和四格圖 cells([[標題, 內容, 底色] ×4])。
+  // box 是取景（viewBox）；alt 是替代文字，沒給的圖旁邊要有文字說明同一件事
+  function sceneNode(page, name, box, alt) {
+    const { width, height } = root.Classroom.SCENE;
+    const svg = document.createElementNS(SVG, 'svg'); svg.setAttribute('viewBox', box || `0 0 ${width} ${height}`); svg.setAttribute('class', 'sp-scene');
+    if (alt) { svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', alt); } else svg.setAttribute('aria-hidden', 'true');
+    const pen = root.rough.svg(svg); const style = { stroke: '#4b463c', strokeWidth: 2, roughness: 0.8, fillStyle: 'solid' }; let seed = 1;
+    const pens = {
+      box: (x, y, w, tall, fill) => svg.append(pen.rectangle(x, y, w, tall, { ...style, fill, seed: seed++ })),
+      circle: (x, y, across, fill) => svg.append(pen.circle(x, y, across, { ...style, fill, seed: seed++ })),
+      line: (points) => svg.append(pen.linearPath(points, { ...style, seed: seed++ })),
+      text: (x, y, words, size) => {
+        const t = document.createElementNS(SVG, 'text');
+        for (const [key, value] of Object.entries({ x, y, 'font-size': size, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 700, fill: '#2b2a27' })) t.setAttribute(key, value);
+        t.textContent = words; svg.append(t);
+      },
+    };
+    pens.cells = (cells) => { for (const cell of root.Classroom.sceneCells(cells)) { pens.box(...cell.box); pens.text(...cell.title); pens.text(...cell.words); } };
+    page.scenes[name](pens);
+    return svg;
+  }
+  // 把圖的取景從現在的位置移到 box；讀者設定減少動態效果時直接切換
+  function moveView(svg, box) {
+    const from = svg.getAttribute('viewBox').split(' ').map(Number); const to = box.split(' ').map(Number);
+    const still = root.matchMedia('(prefers-reduced-motion: reduce)').matches; const began = performance.now(); const run = (svg.moving = (svg.moving || 0) + 1);
+    const step = (now) => {
+      if (svg.moving !== run) return;   // 還沒移完又按了一次：交給新的那一次
+      const done = still ? 1 : Math.min(1, (now - began) / 600);
+      svg.setAttribute('viewBox', from.map((start, k) => start + (to[k] - start) * done).join(' '));
+      if (done < 1) requestAnimationFrame(step);
+    };
+    step(began);
+  }
+  function shortSections(id, page) {
+    const { boldParts, zoomButtons } = root.Classroom;
+    const rich = (tag, cls, s) => { const el = h(tag, cls); for (const part of boldParts(s)) el.append(part.bold ? h('strong', '', part.text) : part.text); return el; };
+    const head = (s) => h('h4', 'sp-head', s);
+    const pair = (cls, [title, body]) => { const box = h('div', cls); box.append(h('strong', '', title), h('br'), body); return box; };
+    // 一則消息：誰傳的、圖（只有文字的消息不寫 scene）、那句話
+    const post = (p, box) => { const card = h('div', 'sp-post'); card.append(h('div', 'sp-who', p.who), ...(p.scene ? [sceneNode(page, p.scene, box, p.alt || page.alts[p.scene])] : []), h('p', 'sp-say', `「${p.text}」`)); return card; };
+    // 一組可以改選的按鈕：options 是 [[按鈕的字, 回覆]]。選到的只換底色，回覆顯示在下面；不計分
+    const choices = (cls, options, onPick) => {
+      const row = h('div', cls); const reply = h('p', 'sp-reply'); reply.setAttribute('aria-live', 'polite');
+      const buttons = options.map(([label, say]) => {
+        const button = h('button', 'sp-btn', label); button.type = 'button'; button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => {
+          for (const other of buttons) { other.classList.toggle('on', other === button); other.setAttribute('aria-pressed', String(other === button)); }
+          reply.textContent = say; if (onPick) onPick();
+        });
+        return button;
+      });
+      row.append(...buttons);
+      return [row, reply];
+    };
+    // 拉遠圖：按一次換下一段取景，圖下面的說明跟著換（它就是這一段的替代文字）；看到最後一段再按回到第一段
+    const zoomNodes = (zoom) => {
+      const [first, more, again] = zoomButtons(zoom); const last = zoom.views.length - 1; let at = 0;
+      const svg = sceneNode(page, zoom.scene, zoom.views[0].box); const say = h('p', 'sp-zoom-say', zoom.views[0].say); say.setAttribute('aria-live', 'polite');
+      // 說明的位置照最長的那一句留：每一句都疊在同一格裡撐高度（看不見、報讀也不唸），看得到的只有現在這一句
+      const says = h('div', 'sp-zoom-says'); says.append(say, ...zoom.views.map((view) => { const room = h('p', 'sp-zoom-say room', view.say); room.setAttribute('aria-hidden', 'true'); return room; }));
+      // 每一段取景的高度可以不一樣：先照最高的那一段留好位置，圖變高時下面的說明和按鈕不會被推著跑
+      const shapes = zoom.views.map((view) => { const [, , w, tall] = view.box.split(' ').map(Number); return w / tall; });
+      const grows = Math.max(...shapes) / Math.min(...shapes) > 1.05;   // 取景的長寬比差不到 5% 的，當成一樣高
+      const stage = h('div', grows ? 'sp-stage grows' : 'sp-stage'); stage.style.aspectRatio = String(Math.min(...shapes)); stage.append(svg);
+      const card = h('div', 'sp-post'); card.append(stage, says);
+      const button = h('button', 'sp-btn big', first); button.type = 'button';
+      button.addEventListener('click', () => {
+        at = at === last ? 0 : at + 1;
+        moveView(svg, zoom.views[at].box); say.textContent = zoom.views[at].say;
+        button.textContent = at === last ? again : at === 0 ? first : more;
+      });
+      return [head(zoom.title), card, button];
+    };
+    // 「你會怎麼做」選了之後，後面的內容才出現
+    const rest = h('div', 'sp-rest'); rest.hidden = true;
+    const looks = h('ol', 'sp-looks'); page.looks.items.forEach((it, k) => { const li = h('li'); li.append(h('span', 'sp-num', k + 1), pair('', it)); looks.append(li); });
+    const facts = h('details', 'sp-facts'); const links = h('ul');
+    for (const { title, url } of page.sources) { const li = h('li'); const a = h('a', 'cr-link', title); a.href = url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); links.append(li); }
+    facts.append(h('summary', '', '資料從哪裡來'), ...page.facts.map(s => rich('p', '', s)), links);
+    rest.append(
+      ...(page.zoom ? zoomNodes(page.zoom) : []), ...page.explain.map(s => rich('p', '', s)),
+      head(page.looks.title), looks,
+      head('換你試試'), rich('p', '', page.practice.intro),
+      ...page.practice.items.map((it) => { const item = h('div', 'sp-item'); item.append(post(it), ...choices('sp-two', page.practice.choices.map((label, k) => [label, it.replies[k]]))); return item; }),
+      head('記住一句話'), h('p', 'sp-keep', page.remember),
+      head('接下來，挑一件做就好'), ...page.next.map(it => pair('sp-next', it)),
+      facts,
+    );
+    // 頁尾再放一組上一頁、下一頁：讀到最後不用捲回最上面找
+    const { prev, next } = root.Classroom.neighbors(course, id); const turn = h('nav', 'sp-turn'); turn.setAttribute('aria-label', '換頁');
+    for (const [to, word] of [[prev, '上一頁'], [next, '下一頁']].filter(([there]) => there)) { const link = pageLink('sp-btn', '', course, to.id); link.append(h('small', '', word), to.zh); turn.append(link); }
+    if (turn.children.length) rest.append(turn);   // 跟後面的內容一起，選了「你會怎麼做」才出現
+    return [
+      rich('p', '', page.story[0]), post(page.post, page.post.view !== undefined ? page.zoom.views[page.post.view].box : undefined), rich('p', '', page.story[1]),
+      head(page.ask.prompt), ...choices('sp-ask', page.ask.options.map(o => [o.text, o.reply]), () => { rest.hidden = false; }),
+      rest,
+    ];
+  }
+
   function pageNode(id) {
     const item = root.Classroom.item(course, id); const page = root.Classroom.PAGES[course]?.[id];
-    const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', `${item.name}　${item.zh}`));
+    const art = h('article', 'cr-page'); art.append(h('h3', 'cr-title', root.Classroom.label(item)));
     if (!page) { art.append(h('p', 'cr-soon', '準備中。')); return art; }
     if (page.notice) {   // 頁首的提醒和最後更新日期（有寫才有）
       const note = h('aside', 'cr-notice'); note.setAttribute('role', 'note');
@@ -528,6 +631,7 @@
       const stamp = h('span', 'cr-notice-date', '最後更新：'); stamp.append(when);
       note.append(h('span', '', page.notice.text), stamp); art.append(note);
     }
+    if (page.layout === 'short') { art.classList.add('cr-short'); art.append(...shortSections(id, page)); return art; }
     const mathLike = page.layout === 'math' || page.layout === 'story';   // 故事頁共用數學課那一套段落元件
     mathOn = mathLike && !!root.katex;   // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排
     if (mathLike) { art.append(...mathSections(id, page)); return art; }

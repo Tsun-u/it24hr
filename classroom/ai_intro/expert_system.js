@@ -501,7 +501,7 @@ print(f" -> {'yes' if result else 'no'}")
     // 沙盒：「下一步」走一步推論；「換一個方向」在往上推、往下問之間切換，從頭開始
     sandbox: {
       ops: [{ op: 'step', label: '下一步' }, { op: 'swap', label: '換一個方向' }],
-      hint: '四件看到的事已經知道了（藍色）。按「下一步」，看規則怎麼一條一條往上推。',
+      hint: '目標是找出為什麼不能上網。藍色是已經看到的事，按「下一步」，看規則怎麼一條一條推到最上面。',
       errors: { done: '推完了：是業者的設備故障。按「換一個方向」，看客服是怎麼問的。' },
       init() { return { way: 0, step: 0, last: null, error: null }; },
       apply(s, op) {

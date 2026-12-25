@@ -1,15 +1,19 @@
 // classroom/ai_intro/what_is_ai.js — 人工智慧概論小教室「什麼算是人工智慧」這一頁：講義內容、拿三把尺量六樣東西的沙盒（寫法見 classroom-handout skill）
 // 查證日期就是 notice.updated，來源列在 sources
 (function (root) {
-  // 三把尺和六樣東西；yes 是照每一把尺量出來的結果，why 是沙盒量完那句說明
-  const RULERS = ['要動腦', '像人', '會學'];
+  // 三把尺（note 是量完那句說明）和六樣東西；yes 是照每一把尺量出來的結果
+  const RULERS = [
+    { op: 'brain', name: '要動腦', note: '連計算機都算，只有定時開關不算' },
+    { op: 'human', name: '像人', note: '只有會聊天、會寫文章的兩樣算' },
+    { op: 'learn', name: '會學', note: '只有從例子學的兩樣算，會聊天的 ELIZA 不算' },
+  ];
   const THINGS = [
-    { name: '定時開關', yes: [false, false, false], why: '時間到就通電，三把尺都量不到。' },
-    { name: '計算機', yes: [true, false, false], why: '人來算 37 × 48 要動腦，可是很少有人說計算機有智慧。' },
-    { name: '導航找路', yes: [true, false, false], why: '跟計算機量出來一樣，它卻是從人工智慧研究裡長出來的。' },
-    { name: '擋垃圾信', yes: [true, false, true], why: '沒有人會把它當成人，但它會從你標過的信裡學。' },
-    { name: 'ELIZA', yes: [true, true, false], why: '聊起來像人，規則卻是一條一條寫好的，不會學。' },
-    { name: '寫文章的模型', yes: [true, true, true], why: '三把尺都量得到。但它像人，不代表它跟人一樣懂。' },
+    { name: '定時開關', yes: [false, false, false] },
+    { name: '計算機', yes: [true, false, false] },
+    { name: '導航找路', yes: [true, false, false] },
+    { name: '擋垃圾信', yes: [true, false, true] },
+    { name: '聊天的 ELIZA', yes: [true, true, false] },
+    { name: '寫文章的模型', yes: [true, true, true] },
   ];
 
   const page = {
@@ -22,7 +26,7 @@
       { quote: '同一樣東西算不算人工智慧，要看你拿哪一把尺去量。' },
     ],
     summary: '知道它只是把「你」和「我」對調之後，它做的事一點都沒變，變的是你手上的尺。人工智慧從一開始就沒有一條大家都同意的界線，所以下次聽到「這也叫 AI？」或「這個有 AI」，先問一句：你說的是哪一種算？問清楚了，才知道兩個人是不是在講同一件事。',
-    frames: ['next', 'next', 'next', 'next', 'next', 'next'],
+    frames: ['brain', 'human', 'learn'],
     uses: [
       { text: '地圖找路：有一種找路的方法叫 A* 搜尋，1968 年由美國史丹佛研究所的「人工智慧小組」發表，現在規劃行車路線和電玩裡的角色走路都用得到。', cite: ['astar', 'chm_shakey'] },
       { text: '擋垃圾信：1998 年有一篇教電腦從例子學會認垃圾信的論文，發表在人工智慧學會辦的研討會上。', cite: ['spam'] },
@@ -82,42 +86,37 @@
     ],
     // 沙盒：「量下一樣」把三把尺一次量在下一樣東西上；「換一把尺」只看一欄，數有幾樣算
     sandbox: {
-      ops: [{ op: 'next', label: '量下一樣' }, { op: 'ruler', label: '換一把尺' }],
-      hint: '按「量下一樣」之前，先猜猜看三把尺會怎麼說。',
-      errors: {
-        done: '六樣都量完了。按「換一把尺」，看同一排東西換一把尺會剩下幾樣。',
-        early: '先把六樣東西都量完，再來換尺。',
-      },
-      init() { return { step: 0, ruler: null, last: null, error: null }; },
+      ops: RULERS.map(({ op, name }) => ({ op, label: `用「${name}」量` })),
+      hint: '這六樣東西，你覺得哪幾樣算人工智慧？先在心裡挑好，再一把一把尺換著量，看答案會不會變。',
+      errors: { same: '現在用的就是這把尺，換另一把量量看。' },
+      init() { return { ruler: null, tried: [], last: null, error: null }; },
       apply(s, op) {
-        const all = s.step === THINGS.length;
-        if (op === 'next') return all ? { ...s, last: { op }, error: 'done' } : { step: s.step + 1, ruler: null, last: { op }, error: null };
-        if (!all) return { ...s, last: { op }, error: 'early' };
-        return { ...s, ruler: s.ruler === null ? 0 : (s.ruler + 1) % RULERS.length, last: { op }, error: null };
+        const ruler = RULERS.findIndex(r => r.op === op);
+        if (ruler === s.ruler) return { ...s, last: { op }, error: 'same' };
+        return { ruler, tried: s.tried.includes(ruler) ? s.tried : [...s.tried, ruler], last: { op }, error: null };
       },
       label(op, s) {
-        if (op === 'next') { const t = THINGS[s.step - 1]; return `${t.name}：量到 ${t.yes.filter(Boolean).length} 把\n${t.why}`; }
-        const names = THINGS.filter(t => t.yes[s.ruler]).map(t => t.name);
-        return `只看「${RULERS[s.ruler]}」：六樣裡有 ${names.length} 樣算\n${names.join('、')}`;
+        const { name, note } = RULERS[s.ruler], count = THINGS.filter(t => t.yes[s.ruler]).length;
+        return `用「${name}」量：六樣裡有 ${count} 樣算\n${note}${s.tried.length === RULERS.length ? '。東西都沒變，變的是你用哪一把尺' : ''}`;
       },
     },
-    // 一張表：每列一樣東西、每欄一把尺；量過的才填，這一步量的那一列（或正在看的那一欄）上黃色
+    // 一張表：每列一樣東西、每欄一把尺；用過的尺才填，正在用的那一欄上黃色
     draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
       const NAME = 116, COL = 64, ROW = 34, W = NAME + COL * 3 + 8, H = ROW * 7 + 8;
       const svg = svgEl(W, H); const rc = rough.svg(svg);
       const line = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' };
-      RULERS.forEach((name, c) => {
+      RULERS.forEach(({ name }, c) => {
         svg.append(rc.rectangle(4 + NAME + c * COL, 4, COL, ROW, { ...line, fill: s.ruler === c ? NEW : '#ffffff', seed: 500 + c }));
         svgText(svg, 4 + NAME + (c + 0.5) * COL, 4 + ROW / 2, name, 13);
       });
       THINGS.forEach((t, r) => {
-        const y = 4 + (r + 1) * ROW, measured = r < s.step, now = s.ruler === null && r === s.step - 1;
-        svg.append(rc.rectangle(4, y, NAME, ROW, { ...line, fill: now ? NEW : '#ffffff', seed: 510 + r }));
+        const y = 4 + (r + 1) * ROW;
+        svg.append(rc.rectangle(4, y, NAME, ROW, { ...line, fill: '#ffffff', seed: 510 + r }));
         svgText(svg, 4 + NAME / 2, y + ROW / 2, t.name, 13);
         t.yes.forEach((yes, c) => {
-          const lit = s.ruler === null ? now : s.ruler === c;
-          svg.append(rc.rectangle(4 + NAME + c * COL, y, COL, ROW, { ...line, fill: measured && yes ? (lit ? NEW : FILL) : '#ffffff', seed: 520 + r * 3 + c }));
-          svgText(svg, 4 + NAME + (c + 0.5) * COL, y + ROW / 2, !measured ? '？' : yes ? '算' : '不算', 13);
+          const used = s.tried.includes(c);
+          svg.append(rc.rectangle(4 + NAME + c * COL, y, COL, ROW, { ...line, fill: used && yes ? (s.ruler === c ? NEW : FILL) : '#ffffff', seed: 520 + r * 3 + c }));
+          svgText(svg, 4 + NAME + (c + 0.5) * COL, y + ROW / 2, !used ? '？' : yes ? '算' : '不算', 13);
         });
       });
       return svg;

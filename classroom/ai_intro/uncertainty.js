@@ -199,7 +199,7 @@ for i in range(3):
     // 沙盒：三顆鈕各是一項證據，按一次加進來、再按一次拿掉
     sandbox: {
       ops: Object.entries(CLUES).map(([op, { text }]) => ({ op, label: text })),
-      hint: '一開始 100 封裡有 40 封是垃圾信。按一項證據加進來，再按一次拿掉。',
+      hint: '這封信是不是垃圾信？一開始 100 封裡有 40 封是。按一項證據加進來，看機率怎麼變，再按一次拿掉。',
       errors: {},
       init() { return { seen: [], last: null, error: null }; },
       apply(s, op) { return { seen: s.seen.includes(op) ? s.seen.filter(id => id !== op) : [...s.seen, op], last: { op }, error: null }; },

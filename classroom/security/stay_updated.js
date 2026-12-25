@@ -1,15 +1,17 @@
 // classroom/security/stay_updated.js — 資訊安全小教室「人類也要更新」這一頁：講義內容、用四個問題看一則資安消息的沙盒、消息卡片的圖（寫法見 classroom-handout skill）
 (function (root) {
   const ASKS = [['who', '誰說的'], ['when', '哪一天的'], ['mine', '跟我有關嗎'], ['todo', '要我做什麼']];
-  // 四則消息：四個問題的答案、哪幾個答案讓人該停一下（warn）、最後怎麼做
+  // 四則消息：四個問題的答案、哪幾個答案讓人該停一下（warn）、合適的決定（ok）、最後怎麼做
   const NEWS = [
-    { from: '簡訊', text: '您的手機有漏洞，立即更新', who: '沒看過的號碼', when: '沒有寫', mine: '沒說是哪一款', todo: '點他給的連結', warn: ['who', 'when', 'mine', 'todo'], end: '不要點。想知道有沒有更新，自己打開手機的設定看' },
-    { from: '廠商網站', text: '修正一個安全性問題', who: '手機廠商官網', when: '昨天', mine: '就是我這一款', todo: '到設定裡更新', warn: [], end: '今晚就更新，這一則跟你有關，也說得清楚' },
-    { from: '群組轉傳', text: '專家：密碼每月都要換', who: '沒寫是哪位專家', when: '2015 年', mine: '有關，我有密碼', todo: '每個月換密碼', warn: ['who', 'when'], end: '先查現在的說法。以前對的建議，後來可能改了' },
-    { from: '資安新聞', text: '某款伺服器軟體有漏洞', who: '資安媒體', when: '今天', mine: '我沒有用這款', todo: '管理的人要更新', warn: [], end: '看過就好。消息是真的，只是這次不用你動手' },
+    { from: '簡訊', text: '您的手機有漏洞，立即更新', who: '沒看過的號碼', when: '沒有寫', mine: '沒說是哪一款', todo: '點他給的連結', warn: ['who', 'when', 'mine', 'todo'], ok: ['skip', 'check'], end: '不要點。想知道有沒有更新，自己打開手機的設定看' },
+    { from: '廠商網站', text: '修正一個安全性問題', who: '手機廠商官網', when: '昨天', mine: '就是我這一款', todo: '到設定裡更新', warn: [], ok: ['now'], end: '今晚就更新，這一則跟你有關，也說得清楚' },
+    { from: '群組轉傳', text: '專家：密碼每月都要換', who: '沒寫是哪位專家', when: '2015 年', mine: '有關，我有密碼', todo: '每個月換密碼', warn: ['who', 'when'], ok: ['check'], end: '先查現在的說法。以前對的建議，後來可能改了' },
+    { from: '資安新聞', text: '某款伺服器軟體有漏洞', who: '資安媒體', when: '今天', mine: '我沒有用這款', todo: '管理的人要更新', warn: [], ok: ['skip'], end: '看過就好。消息是真的，只是這次不用你動手' },
   ];
   const ERRORS = { early: '四個問題還沒問完，先別急著決定', asked: '這一題問過了，換下一個問題' };
+  const CHOICES = [['now', '今晚就處理'], ['check', '先查再說'], ['skip', '不用動手']];
   const news = (s) => NEWS[s.at];
+  const fits = (s) => news(s).ok.includes(s.decided);
 
   const page = {
     layout: 'math',
@@ -28,7 +30,7 @@
       ],
     },
     summary: '軟體公司會幫你更新手機，但是人類要靠自己更新。你不用每天追新聞，一個月花十分鐘就夠：看看最近流行什麼手法，看看自己用的東西有沒有要處理的事。這門課寫的是 2026 年 12 月的樣子，有一天也會變舊。到那時候，希望你帶走的是這四個問題：誰說的？哪一天的？跟我有關嗎？要我做什麼？',
-    frames: ['who', 'when', 'mine', 'todo', 'decide'],
+    frames: ['who', 'when', 'mine', 'todo', 'skip'],
     concept: [
       { text: '這門課一開始就碰過這件事。資安署 2024 年還在宣導「定期更新密碼」，2026 年報導的三項原則裡就沒有這一條了。不是以前的人亂說，是大家後來發現，被逼著一直換，反而會選更好猜的密碼。', cite: ['acs2024', 'acs2026', 'nistfaq'], see: 'security/passwords' },
       { text: '連標準也會更新。台灣政府機關的系統，要照《資通安全責任等級分級辦法》附表十的「資通系統防護基準」來做。2021 年版寫的是「強制密碼最短及最長之效期限制」，到了 2026 年 1 月的版本，改成「依機關密碼效期規定變更密碼」，多久換一次，由各機關自己訂。', cite: ['old', 'baseline'] },
@@ -39,23 +41,23 @@
     ],
     // 一則一則看消息，四個問題都問過才決定怎麼做
     sandbox: {
-      hint: '四個問題都問過，再按「決定怎麼做」。按「換一則」會看到不同的消息，一共有四則。',
+      hint: '目標：自己決定這一則要不要理它。先問完四個問題，留意哪幾格是紅的，再選「今晚就處理」「先查再說」或「不用動手」。一共四則。',
       errors: ERRORS,
-      ops: [...ASKS.map(([op, label]) => ({ op, label })), { op: 'decide', label: '決定怎麼做' }, { op: 'next', label: '換一則' }],
-      init() { return { at: 0, asked: [], decided: false, last: null, error: null }; },
+      ops: [...ASKS.map(([op, label]) => ({ op, label })), ...CHOICES.map(([op, label]) => ({ op, label })), { op: 'next', label: '換一則' }],
+      init() { return { at: 0, asked: [], decided: null, last: null, error: null }; },
       apply(s, op) {
         const done = (next) => ({ ...s, ...next, last: { op }, error: null });
         const fail = (error) => ({ ...s, last: { op }, error });
-        if (op === 'next') return done({ at: (s.at + 1) % NEWS.length, asked: [], decided: false });
-        if (op === 'decide') return s.asked.length === ASKS.length ? done({ decided: true }) : fail('early');
+        if (op === 'next') return done({ at: (s.at + 1) % NEWS.length, asked: [], decided: null });
+        if (CHOICES.some(([id]) => id === op)) return s.asked.length === ASKS.length ? done({ decided: op }) : fail('early');
         return s.asked.includes(op) ? fail('asked') : done({ asked: [...s.asked, op] });
       },
       label(op, s) {
         if (s.error) return ERRORS[s.error];
         if (op === 'next') return `第 ${s.at + 1} 則，來自${news(s).from}\n先問問看：誰說的？`;
-        if (op === 'decide') return news(s).end.replace('。', '\n');
+        if (s.decided === op) return `${fits(s) ? '對，' : '再想想：'}${news(s).end.replace('。', '\n')}`;
         const left = ASKS.length - s.asked.length, [, ask] = ASKS.find(([id]) => id === op);
-        return `${ask}：${news(s)[op]}\n${left ? `還有 ${left} 個問題` : '都問完了，可以決定怎麼做'}`;
+        return `${ask}：${news(s)[op]}\n${left ? `還有 ${left} 個問題` : '都問完了，換你決定'}`;
       },
     },
     handson: [
@@ -131,11 +133,11 @@
       { id: 'asvs', title: 'OWASP Application Security Verification Standard（ASVS）（英文）', url: 'https://owasp.org/www-project-application-security-verification-standard/' },
       { id: 'ithome', title: 'iThome 資安', url: 'https://www.ithome.com.tw/security' },
     ],
-    // 上面是一則消息，下面四列是四個問題的答案：問過的才寫出來，該停一下的是紅的；最後一列是決定
+    // 上面是一則消息，下面四列是四個問題的答案：問過的才寫出來，該停一下的是紅的
     draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
       const W = 320, ROW = 36, TOP = 70, H = TOP + ASKS.length * ROW + 6; const svg = svgEl(W, H); const rc = rough.svg(svg);
       const opt = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' }, n = news(s);
-      svg.append(rc.rectangle(8, 6, 304, 54, { ...opt, fill: s.decided ? '#d9ead3' : FILL, seed: 3 + s.at }));
+      svg.append(rc.rectangle(8, 6, 304, 54, { ...opt, fill: FILL, seed: 3 + s.at }));
       svgText(svg, 160, 21, n.from, 12); svgText(svg, 160, 42, n.text, 15);
       ASKS.forEach(([id, ask], i) => {
         const y = TOP + i * ROW, on = s.asked.includes(id);

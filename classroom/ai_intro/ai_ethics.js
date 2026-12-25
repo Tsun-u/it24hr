@@ -3,12 +3,15 @@
 (function (root) {
   // 一個 AI 從做出來到用出去的五個環節；案例標出事的地方（where）和最後誰負責（who，沒有就是 null）
   const LINKS = ['教它的資料', '做出它的公司', '用它來服務的單位', '它給的結果', '拿結果去用的人'];
+  // 可以找的人：link 是他在哪個環節；最後一個是沒有人受罰
+  const ROLES = [{ op: 'maker', link: 1 }, { op: 'server', link: 2 }, { op: 'taker', link: 4 }, { op: 'nobody', link: null }];
+  const roleName = (link) => (link === null ? '沒有人受罰' : LINKS[link]);
   const CASES = [
-    { name: '客服機器人答錯優惠規定', where: 3, who: 2, what: '機器人說可以事後申請，公司的規定卻不行。', ruling: '仲裁庭要航空公司賠錢：網站上的話，不管是網頁還是機器人說的，公司都要負責。' },
-    { name: '抓網路照片做人臉搜尋', where: 0, who: 1, what: '公司沒問過照片裡的人，就拿去建資料庫。', ruling: '荷蘭的個資機關罰做出它的公司 3,050 萬歐元。' },
-    { name: '律師交出編造的判決', where: 3, who: 4, what: '聊天機器人編出不存在的判決，律師沒查就交給法院。', ruling: '法官罰律師和事務所 5,000 美元：可以用工具，交出去的內容要自己把關。' },
-    { name: '廣告用 AI 做的人像卻沒標示', where: 3, who: 2, what: '看廣告的人不知道畫面裡的人是假的。', ruling: '台灣的主管機關罰刊登廣告的平臺業者 500 萬元。' },
-    { name: '看臉判斷性別，有的人常被認錯', where: 3, who: null, what: '同一套系統，淺膚色男性幾乎不會錯，深膚色女性三個錯一個。', ruling: '這是研究者測出來的，沒有人因此受罰。能不能發現，要看有沒有人去測。' },
+    { name: '客服機器人答錯優惠規定', where: 3, who: 2, what: ['機器人說可以事後申請，', '公司的規定卻不行。'], ruling: '仲裁庭要航空公司賠錢：網站上的話，不管是網頁還是機器人說的，公司都要負責。' },
+    { name: '抓網路照片做人臉搜尋', where: 0, who: 1, what: ['公司沒問過照片裡的人，', '就拿去建資料庫。'], ruling: '荷蘭的個資機關罰做出它的公司 3,050 萬歐元。' },
+    { name: '律師交出編造的判決', where: 3, who: 4, what: ['聊天機器人編出不存在的判決，', '律師沒查就交給法院。'], ruling: '法官罰律師和事務所 5,000 美元：可以用工具，交出去的內容要自己把關。' },
+    { name: '廣告用 AI 做的人像卻沒標示', where: 3, who: 2, what: ['看廣告的人不知道', '畫面裡的人是假的。'], ruling: '台灣的主管機關罰刊登廣告的平臺業者 500 萬元。' },
+    { name: '看臉判斷性別，有的人常被認錯', where: 3, who: null, what: ['淺膚色男性幾乎不會錯，', '深膚色女性三個錯一個。'], ruling: '這是研究者測出來的，沒有人因此受罰。能不能發現，要看有沒有人去測。' },
   ];
 
   const page = {
@@ -21,7 +24,7 @@
       { quote: '人工智慧不會自己負責，要往回找：誰教它、誰做出它、誰決定用它、誰拿它的結果去用。' },
     ],
     summary: '那筆差價，仲裁庭判給航空公司付：是公司決定讓機器人站在那裡回答的，它說的話就是公司說的話。下次看到 AI 出錯的新聞，先不要只問「它怎麼這麼笨」，再多問三句：誰決定用它、拿什麼教它的、錯了可以找誰。你自己拿它的答案去交作業、做決定的時候，最後一句的答案就是你。',
-    frames: ['next', 'who', 'next', 'who', 'next', 'who'],
+    frames: ['maker', 'server', 'next', 'maker', 'next', 'taker'],
     uses: [
       '交作業：請 AI 幫忙查資料，它寫的書名和數字可能是編的。名字寫的是你，就要自己查過一次。',
       '上傳照片：把同學的照片丟進修圖或換臉的網站之前，照片裡的人知道嗎？那個網站會拿去做什麼？',
@@ -83,36 +86,45 @@
       { id: 'azfamily', title: '自駕測試車的安全駕駛認罪，2023 年（亞利桑那州地方電視台，英文）', url: 'https://www.azfamily.com/2023/07/28/backup-driver-pleads-guilty-endangerment-after-self-driving-car-kills-woman-tempe/' },
       { id: 'ey_guide', title: '行政院及所屬機關使用生成式 AI 參考指引（國家科學及技術委員會）', url: 'https://www.nstc.gov.tw/nstc/attachments/da74d556-5b1b-4cbd-9015-901cce87ff91' },
     ],
-    // 沙盒：「看下一個案例」標出事情出在哪個環節；想好了再按「誰負責」
+    // 沙盒：每個案例都要自己找出誰負責，找到才能看下一個
     sandbox: {
-      ops: [{ op: 'next', label: '看下一個案例' }, { op: 'who', label: '誰負責' }],
-      hint: '五個都是真的發生過的事。先看事情出在哪裡，猜好誰該負責，再按「誰負責」。',
-      errors: { done: '五個案例都看完了。你猜中幾個？', first: '先按「看下一個案例」。', shown: '這一個已經看過答案了，按「看下一個案例」。' },
-      init() { return { at: -1, shown: false, last: null, error: null }; },
+      ops: [...ROLES.map(({ op, link }) => ({ op, label: roleName(link) })), { op: 'next', label: '看下一個案例' }],
+      hint: '這是真的發生過的事：機器人答錯了，該找誰負責？按你猜的那一個，猜錯沒關係，再往回找。',
+      errors: { left: '還沒找到誰負責，先猜猜看。', found: '這一個已經找到了，按「看下一個案例」。', done: '五個案例都找完了。有受罰的那四次，找的都是人或公司，沒有一次是 AI 自己負責。' },
+      init() { return { at: 0, tried: [], last: null, error: null }; },
       apply(s, op) {
-        if (op === 'next') return s.at === CASES.length - 1 ? { ...s, last: { op }, error: 'done' } : { at: s.at + 1, shown: false, last: { op }, error: null };
-        if (s.at < 0) return { ...s, last: { op }, error: 'first' };
-        return s.shown ? { ...s, last: { op }, error: s.at === CASES.length - 1 ? 'done' : 'shown' } : { ...s, shown: true, last: { op }, error: null };
+        const found = s.tried.includes(CASES[s.at].who), end = s.at === CASES.length - 1;
+        if (found && end) return { ...s, last: { op }, error: 'done' };
+        if (op === 'next') return found ? { at: s.at + 1, tried: [], last: { op }, error: null } : { ...s, last: { op }, error: 'left' };
+        return found ? { ...s, last: { op }, error: 'found' } : { ...s, tried: [...s.tried, ROLES.find(r => r.op === op).link], last: { op }, error: null };
       },
-      label(op, s) { const c = CASES[s.at]; return op === 'next' ? `${c.name}\n${c.what}` : `${c.who === null ? '沒有人受罰' : LINKS[c.who]}\n${c.ruling}`; },
+      label(op, s) {
+        const c = CASES[s.at];
+        if (op === 'next') return `第 ${s.at + 1} 個案例，一共 ${CASES.length} 個\n這一次該找誰？`;
+        const { link } = ROLES.find(r => r.op === op);
+        if (link === c.who) return `${link === null ? '沒錯，沒有人受罰' : `找到了：${roleName(link)}`}\n${c.ruling}`;
+        return `${link === null ? '這一次真的有人要負責' : `這一次不是找${roleName(link)}`}\n再找找看`;
+      },
     },
-    // 五個環節由上往下；出事的那一格黃色、負責的那一格藍色並在右邊標字
+    // 上面是案例，下面五個環節由上往下；出事的那一格黃色、找到的那一格藍色，猜過不是的在右邊標字
     draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
-      const W = 320, BOX_W = 176, BOX_H = 34, GAP = 16, H = LINKS.length * (BOX_H + GAP) - GAP + 8;
+      const W = 320, TOP = 76, BOX_W = 176, BOX_H = 32, GAP = 12, H = TOP + LINKS.length * (BOX_H + GAP) - GAP + 6;
       const svg = svgEl(W, H); const rc = rough.svg(svg);
       const line = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' };
       const c = CASES[s.at];
+      svgText(svg, W / 2, 12, c.name, 15);
+      c.what.forEach((text, i) => svgText(svg, W / 2, 34 + i * 18, text, 13));
       LINKS.forEach((name, i) => {
-        const y = 4 + i * (BOX_H + GAP), here = c && c.where === i, pays = c && s.shown && c.who === i;
+        const y = TOP + i * (BOX_H + GAP), tried = s.tried.includes(i), pays = tried && c.who === i, here = c.where === i;
         svg.append(rc.rectangle(4, y, BOX_W, BOX_H, { ...line, fill: pays ? FILL : here ? NEW : '#ffffff', seed: 620 + i }));
         svgText(svg, 4 + BOX_W / 2, y + BOX_H / 2, name, 14);
-        if (here) svgText(svg, 4 + BOX_W + 66, y + BOX_H / 2, '← 出事在這裡', 13);
-        if (pays) svgText(svg, 4 + BOX_W + 66, y + BOX_H / 2, '← 要負責的', 13);
+        const mark = here ? '← 出事在這裡' : pays ? '← 要負責的' : tried ? '← 不是這裡' : null;
+        if (mark) svgText(svg, 4 + BOX_W + 66, y + BOX_H / 2, mark, 13);
         if (i < LINKS.length - 1) svg.append(rc.line(4 + BOX_W / 2, y + BOX_H + 2, 4 + BOX_W / 2, y + BOX_H + GAP - 2, { ...line, seed: 630 + i }));
       });
       return svg;
     },
   };
-  page.cases = { LINKS, CASES };   // 測試拿它核對案例
+  page.cases = { LINKS, ROLES, CASES };   // 測試拿它核對案例
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('ai_intro', 'ai_ethics', page);
 })(typeof window !== 'undefined' ? window : globalThis);

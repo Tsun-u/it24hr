@@ -19,7 +19,7 @@
   const nameOf = (m) => (Object.values(PRESETS).find(p => same(p.m, m)) || { name: '你拖出來的變換' }).name;
 
   const sandbox = {
-    hint: '按下面的鈕套一個變換，或拖 e₁、e₂ 箭頭端的圓點。',
+    hint: '套一個變換，或拖 e₁、e₂ 箭頭端的圓點。每次都看黃色的 (2, 1)：它是不是永遠落在「2 枝 e₁ 加 1 枝 e₂」的地方？',
     drag: '這張也可以按住箭頭端的圓點拖動',
     ops: Object.entries(PRESETS).map(([op, { name }]) => ({ op, label: name })),
     init: () => ({ m: PRESETS.identity.m }),

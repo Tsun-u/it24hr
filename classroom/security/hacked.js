@@ -41,7 +41,7 @@
     ],
     // 四個洞的沙盒：順序錯了對方會回來；刪掉 App 不是解法
     sandbox: {
-      hint: '先試試看直接把對方登出，會發生什麼事？',
+      hint: '目標：照對的順序，把四個洞都補好。先試試看直接把對方登出，會發生什麼事？',
       errors: ERRORS,
       ops: [
         { op: 'password', label: '換密碼' }, { op: 'logout', label: '登出其他裝置' },

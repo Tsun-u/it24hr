@@ -30,7 +30,7 @@ test('一般講義頁的複習（有才放）：每一段是字串、{ text, see
 });
 
 test('用途、核心觀念、常見誤解、跑幾步裡連到別頁的 see，都是目錄裡有的頁（別門課寫「課程/頁 id」）', () => {
-  for (const [course, id, p] of allPages()) for (const t of [...(p.review || []), ...(p.uses || []), ...(p.concept || []), ...(p.cost ? [p.cost.note] : []), ...(p.extra || []), ...p.traps]) {
+  for (const [course, id, p] of allPages()) for (const t of [...(p.review || []), ...(p.uses || []), ...(p.concept || []), ...(p.cost ? [p.cost.note] : []), ...(p.extra || []), ...(p.traps || [])]) {
     if (typeof t === 'string' || t.quote) continue;
     assert.ok(t.text || t.wrong, `${course}/${id} 有一段少了 text`);
     for (const to of [].concat(t.see || [])) {
@@ -41,7 +41,7 @@ test('用途、核心觀念、常見誤解、跑幾步裡連到別頁的 see，�
 });
 
 test('常見誤解：每條都分成誤解和正解，誤解不帶引號', () => {
-  for (const [course, id, p] of allPages()) for (const t of p.traps) {
+  for (const [course, id, p] of allPages()) for (const t of p.traps || []) {   // 短頁沒有這一段
     assert.ok(t.wrong && t.right, `${course}/${id} 有一條少了誤解或正解`);
     assert.ok(!/^「.*」$/.test(t.wrong), `${course}/${id}：${t.wrong}`);
   }
@@ -63,15 +63,18 @@ const mathPages = () => allPages().filter(([, , p]) => p.layout === 'math');
 // 計算機概論：照 BOPPPS 編排，前測是先猜猜看（guess），不放例題、用途和程式；一般頁用 math 版面，講歷史的故事頁用 story 版面
 const INTRO = ['analogy', 'guess', 'frames', 'concept', 'sandbox', 'traps', 'tryit', 'summary'];
 const STORY = ['analogy', 'guess', 'story', 'sources', 'traps', 'tryit', 'summary'];
+// 短頁（數位素養）：一則消息、你會怎麼做、說明、三個小動作、換你試試、記住一句話、接下來、資料從哪裡來；拉遠圖（zoom）有才放
+const SHORT = ['scenes', 'story', 'post', 'ask', 'explain', 'looks', 'practice', 'remember', 'next', 'facts', 'sources'];
+const shortPages = () => allPages().filter(([, , p]) => p.layout === 'short');
 const mathFields = (course) => (['intro', 'security'].includes(course) ? INTRO : MATH);
 // 不帶程式的試試看：數學課、故事頁、一般講義頁有寫的
 const plainTryit = () => allPages().filter(([, , p]) => p.tryit && (p.layout === 'math' || p.layout === 'story' || !p.layout));
 
 test('每頁的段落都在；資料結構的頁四種語言各有內建和自己刻兩份、有沙盒會畫圖', () => {
   for (const [course, id, p] of allPages()) {
-    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: mathFields(course), story: STORY }[p.layout] || LESSON;
+    const fields = { reference: REFERENCE, program: PROGRAM, concept: CONCEPT, math: mathFields(course), story: STORY, short: SHORT }[p.layout] || LESSON;
     for (const k of fields.filter(key => !(key === 'code' && !p.layout && CODE_OPTIONAL.includes(course)))) assert.ok(p[k], `${course}/${id} 少了 ${k}`);
-    if (p.layout === 'program' || p.layout === 'story') continue;   // 這兩種版面沒有沙盒的圖
+    if (['program', 'story', 'short'].includes(p.layout)) continue;   // 這三種版面沒有沙盒的圖
     if (course === 'ds' && !p.layout) assert.ok(p.complexity, `${course}/${id} 少了 complexity`);   // 資料結構每頁都有可以估的操作；其他課有才放
     if ((!p.layout || p.layout === 'math') && CR.lessonOrder(course).includes('definition')) assert.ok(p.definition, `${course}/${id} 少了一句話定義`);
     assert.strictEqual(typeof p.draw, 'function', `${course}/${id} 少了 draw`);
@@ -246,7 +249,7 @@ test('故事頁的引用：來源的代號不重複；故事每一段至少引�
 });
 
 test('有資料來源的頁（故事頁另外檢查）：來源的代號不重複、網址是 https；引用的代號都存在；每個來源至少被引用一次', () => {
-  for (const [course, id, p] of allPages().filter(([, , page]) => page.layout !== 'story' && page.sources)) {
+  for (const [course, id, p] of allPages().filter(([, , page]) => !['story', 'short'].includes(page.layout) && page.sources)) {   // 短頁的來源收在頁尾，正文不標編號
     const where = `${course}/${id}`;
     assert.ok(CR.lessonOrder(course, p.layout).includes('sources'), `${where} 寫了 sources，但這門課的段落順序沒有資料來源那一段`);
     const ids = p.sources.map(s => s.id);
@@ -282,4 +285,101 @@ test('圖上可以拖的沙盒（draw 用到 live）：保留按鈕，圖下面�
     assert.ok(typeof p.sandbox.drag === 'string' && /拖動/.test(p.sandbox.drag), `${course}/${id} 的圖可以拖，要寫 sandbox.drag 提示`);
     assert.ok(p.sandbox.ops.length >= 1, `${course}/${id} 的圖可以拖，也要留按鈕`);
   }
+});
+
+// 把短頁的一張圖畫一次，記下畫了幾筆、每一行字的字級
+const sceneLog = (draw) => {
+  const log = { shapes: 0, sizes: [] };
+  const pens = { box: () => { log.shapes += 1; }, circle: () => { log.shapes += 1; }, line: () => { log.shapes += 1; }, text: (x, y, words, size) => { log.sizes.push(size); } };
+  pens.cells = (cells) => { assert.strictEqual(cells.length, 4, '四格圖要剛好四格'); for (const cell of CR.sceneCells(cells)) { pens.box(...cell.box); pens.text(...cell.title); pens.text(...cell.words); } };
+  draw(pens); return log;
+};
+
+test('短頁：用到的圖都有畫、都有替代文字，圖裡的字夠大', () => {
+  if (!CR.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
+  assert.ok(shortPages().length > 0);
+  for (const [course, id, p] of shortPages()) {
+    const where = `${course}/${id}`;
+    const used = [p.post.scene, ...(p.zoom ? [p.zoom.scene] : []), ...p.practice.items.map(it => it.scene)].filter(Boolean);   // 只有文字的消息不寫 scene
+    // 拉遠圖下面的說明就是它的替代文字；其他地方用到的圖要另外寫
+    const shown = [p.post.alt ? null : p.post.scene, ...p.practice.items.map(it => it.scene)].filter(Boolean);
+    for (const name of used) assert.strictEqual(typeof p.scenes[name], 'function', `${where} 用到的圖 ${name} 沒有畫`);
+    assert.deepStrictEqual(Object.keys(p.scenes).filter(name => !used.includes(name)), [], `${where} 有畫了沒用到的圖`);
+    for (const [name, draw] of Object.entries(p.scenes)) {
+      const log = sceneLog(draw);
+      assert.ok(log.shapes > 0, `${where} 的圖 ${name} 是空的`);
+      for (const size of log.sizes) assert.ok(size >= CR.SCENE.minText, `${where} 的圖 ${name} 有 ${size} 的字，至少要 ${CR.SCENE.minText}（手機上才有 15px）`);
+    }
+    for (const name of shown) assert.ok(p.alts && p.alts[name] && p.alts[name].length >= 10, `${where} 的圖 ${name} 少了替代文字（alts）`);
+    // 開場的貼文只截一部分時，替代文字要另外寫（整張圖的說明會把後面才看到的東西先講出來）
+    if (p.post.view !== undefined) { assert.ok(p.post.scene && p.zoom && p.zoom.views[p.post.view], `${where} 的 post.view 對不到 zoom.views`); assert.ok(p.post.alt, `${where} 的開場貼文是截圖，要寫 post.alt`); }
+  }
+});
+
+test('短頁：拉遠圖每一段有取景和說明，按鈕的字是三個', () => {
+  for (const [course, id, p] of shortPages().filter(([, , page]) => page.zoom)) {
+    const where = `${course}/${id}`;
+    assert.ok(p.zoom.title && p.zoom.views.length >= 2, where);
+    for (const view of p.zoom.views) {
+      const box = view.box.split(' ').map(Number);
+      assert.ok(box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0, `${where} 的取景 ${view.box}`);
+      assert.ok(box[0] >= 0 && box[1] >= 0 && box[0] + box[2] <= CR.SCENE.width && box[1] + box[3] <= CR.SCENE.height, `${where} 的取景 ${view.box} 超出畫布`);
+      assert.ok(view.say, where);
+    }
+    assert.strictEqual(CR.zoomButtons(p.zoom).length, 3, `${where} 的 zoom.buttons 要三個：還沒按、按到中間、看到最後`);
+  }
+  assert.deepStrictEqual(CR.zoomButtons({}), ['拉遠一點看', '再拉遠一點', '再看一次']);
+  assert.deepStrictEqual(CR.zoomButtons({ buttons: ['拆開看', '再拆一層', '從頭看'] }), ['拆開看', '再拆一層', '從頭看']);
+});
+
+test('短頁：每個選項都有回覆；練習裡真的、要查的消息都有；回覆不說讀者錯', () => {
+  const BLAME = ['錯', '不對', '被騙'];
+  for (const [course, id, p] of shortPages()) {
+    const where = `${course}/${id}`;
+    assert.strictEqual(p.story.length, 2, `${where} 的 story 是兩句：貼文上面一句、下面一句`);
+    assert.ok(p.ask.prompt && p.ask.options.length >= 2, where);
+    for (const o of p.ask.options) assert.ok(o.text && o.reply, `${where} 的「${o.text}」少了回覆`);
+    const { choices, items } = p.practice;
+    assert.ok(p.practice.intro && choices.length === 2 && items.length >= 2, where);
+    for (const it of items) {
+      assert.ok(it.who && it.text, where);
+      assert.strictEqual(it.replies.length, choices.length, `${where}「${it.text}」的回覆數量要跟按鈕一樣`);
+      assert.ok(Number.isInteger(it.best) && it.best >= 0 && it.best < choices.length, `${where}「${it.text}」的 best`);
+    }
+    for (let k = 0; k < choices.length; k += 1) assert.ok(items.some(it => it.best === k), `${where} 的練習沒有一則是「${choices[k]}」：真的和要查的消息都要有`);
+    for (const reply of [...p.ask.options.map(o => o.reply), ...items.flatMap(it => it.replies)]) for (const word of BLAME) assert.ok(!reply.includes(word), `${where} 的回覆出現「${word}」：${reply}`);
+    assert.strictEqual(p.looks.items.length, 3, where);
+    for (const row of [...p.looks.items, ...p.next]) assert.ok(row.length === 2 && row.every(Boolean), where);
+    assert.ok(p.facts.length >= 1 && p.sources.length >= 1, where);
+    for (const s of p.sources) assert.ok(s.id && s.title && /^https:\/\//.test(s.url), `${where} 的資料來源 ${s.id}`);
+    for (const s of [p.story, p.explain, p.facts, [p.practice.intro]].flat()) assert.strictEqual(s.split('**').length % 2, 1, `${where} 的粗體記號沒有成對：${s}`);
+  }
+});
+
+test('頁名：有英文名的是「英文名　中文名」，不放英文的課只有中文名', () => {
+  assert.strictEqual(CR.label({ name: 'Stack', zh: '堆疊' }), 'Stack　堆疊');
+  assert.strictEqual(CR.label({ name: 'Stack', zh: '堆疊' }, ' '), 'Stack 堆疊');
+  assert.strictEqual(CR.label({ zh: '這張照片是真的嗎？' }), '這張照片是真的嗎？');
+  for (const [course, groups] of Object.entries(CR.TOC)) for (const it of groups.flatMap(g => g.items)) assert.ok(it.zh && (course === 'digital' ? !it.name : it.name), `${course}/${it.id}`);
+  assert.deepStrictEqual(CR.boldParts('前面**粗體**後面'), [{ text: '前面', bold: false }, { text: '粗體', bold: true }, { text: '後面', bold: false }]);
+});
+
+// 段首的粗體小標（lead）：只有一般講義頁、程式頁、觀念頁的 prose 會畫；數學、故事、短頁的版面不認，寫了會被吃掉
+test('段首的小標 lead：只寫在會畫它的版面和段落，冒號由版面加', () => {
+  for (const [course, id, p] of allPages()) {
+    const parts = ['review', 'uses', 'concept', 'extra', 'traps', 'story', 'examples', 'tryit'].flatMap(key => (Array.isArray(p[key]) ? p[key].map(part => [key, part]) : []));
+    for (const [key, part] of parts.filter(([, x]) => x && typeof x === 'object' && x.lead !== undefined)) {
+      const where = `${course}/${id} 的 ${key}`;
+      assert.ok(!['math', 'story', 'short', 'reference'].includes(p.layout) && ['uses', 'concept', 'extra'].includes(key), `${where} 寫了 lead，但這個版面或段落不會畫它`);
+      assert.ok(typeof part.lead === 'string' && part.lead.trim() && part.text, `${where} 的 lead 或 text 是空的`);
+      assert.ok(!/[：:。，\s]$/.test(part.lead), `${where} 的 lead「${part.lead}」結尾不要標點，冒號由版面加`);
+    }
+  }
+});
+
+test('短頁的四格示意圖：左上、右上、左下、右下，每格 320×180，字夠大', () => {
+  const cells = CR.sceneCells([['先嚇你', '傳訊息就要收費！', '#f6cdc4'], ['再催你', '今天就要辦！', '#ffe3a3'], ['叫你做', '加入會員才能取消！', '#cfe0fb'], ['換你了', '停一下，問一個人', '#cdebc9']]);
+  assert.deepStrictEqual(cells.map(c => c.box.slice(0, 2)), [[8, 8], [328, 8], [8, 188], [328, 188]]);
+  assert.deepStrictEqual(cells[3], { box: [328, 188, 304, 164, '#cdebc9'], title: [480, 242, '換你了', 46], words: [480, 302, '停一下，問一個人', 30] });
+  for (const c of cells) assert.ok(c.title[3] >= CR.SCENE.minText && c.words[3] >= CR.SCENE.minText);
 });

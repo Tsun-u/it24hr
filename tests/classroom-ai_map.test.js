@@ -13,15 +13,25 @@ test('地圖：每個問題畫的位置，剛好在它屬於的那幾圈裡、�
   }
 });
 
-test('地圖沙盒：七個依序放完；還沒有重疊的東西時不能看重疊', () => {
-  assert.strictEqual(run(['next', 'overlap']).error, 'none');
-  const all = run(Array(7).fill('next'));
-  assert.strictEqual(run(['next'], all).error, 'done');
-  assert.strictEqual(box.label('overlap', run(['overlap'], all)), '下棋：搜尋加學習\n擋垃圾信：推理加學習');
-  for (const error of ['done', 'none']) assert.ok(box.errors[error]);
+test('地圖：放在哪一圈，由兩件事的答案決定', () => {
+  for (const p of PROBLEMS) {
+    const by = [p.many === '要' && 'search', p.many !== '要' && p.rule !== '說不出來' && 'infer', p.rule !== '說得出來' && 'learn'].filter(Boolean);
+    assert.deepStrictEqual(by, p.in, p.name);
+  }
 });
 
-test('地圖分格圖：七格，一格放一個', () => {
-  assert.deepStrictEqual(CR.replay('ai_intro', 'ai_map', page.frames).map(f => f.state.step), [1, 2, 3, 4, 5, 6, 7]);
+test('地圖沙盒：兩件事都問完才放進圈裡、才能換下一個，七個放完有結論', () => {
+  assert.strictEqual(run(['next']).error, 'left');
+  assert.strictEqual(run(['rule', 'rule']).error, 'asked');
+  assert.match(box.label('rule', run(['rule'])), /還有一件事要問$/);
+  assert.match(box.label('rule', run(['many', 'rule'])), /^導航找路放在「搜尋」\n/);
+  const all = run(PROBLEMS.flatMap((_, i) => (i ? ['next', 'rule', 'many'] : ['rule', 'many'])));
+  assert.strictEqual(all.at, 6);
+  assert.strictEqual(run(['next'], all).error, 'done');
+  for (const error of ['asked', 'left', 'done']) assert.ok(box.errors[error]);
+});
+
+test('地圖分格圖：導航找路問完放好，再換辨認貓；試試看有一題接回複習', () => {
+  assert.deepStrictEqual(CR.replay('ai_intro', 'ai_map', page.frames).map(f => [f.state.at, f.state.asked.length]), [[0, 1], [0, 2], [1, 0], [1, 1], [1, 2]]);
   assert.strictEqual(page.tryit.filter(q => q.extends === 'review').length, 1);
 });

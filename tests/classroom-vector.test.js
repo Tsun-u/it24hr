@@ -13,10 +13,10 @@ test('向量沙盒：從 a = (3, 1)、b = (1, 2) 相加開始；拖箭頭端會�
 });
 
 test('向量沙盒：說明照現在看的是相加還是伸縮來寫，拖完也是', () => {
-  assert.strictEqual(box.label(null, box.init()), 'a + b = (3, 1) + (1, 2) = (4, 3)');
+  assert.strictEqual(box.label(null, box.init()), 'a + b = (3, 1) + (1, 2) = (4, 3)\n相加：先走 a，再接著走 b，各格的數字分開加');
   const dragged = run([['drag', 'b', -3, 1]]);
-  assert.strictEqual(box.label(null, dragged), 'a + b = (3, 1) + (−3, 1) = (0, 2)');
-  assert.strictEqual(box.label(null, run([['scale', 0.5]])), '½a = ½ × (3, 1) = (1.5, 0.5)');
+  assert.strictEqual(box.label(null, dragged), 'a + b = (3, 1) + (−3, 1) = (0, 2)\n相加：先走 a，再接著走 b，各格的數字分開加');
+  assert.strictEqual(box.label(null, run([['scale', 0.5]])), '½a = ½ × (3, 1) = (1.5, 0.5)\n伸縮：方向不變，長度剩一半');
   assert.strictEqual(box.label(null, run([['drag', 'a', -2, 0], ['show', 'one']])), 'a = (−2, 0)：往左 2 格');
   assert.strictEqual(box.label(null, run([['drag', 'a', 0, 0], ['show', 'one']])), 'a = (0, 0)：留在原地');
 });
@@ -25,9 +25,9 @@ test('向量分格圖：一枝、兩枝、相加、乘 2、乘 −1', () => {
   assert.deepStrictEqual(CR.replay('linear', 'vector', page.frames).map(f => f.label), [
     'a = (3, 1)：往右 3 格、往上 1 格',
     'a = (3, 1)、b = (1, 2)',
-    'a + b = (3, 1) + (1, 2) = (4, 3)',
-    '2a = 2 × (3, 1) = (6, 2)',
-    '−a = −1 × (3, 1) = (−3, −1)',
+    'a + b = (3, 1) + (1, 2) = (4, 3)\n相加：先走 a，再接著走 b，各格的數字分開加',
+    '2a = 2 × (3, 1) = (6, 2)\n伸縮：方向不變，長度變 2 倍',
+    '−a = −1 × (3, 1) = (−3, −1)\n伸縮：乘負數，方向反過來',
   ]);
 });
 
