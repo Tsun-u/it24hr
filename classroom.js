@@ -302,6 +302,7 @@
     ] },
     { group: '接下來', items: [
       { id: 'cve', name: 'CVE & CVSS', zh: '新聞裡的 CVE 是什麼' },
+      { id: 'ai_attacks', name: 'AI & Attacks', zh: 'AI 讓攻擊變多了嗎' },
       { id: 'stay_updated', name: 'Updating Yourself', zh: '人類也要更新' },
     ] },
   ] };

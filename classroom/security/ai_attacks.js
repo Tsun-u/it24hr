@@ -113,8 +113,8 @@
       const opt = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' };
       const find = findDays(s), fix = fixDays(s), at = (d) => 12 + (d / MAX) * 296, op = s.error ? null : s.last?.op;
       const bar = (from, to, y, fill, seed) => { if (to > from) svg.append(rc.rectangle(at(from), y, at(to) - at(from), 28, { ...opt, fill, seed })); };
-      svgText(svg, 160, 14, `對方找到洞：${find} 天`, 13); bar(0, find, 26, op === 'attack' ? NEW : '#e5e7eb', 3);
-      svgText(svg, 160, 74, `我們補好：${fix} 天`, 13); bar(0, Math.min(find, fix), 86, op === 'defend' || op === 'auto' ? NEW : FILL, 5); bar(find, fix, 86, '#f6b8a8', 6);
+      svgText(svg, 68, 14, `對方找到洞：${find} 天`, 13); bar(0, find, 26, op === 'attack' ? NEW : '#e5e7eb', 3);
+      svgText(svg, 62, 74, `我們補好：${fix} 天`, 13); bar(0, Math.min(find, fix), 86, op === 'defend' || op === 'auto' ? NEW : FILL, 5); bar(find, fix, 86, '#f6b8a8', 6);
       const two = s.on.includes('two');
       svg.append(rc.rectangle(12, 130, 146, 32, { ...opt, fill: late(s) ? '#f6b8a8' : '#d9ead3', seed: 8 })); svgText(svg, 85, 146, late(s) ? `門空著 ${late(s)} 天` : '先補好了', 13);
       svg.append(rc.rectangle(164, 130, 144, 32, { ...opt, fill: two ? '#d9ead3' : '#ffffff', seed: 9 })); svgText(svg, 236, 146, two ? '有第二道門' : '沒有第二道門', 13);
