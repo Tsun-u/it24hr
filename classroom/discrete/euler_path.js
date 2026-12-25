@@ -187,6 +187,7 @@ report("tian", ["AB", "BC", "DE", "EF", "GH", "HI", "AD", "DG", "BE", "EH", "CF"
     ],
     // 沙盒：三顆鈕各換一張圖（回到還沒走），「走一步」照預先排好的路線走下一條邊
     sandbox: {
+      hint: '目標：一筆把每一條邊都剛好走過一次。先挑一個字，數一數哪幾個點接了奇數條邊，再按「走一步」看走不走得完。',
       ops: [...Object.entries(GRAPHS).map(([op, g]) => ({ op, label: `「${g.name}」` })), { op: 'walk', label: '走一步' }],
       init() { return { graph: 'ri', step: 0, last: null, error: null }; },
       apply(s, op) {

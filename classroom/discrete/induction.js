@@ -145,6 +145,7 @@ print("1 + 3 + ... + (2n - 1) = n * n for n = 1..1000:", "yes" if odd_ok else "n
     ],
     // 沙盒：推第一張（基底）、倒下一張（歸納步驟）、抽掉或放回第 5 張（歸納步驟在那裡不成立）
     sandbox: {
+      hint: '目標：讓整排骨牌都倒。只做兩件事：推第一張、讓每一張帶倒下一張。試著抽掉第 5 張，看少了哪一件事會怎樣。',
       ops: [{ op: 'base', label: '推第一張' }, { op: 'step', label: '倒下一張' }, { op: 'remove', label: `抽掉／放回第 ${GAP_AT} 張` }],
       init() { return { fallen: 0, gap: false, last: null, error: null }; },
       apply(s, op) {

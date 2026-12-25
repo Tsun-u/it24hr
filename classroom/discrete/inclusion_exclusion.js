@@ -4,17 +4,17 @@
   const NAMES = { A: '火鍋', B: '燒肉', C: '甜點' };
   const SIZES = { A: 18, B: 15, C: 12, AB: 8, AC: 6, BC: 5, ABC: 3 };
   const size = (keys) => keys.reduce((n, k) => n + SIZES[k], 0);
-  // 每一種情境的步驟：sign 是加還是扣，keys 是這一步用到哪幾個數
+  // 每一種情境的步驟：sign 是加還是扣，keys 是這一步用到哪幾個數，what 是這一步在處理哪些人（讀者要決定加還是扣）
   const SCENES = {
     two: { sets: ['A', 'B'], steps: [
-      { sign: 1, keys: ['A'], says: '加上勾火鍋的 18 人' },
-      { sign: 1, keys: ['B'], says: '加上勾燒肉的 15 人' },
-      { sign: -1, keys: ['AB'], says: '扣掉兩個都勾的 8 人' },
+      { sign: 1, keys: ['A'], what: '勾火鍋的 18 人', says: '加上勾火鍋的 18 人' },
+      { sign: 1, keys: ['B'], what: '勾燒肉的 15 人', says: '加上勾燒肉的 15 人' },
+      { sign: -1, keys: ['AB'], what: '兩個都勾的 8 人', says: '扣掉兩個都勾的 8 人' },
     ] },
     three: { sets: ['A', 'B', 'C'], steps: [
-      { sign: 1, keys: ['A', 'B', 'C'], says: '三群各自加起來：18 + 15 + 12' },
-      { sign: -1, keys: ['AB', 'AC', 'BC'], says: '扣掉兩兩重疊的：8 + 6 + 5' },
-      { sign: 1, keys: ['ABC'], says: '加回三個都勾的 3 人' },
+      { sign: 1, keys: ['A', 'B', 'C'], what: '三群各自的人數 18、15、12', says: '三群各自加起來：18 + 15 + 12' },
+      { sign: -1, keys: ['AB', 'AC', 'BC'], what: '兩兩重疊的 8、6、5 人', says: '扣掉兩兩重疊的：8 + 6 + 5' },
+      { sign: 1, keys: ['ABC'], what: '三個都勾的 3 人', says: '加回三個都勾的 3 人' },
     ] },
   };
   // 文氏圖的每一塊（region 是這一塊同時在哪幾群裡）到目前被算了幾次：每一步用到的集合如果包住這一塊，就加一次或扣一次
@@ -28,7 +28,7 @@
     definition: '排容原理（inclusion–exclusion principle）是數「好幾群合起來一共有多少」的方法，群和群之間有重疊的時候用。',
     analogy: '聚餐問卷可以複選：18 個人勾了火鍋，15 個人勾了燒肉。可是填問卷的只有 25 個人，而且每個人至少勾了一個。18 + 15 = 33，多出來的 8 是哪來的？',
     summary: '多出來的 8，是兩個都勾的那 8 個人，他們在火鍋那邊算了一次，在燒肉那邊又算了一次。下次要把兩份名單合起來算人數、統計複選題、算「是 2 的倍數或 3 的倍數」有幾個，你就知道：全部加起來之後，重疊的部分要扣回去；扣過頭的，再加回來。',
-    frames: ['next', 'next', 'next', 'three', 'next', 'next', 'next'],
+    frames: ['add', 'add', 'sub', 'three', 'add', 'sub', 'add'],
     uses: [
       '複選題的統計：每個選項的人數加起來常常超過填答人數，因為勾了兩個選項的人被算了兩次。',
       '把兩份會員名單合併，合併後的人數是兩份的人數相加，再扣掉同時在兩份名單上的人。',
@@ -158,23 +158,33 @@ print(f"2 or 3 or 5: counted {any_of_three}, formula {by_formula_three}")
         answer: 2,
         why: ['25 是 15 + 10，沒有扣掉重複算的。', '23 是扣了 24 的倍數（2 個）。同時是 4 和 6 的倍數的數是 12 的倍數，不用到 24。', '4 的倍數 15 個，6 的倍數 10 個，同時是兩者倍數的是 12 的倍數，有 5 個：15 + 10 - 5 = 20。', '15 只是 4 的倍數的個數。'] },
     ],
-    // 沙盒：兩顆鈕挑兩群或三群（回到還沒開始），「下一步」照公式一項一項加、扣
+    // 沙盒：先挑兩群或三群。每一步畫面會說接下來輪到哪些人，讀者決定這一項要加上去還是扣掉；選錯不前進，會指出圖上哪幾塊被算了幾次
     sandbox: {
-      ops: [{ op: 'two', label: '兩群' }, { op: 'three', label: '三群' }, { op: 'next', label: '下一步' }],
+      hint: '目標：算出至少勾一樣的有幾個人，而且每個人只算一次。圖上每一塊的數字是它被算了幾次。輪到勾火鍋的 18 人：要加上去，還是扣掉？',
+      ops: [{ op: 'two', label: '兩群' }, { op: 'three', label: '三群' }, { op: 'add', label: '這一項加上去' }, { op: 'sub', label: '這一項扣掉' }],
+      errors: {
+        shouldSub: '這些人已經被算了不只一次，再加只會更多。看圖上黃色的那幾塊：多算的要扣掉。',
+        shouldAdd: '這些人現在一次都沒被算到，扣掉會變成負的。看圖上是 0 的那幾塊：沒算到的要加上去。',
+        done: '這一組算完了，每個人恰好算 1 次。換另一組，或按重來。',
+      },
       init() { return { scene: 'two', step: 0, last: null, error: null }; },
       apply(s, op) {
-        if (op !== 'next') return { scene: op, step: 0, last: { op }, error: null };
-        const end = SCENES[s.scene].steps.length;
-        return { scene: s.scene, step: Math.min(s.step + 1, end), last: { op, stuck: s.step === end }, error: null };
+        if (op === 'two' || op === 'three') return { scene: op, step: 0, last: { op }, error: null };
+        const fail = (error) => ({ ...s, last: { op }, error });
+        const next = SCENES[s.scene].steps[s.step];
+        if (!next) return fail('done');
+        if (op === 'add' && next.sign < 0) return fail('shouldSub');
+        if (op === 'sub' && next.sign > 0) return fail('shouldAdd');
+        return { scene: s.scene, step: s.step + 1, last: { op }, error: null };
       },
       label(op, s) {
-        const scene = SCENES[s.scene];
-        if (op !== 'next') return `${scene.sets.map(k => NAMES[k]).join('、')}${scene.sets.length === 2 ? '兩' : '三'}群，還沒開始算。\n按「下一步」`;
-        if (s.last.stuck) return `算完了：至少勾一個的有 ${runningTotal(s.scene, s.step)} 人。`;
+        const scene = SCENES[s.scene], next = scene.steps[s.step];
+        const then = next ? `輪到${next.what}：要加上去，還是扣掉？` : `算完了：至少勾一個的有 ${runningTotal(s.scene, s.step)} 人。`;
+        if (op === 'two' || op === 'three') return `${scene.sets.map(k => NAMES[k]).join('、')}${scene.sets.length === 2 ? '兩' : '三'}群，還沒開始算。\n${then}`;
         const total = runningTotal(s.scene, s.step), counts = regionsOf(s.scene).map(r => timesCounted(s.scene, s.step, r));
         const done = s.step === scene.steps.length, over = counts.some(n => n > 1), wipedOut = !done && timesCounted(s.scene, s.step, 'ABC') === 0 && s.step > 1;
         const state = done ? '每個人恰好算 1 次' : over ? '重疊的地方被算了不只一次' : wipedOut ? '三個都勾的人被扣光了，變成 0 次' : '還有人沒算到';
-        return `${scene.steps[s.step - 1].says}：目前 ${total}\n${state}`;
+        return `${scene.steps[s.step - 1].says}：目前 ${total}\n${state}\n${then}`;
       },
     },
     // 文氏圖：每一塊中間的圓點寫它到目前被算了幾次。1 次上淡色，超過 1 次上黃色，0 次留白

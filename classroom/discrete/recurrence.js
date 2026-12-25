@@ -155,6 +155,7 @@ print("after 30 years:", round(money))
     ],
     // 沙盒：「下一項」照遞迴關係多算一項，「切換公式那一列」把 2 的 n 次方減 1 那一列打開或收起來
     sandbox: {
+      hint: '只知道第一項和「下一項怎麼從前一項算」。一項一項算下去，再打開公式那一列，看它是不是每一項都對得上。',
       ops: [{ op: 'next', label: '下一項' }, { op: 'formula', label: '切換公式那一列' }],
       errors: { end: `圖上只畫到第 ${LAST} 項。按重來再試。` },
       init() { return { n: 1, formula: false, last: null, error: null }; },

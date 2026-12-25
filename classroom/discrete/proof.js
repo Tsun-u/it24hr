@@ -189,6 +189,7 @@ print(f"n*n + n + 41 is prime: fails at n = {n}")
     ],
     // 沙盒：三顆鈕各挑一種走法（回到第一步），「下一步」往下展開；走完了再按不會動
     sandbox: {
+      hint: '要證明的是同一句話。先挑一種證法，再一步一步看它從哪裡出發、每一步用了什麼理由，比較三種證法的起點有什麼不一樣。',
       ops: [...METHODS.map(m => ({ op: m, label: PROOFS[m].name })), { op: 'next', label: '下一步' }],
       init() { return { method: 'direct', step: 0, last: null, error: null }; },
       apply(s, op) {

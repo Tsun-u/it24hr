@@ -26,7 +26,7 @@
     { id: 'discrete', group: 'math', name: '離散數學', note: '命題與證明、數學歸納法、集合與關係、排列組合、鴿籠原理、遞迴關係、一筆畫：寫程式的人為什麼要學這種不用算數字的數學。每頁有圖解、可以按的沙盒、例題和試試看。', ready: true },
     { id: 'linear', group: 'math', name: '線性代數', note: '向量、矩陣、線性變換、行列式、特徵值：一格一格的數字怎麼搬動整張平面。每頁有準確的座標圖、可以拖的箭頭、例題和試試看。', ready: true },
     { id: 'calculus', group: 'math', name: '微積分', note: '變化有多快、累積了多少：極限、微分、積分，一路走到機器學習用的梯度下降。每頁有準確的函數圖、可以按的互動圖、例題和試試看。', ready: true },
-    { id: 'probability', group: 'math', name: '機率統計', note: '不確定的事怎麼算：機率、條件機率、期望值、常見的分布、估計與檢定。' },
+    { id: 'probability', ready: true, group: 'math', name: '機率統計', note: '不確定的事怎麼算：機率、條件機率、期望值、常見的分布、估計與檢定。' },
     { id: 'ai_intro', group: 'ai', name: '人工智慧概論', note: '沒有人告訴電腦答案，它怎麼自己想出辦法：搜尋、對弈、推理、從例子學。這門課是人工智慧區的地圖，讀完就知道後面三門課各在哪裡。每頁有圖解、可以按的沙盒和試試看。', ready: true },
     { id: 'data_mining', group: 'ai', name: '資料探勘', note: '從一大堆資料裡找出規律：分群、關聯規則、分類、異常偵測。' },
     { id: 'machine_learning', group: 'ai', name: '機器學習', note: '讓電腦從例子裡自己學會：迴歸、分類、神經網路，怎麼訓練、怎麼知道學得好不好。' },

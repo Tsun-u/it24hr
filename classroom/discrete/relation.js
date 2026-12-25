@@ -204,6 +204,7 @@ report("a <= b", lambda a, b: a <= b)
     ],
     // 沙盒：三顆鈕各把一個性質還缺的箭頭補上；補完之後說明現在有哪幾個性質，三個都有就列出分成哪幾堆
     sandbox: {
+      hint: '目標：把這個關係補成等價關係。三種性質各缺了哪幾個箭頭？按你想先補的那一種，看補完之後四個人被分成幾群。',
       ops: [{ op: 'reflexive', label: '補上反身' }, { op: 'symmetric', label: '補上對稱' }, { op: 'transitive', label: '補上遞移' }],
       init() { return { pairs: START, added: [], last: null, error: null }; },
       apply(s, op) {

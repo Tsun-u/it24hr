@@ -161,6 +161,7 @@ print(f"same rows: {same} / 4")
     ],
     // 沙盒：P、Q 各是真或假，從兩個都是真開始；按鈕把其中一個反過來
     sandbox: {
+      hint: '切換 P 和 Q 的真假，一次看真值表的一列。目標：四列都走過，看 ¬P、P∧Q、P∨Q 各自在什麼時候是 T。',
       ops: [{ op: 'p', label: '切換 P' }, { op: 'q', label: '切換 Q' }],
       init() { return { p: true, q: true, last: null, error: null }; },
       apply(s, op) {

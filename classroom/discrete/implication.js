@@ -186,6 +186,7 @@ print(f"contrapositive: {same_contrapositive} / 4, converse: {same_converse} / 4
     ],
     // 沙盒：P（消費滿千）、Q（拿到停車券）各是真或假，從兩個都是真開始；按鈕把其中一個反過來
     sandbox: {
+      hint: '老闆說「滿千就送停車券」。切換有沒有滿千、有沒有拿到券，找出四種情況裡，哪一種才算老闆說話不算話。',
       ops: [{ op: 'p', label: '切換 P（滿千）' }, { op: 'q', label: '切換 Q（有券）' }],
       init() { return { p: true, q: true, last: null, error: null }; },
       apply(s, op) {

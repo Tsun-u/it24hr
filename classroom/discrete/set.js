@@ -228,6 +228,7 @@ print("subsets of 3 elements:", subsets)
     ],
     // 沙盒：四顆鈕各做一種運算，把算在裡面的那幾塊上色
     sandbox: {
+      hint: 'A 和 B 是兩個集合，中間重疊的是兩邊都有的元素。先在圖上猜這個運算會留下哪一塊，再按，看塗色的地方跟你想的一不一樣。',
       ops: [{ op: 'intersect', label: '交集 A ∩ B' }, { op: 'union', label: '聯集 A ∪ B' }, { op: 'difference', label: '差集 A − B' }, { op: 'complement', label: '補集 A′' }],
       init() { return { op: null, last: null, error: null }; },
       apply(s, op) { return { op, last: { op }, error: null }; },

@@ -10,15 +10,15 @@ test('排容沙盒：兩群三步是 18、33、25，最後每一塊恰好算 1 �
   assert.deepStrictEqual([1, 2, 3].map(step => runningTotal('two', step)), [18, 33, 25]);
   assert.strictEqual(timesCounted('two', 2, 'AB'), 2);
   assert.deepStrictEqual(regionsOf('two').map(r => timesCounted('two', 3, r)), [1, 1, 1]);
-  assert.strictEqual(box.label('next', run(['next', 'next'])), '加上勾燒肉的 15 人：目前 33\n重疊的地方被算了不只一次');
-  assert.strictEqual(box.label('next', run(['next', 'next', 'next'])), '扣掉兩個都勾的 8 人：目前 25\n每個人恰好算 1 次');
+  assert.strictEqual(box.label('add', run(['add', 'add'])), '加上勾燒肉的 15 人：目前 33\n重疊的地方被算了不只一次\n輪到兩個都勾的 8 人：要加上去，還是扣掉？');
+  assert.strictEqual(box.label('sub', run(['add', 'add', 'sub'])), '扣掉兩個都勾的 8 人：目前 25\n每個人恰好算 1 次\n算完了：至少勾一個的有 25 人。');
 });
 
 test('排容沙盒：三群相加後中間算 3 次，扣掉兩兩之後變 0 次，加回來變 1 次', () => {
   assert.deepStrictEqual([1, 2, 3].map(step => timesCounted('three', step, 'ABC')), [3, 0, 1]);
   assert.deepStrictEqual([1, 2, 3].map(step => runningTotal('three', step)), [45, 26, 29]);
   assert.deepStrictEqual(regionsOf('three').map(r => timesCounted('three', 3, r)), Array(7).fill(1));
-  assert.match(box.label('next', run(['three', 'next', 'next'])), /目前 26\n三個都勾的人被扣光了，變成 0 次$/);
+  assert.match(box.label('sub', run(['three', 'add', 'sub'])), /目前 26\n三個都勾的人被扣光了，變成 0 次\n輪到三個都勾的 3 人：要加上去，還是扣掉？$/);
 });
 
 test('排容沙盒：三群的七塊人數都不是負的，加起來是 29', () => {
@@ -28,11 +28,16 @@ test('排容沙盒：三群的七塊人數都不是負的，加起來是 29', ()
   assert.strictEqual(Object.values(only).reduce((a, b) => a + b, 0), 29);
 });
 
-test('排容沙盒：挑情境回到還沒開始；走完再按停在最後', () => {
-  assert.deepStrictEqual([run(['next', 'three']).scene, run(['next', 'three']).step], ['three', 0]);
-  const end = run(['next', 'next', 'next', 'next']);
-  assert.strictEqual(end.step, 3);
-  assert.strictEqual(box.label('next', end), '算完了：至少勾一個的有 25 人。');
+test('排容沙盒：挑情境回到還沒開始；該扣的按成加、該加的按成扣都不前進；算完再按不動', () => {
+  assert.deepStrictEqual([run(['add', 'three']).scene, run(['add', 'three']).step], ['three', 0]);
+  assert.match(box.label('three', run(['three'])), /^火鍋、燒肉、甜點三群，還沒開始算。\n輪到三群各自的人數 18、15、12：要加上去，還是扣掉？$/);
+  assert.deepStrictEqual([run(['sub']).step, run(['sub']).error], [0, 'shouldAdd']);
+  assert.deepStrictEqual([run(['add', 'add', 'add']).step, run(['add', 'add', 'add']).error], [2, 'shouldSub']);
+  assert.strictEqual(run(['three', 'add', 'sub', 'sub']).error, 'shouldAdd');
+  const end = run(['add', 'add', 'sub', 'add']);
+  assert.deepStrictEqual([end.step, end.error], [3, 'done']);
+  for (const error of ['shouldAdd', 'shouldSub', 'done']) assert.ok(box.errors[error]);
+  assert.ok(box.hint);
 });
 
 test('排容分格圖：七格，前三格是兩群、後四格是三群', () => {

@@ -160,6 +160,7 @@ print("12 months, 2 in the same month:", worst_case(12, 2))
     ],
     // 沙盒：「盡量分開」把下一個放進最空的格子，「疊上去」放進最滿的格子；放到 9 個為止
     sandbox: {
+      hint: '四個格子，東西一個一個放。目標是每一格最多放一個，看你最多撐到第幾個。',
       ops: [{ op: 'spread', label: '盡量分開放' }, { op: 'pile', label: '疊在最多的那格' }],
       errors: { full: `已經放了 ${LIMIT} 個。按重來再試。` },
       init() { return { holes: Array(HOLES).fill(0), at: null, last: null, error: null }; },

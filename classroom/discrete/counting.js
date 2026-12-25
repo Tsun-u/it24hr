@@ -174,6 +174,7 @@ print(f"C(5, 2) = {comb(5, 2)}, C(49, 6) = {comb(49, 6)}")
     ],
     // 沙盒：兩顆鈕各切換一條規則（順序有沒有差、能不能重複），表格上算數的格子跟著變
     sandbox: {
+      hint: '四樣東西挑兩樣。切換「順序有沒有差」和「能不能重複」，看 16 種怎麼變多變少，想想少掉的是哪幾種。',
       ops: [{ op: 'order', label: '切換：順序有差／沒差' }, { op: 'repeat', label: '切換：可以重複／不能' }],
       init() { return { ordered: true, repeat: true, last: null, error: null }; },
       apply(s, op) {

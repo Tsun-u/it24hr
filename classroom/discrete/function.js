@@ -187,6 +187,7 @@ report("(x + 2) mod 6", lambda x: (x + 2) % 6, 6)
     ],
     // 沙盒：五顆鈕各換一種劃位方式，說明寫它是不是函數、是不是一對一、是不是映成
     sandbox: {
+      hint: '三位客人入座。每一種坐法看兩件事：有沒有人擠同一個位子、有沒有位子空著。先猜它是一對一還是映成，再按。',
       ops: Object.entries(CASES).map(([op, c]) => ({ op, label: c.name })),
       init() { return { which: 'bijective', last: null, error: null }; },
       apply(s, op) { return { which: op, last: { op }, error: null }; },
