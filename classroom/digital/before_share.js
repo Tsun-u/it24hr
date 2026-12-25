@@ -8,16 +8,12 @@
     k.box(280, 40, 344, 280, color); lines.forEach((words, i) => k.text(452, 96 + i * 84, words, i ? 40 : 46));
   };
   const SCENES = {
-    // 四格，每格 320×180，跟整張圖同一個比例，所以可以一格一格看
+    // 四格圖，可以一格一格看
     eggs(k) {
-      const cells = [
+      k.cells([
         ['2023 年 2 月', '真的很難買', '#f6cdc4'], ['2023 年 8 月', '農業部說：不缺了', '#ffe3a3'],
         ['2024 年 6 月', '蛋比需要的多', '#cfe0fb'], ['今天', '現在呢？查一下', '#cdebc9'],
-      ];
-      cells.forEach(([date, words, color], i) => {
-        const x = (i % 2) * 320; const y = Math.floor(i / 2) * 180;
-        k.box(x + 8, y + 8, 304, 164, color); k.text(x + 160, y + 62, date, 42); k.text(x + 160, y + 122, words, 32);
-      });
+      ]);
     },
     typhoon(k) { notice(k, ['9 月 20 日', '颱風來了', '停班停課'], '#ffe3a3'); },
     recycle(k) { notice(k, ['12 月 27 日', '回收換衛生紙', '里辦公室門口'], '#cdebc9'); },

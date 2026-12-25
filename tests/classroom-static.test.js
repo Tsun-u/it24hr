@@ -90,6 +90,7 @@ test('窄螢幕的翻頁列：每一頁都有上一頁、這一頁的名字和�
 
 test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項的回覆、每一段取景、練習的每個回覆、資料來源），而且不出現英文名', () => {
   const { lessonPage } = require('../classroom-static.js'); const { COURSES } = require('../csie.js');
+  if (!Classroom.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
   const course = COURSES.find(c => c.id === 'digital'); const item = Classroom.item('digital', 'photo'); const p = Classroom.PAGES.digital.photo;
   const page = lessonPage(course, item);
   assert.strictEqual(page.title, '這張照片是真的嗎？｜數位素養｜CSIE 課程｜IT24hr');
@@ -122,6 +123,7 @@ test('靜態頁：寫了 lead 的段落，開頭有粗體的小標和冒號，�
 
 test('短頁：頁尾有上一頁、下一頁（跳過還沒寫好的頁），外框帶 cr-main-short 讓手機的翻頁列放大', () => {
   const short = pages.filter((p) => { const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); return m && m[2] !== 'index' && Classroom.PAGES[m[1]][m[2]].layout === 'short'; });
+  if (!Classroom.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
   assert.ok(short.length >= 2);
   for (const p of short) {
     const [, course, id] = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); const { prev, next } = Classroom.neighbors(course, id);

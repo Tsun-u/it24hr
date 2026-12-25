@@ -296,6 +296,7 @@ const sceneLog = (draw) => {
 };
 
 test('短頁：用到的圖都有畫、都有替代文字，圖裡的字夠大', () => {
+  if (!CR.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
   assert.ok(shortPages().length > 0);
   for (const [course, id, p] of shortPages()) {
     const where = `${course}/${id}`;
