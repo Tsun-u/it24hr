@@ -19,7 +19,7 @@
     { id: 'image_processing', group: 'coding', name: '影像處理', note: '圖片在電腦裡是一格一格的數字：色彩、縮放、模糊與銳化、邊緣偵測。' },
     { id: 'co', group: 'systems', name: '計算機組織', note: '2 的補數、浮點數、指令、管線、快取：程式最後怎麼在硬體上跑。每頁有圖解、可以按的沙盒和 C／C++／Java／Python 四種語言的程式。', ready: true },
     { id: 'os', group: 'systems', name: '作業系統', note: '行程、執行緒、CPU 排程、競爭條件、死結、記憶體分頁：電腦怎麼同時做好多件事。每頁有圖解、可以按的沙盒和 C／C++／Java／Python 四種語言的程式。', ready: true },
-    { id: 'network', group: 'systems', name: '計算機網路', note: '網址打下去到畫面出來，中間經過哪些站：封包、IP、TCP、DNS、HTTP。' },
+    { id: 'network', group: 'systems', name: '計算機網路', note: '網址打下去到畫面出來，中間經過哪些站：分層與封裝、HTTP、DNS、TCP、IP 位址、路由、區域網路、HTTPS。每頁有圖解、可以按的沙盒和 C／C++／Java／Python 四種語言的程式。', ready: true },
     { id: 'iot', group: 'systems', name: '物聯網與感測網路', note: '一堆靠電池的小裝置怎麼自己組成網路、把資料傳回來：感測器、低功耗無線、省電的做法。' },
     { id: 'database', group: 'systems', name: '資料庫', note: '資料怎麼存才查得快又不會亂：資料表、SQL、正規化、索引、交易。' },
     { id: 'security', group: 'systems', name: '資訊安全', note: '怎麼不被偷看、不被冒充、不被竄改：加密、登入驗證、權限、常見的網站漏洞。', ready: true },

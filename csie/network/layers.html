@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layering &amp; Encapsulation　分層與封裝｜計算機網路｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="分層與封裝（Layering &amp; Encapsulation）：網購的商品先裝進盒子，盒子裝進紙箱、貼上託運單，紙箱再推上貨車。到了之後一層一層拆開，每一站的人只看自己那一層的標籤。">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/network/layers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/network/layers.html">
+<meta property="og:title" content="Layering &amp; Encapsulation　分層與封裝｜計算機網路｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="分層與封裝（Layering &amp; Encapsulation）：網購的商品先裝進盒子，盒子裝進紙箱、貼上託運單，紙箱再推上貨車。到了之後一層一層拆開，每一站的人只看自己那一層的標籤。">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Layering & Encapsulation 分層與封裝","description":"分層與封裝（Layering & Encapsulation）：網購的商品先裝進盒子，盒子裝進紙箱、貼上託運單，紙箱再推上貨車。到了之後一層一層拆開，每一站的人只看自己那一層的標籤。","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機網路","url":"https://tsun-u.github.io/it24hr/csie/network/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/network/layers.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機網路</a>
+<h2 class="csie-course-title">計算機網路</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><span class="cr-pager-step off" aria-hidden="true">‹ 上一頁</span><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">分層與封裝</span><small>第 1／24 頁・目錄</small></button><a class="cr-pager-step" href="http.html" aria-label="下一頁：HTTP：請求與回應">下一頁 ›</a></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・全貌與應用層</p><a class="cr-item on" href="layers.html"><span class="mono">Layering &amp; Encapsulation</span><small>分層與封裝</small></a><a class="cr-item" href="http.html"><span class="mono">HTTP</span><small>HTTP：請求與回應</small></a><a class="cr-item" href="dns.html"><span class="mono">DNS</span><small>DNS：網域名稱怎麼變成 IP 位址</small></a><p class="cr-group">基礎篇・傳輸層</p><a class="cr-item" href="tcp_udp.html"><span class="mono">TCP, UDP &amp; Ports</span><small>TCP、UDP 與通訊埠</small></a><a class="cr-item" href="reliable.html"><span class="mono">Reliable Transfer</span><small>可靠傳輸：三向交握與重送</small></a><a class="cr-item" href="congestion.html"><span class="mono">Flow &amp; Congestion Control</span><small>流量控制與壅塞控制</small></a><p class="cr-group">基礎篇・網路層</p><a class="cr-item" href="ip_address.html"><span class="mono">IP Address &amp; Subnet</span><small>IP 位址與子網路</small></a><span class="cr-item soon"><span class="mono">Routing</span><small>路由：封包怎麼一站一站走・準備中</small></span><p class="cr-group">基礎篇・鏈結層</p><span class="cr-item soon"><span class="mono">MAC Address &amp; LAN</span><small>MAC 位址與區域網路・準備中</small></span><span class="cr-item soon"><span class="mono">Error Detection</span><small>錯誤偵測・準備中</small></span><p class="cr-group">基礎篇・安全</p><span class="cr-item soon"><span class="mono">HTTPS &amp; TLS</span><small>HTTPS 與 TLS・準備中</small></span><p class="cr-group">進階篇・資料通訊</p><span class="cr-item soon"><span class="mono">Signal &amp; Encoding</span><small>訊號與編碼・準備中</small></span><span class="cr-item soon"><span class="mono">Channel Capacity</span><small>頻寬與通道容量・準備中</small></span><span class="cr-item soon"><span class="mono">Multiplexing</span><small>多工・準備中</small></span><p class="cr-group">進階篇・無線與行動網路</p><span class="cr-item soon"><span class="mono">Wi-Fi &amp; CSMA/CA</span><small>Wi-Fi 與碰撞避免・準備中</small></span><span class="cr-item soon"><span class="mono">Cellular Network</span><small>行動網路・準備中</small></span><span class="cr-item soon"><span class="mono">Bluetooth &amp; NFC</span><small>藍牙與 NFC：近距離的無線・準備中</small></span><p class="cr-group">進階篇・網路層再深入</p><span class="cr-item soon"><span class="mono">NAT</span><small>NAT：網路位址轉譯・準備中</small></span><span class="cr-item soon"><span class="mono">IPv6</span><small>IPv6・準備中</small></span><span class="cr-item soon"><span class="mono">Routing Protocols</span><small>路由協定・準備中</small></span><p class="cr-group">進階篇・應用與架構</p><span class="cr-item soon"><span class="mono">Socket Programming</span><small>Socket 程式設計・準備中</small></span><span class="cr-item soon"><span class="mono">CDN &amp; Load Balancing</span><small>CDN 與負載平衡・準備中</small></span><p class="cr-group">進階篇・安全與管理</p><span class="cr-item soon"><span class="mono">Firewall &amp; VPN</span><small>防火牆與 VPN・準備中</small></span><span class="cr-item soon"><span class="mono">Network Management</span><small>網路管理・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Layering &amp; Encapsulation　分層與封裝</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">網路把「送資料」拆成幾層，每一層只管一件事，並在資料前面加上自己的表頭。這種做法叫分層（layering），加表頭的動作叫封裝（encapsulation）。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">網購的商品先裝進盒子，盒子裝進紙箱、貼上託運單，紙箱再推上貨車。到了之後一層一層拆開，每一站的人只看自己那一層的標籤。</p></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>手機從 Wi-Fi 切到行動網路，正在用的 App 不用改任何東西。換掉的只有最下面那一層，上面幾層照舊。</li><li>網頁打不開的時候，工程師會一層一層排除：網路線或 Wi-Fi 有沒有連上、ping 對方的 IP 位址通不通、連線建不建得起來、最後才看伺服器回了什麼狀態碼。</li><li>用抓封包的工具（例如 Wireshark）打開一個封包，畫面上就是一層一層的表頭：乙太網路、IP、TCP，最裡面才是 HTTP 的內容。</li><li>同一台電腦上跑著很多程式，傳輸層靠通訊埠把資料交給對的那一個行程。 <a class="cr-link cr-see" href="../os/process.html" target="_blank" rel="noopener">→ 行程</a></li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>兩台機器要能溝通，得先講好資料長什麼樣子、誰先說、說錯了怎麼辦。這份講好的規則叫協定（protocol）。HTTP、TCP、IP 都是協定的名字，這門課後面每一頁講的都是其中一份。</p><p>送一份資料要解決的事很多：交給對方的哪個程式、送到哪一台機器、這一段線路怎麼傳。網路把這些事分成幾層，每一層只解決一件，而且只跟自己上下兩層打交道。好處是每一層可以各自換掉：把網路線換成 Wi-Fi，只有最下面那層不同，瀏覽器完全不用知道。</p><p>實際在用的是 TCP/IP 這一套，由上到下：應用層（application layer）是程式自己講的內容，例如 HTTP；傳輸層（transport layer）負責交給對的程式，用通訊埠（port）區分；網路層（network layer）負責送到對的機器，用 IP 位址；鏈結層（link layer）負責眼前這一段線路，用 MAC 位址；再往下是把 0 和 1 變成訊號的實體層（physical layer）。</p><p>資料從應用層往下走，每經過一層，就在前面加上那一層的表頭（header），表頭裡寫著那一層需要的資訊。上一層交下來的整包東西，對這一層來說都是「資料」，不會打開來看。這就是封裝。接收的那一方反過來，從最下面一層開始，每一層讀自己的表頭、拆掉、把裡面的東西往上交，叫解封裝（decapsulation）。</p><p>同一份資料在不同層有不同的名字：應用層叫訊息（message），加上 TCP 表頭叫區段（segment），加上 IP 表頭叫封包（packet），加上鏈結層的表頭叫訊框（frame）。日常說的「封包」常常泛指這幾種。</p><p>課本和考試常出現的 OSI 模型分成七層：實體層、資料鏈結層、網路層、傳輸層、會議層（也叫交談層）、表達層（也叫展示層）、應用層。它是一份參考用的分法，上面三層在 TCP/IP 裡合成一個應用層。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>網路實際上照 OSI 七層在運作</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>OSI 是用來對照和討論的參考模型。實際在跑的是 TCP/IP，會議層和表達層的工作由應用程式自己處理。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>封包、訊框、區段是同一個東西的不同翻譯</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它們是同一份資料在不同層的樣子：區段有 TCP 表頭，封包多了 IP 表頭，訊框再多了鏈結層的表頭。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>路上每一台路由器都會把封包拆到最裡面，看完內容再包回去</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>路由器只拆到網路層：讀 IP 表頭決定下一站，換上新的鏈結層表頭就送出去。TCP 表頭和裡面的資料它不會動。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>下面的層會讀上面那層的內容，再決定怎麼送</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每一層只讀自己的表頭。上一層交下來的整包東西原封不動當成資料，這樣上面換了協定，下面完全不用改。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>一層只有一種協定</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>同一層可以有好幾種協定讓人選。傳輸層有 TCP 和 UDP，鏈結層有乙太網路和 Wi-Fi，表頭裡會註明裡面裝的是哪一種。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    const char *headers[] = {&quot;[TCP 50000&gt;80]&quot;, &quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, &quot;[ETH AA&gt;BB]&quot;};
+    char data[128] = &quot;GET /index.html&quot;;
+    char wrapped[128];
+
+    /* 封裝：從傳輸層往下，每一層把自己的表頭接在整包資料的前面 */
+    for (int i = 0; i &lt; 3; i++) {
+        snprintf(wrapped, sizeof wrapped, &quot;%s%s&quot;, headers[i], data);
+        strcpy(data, wrapped);
+    }
+    printf(&quot;%s\n&quot;, data);
+
+    /* 解封裝：從最外面開始，每一層找到自己表頭的結尾 ]，把後面的往上交 */
+    const char *rest = data;
+    for (int i = 0; i &lt; 3; i++) rest = strchr(rest, ']') + 1;
+    printf(&quot;%s\n&quot;, rest);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 把 header 和 data 一個字元一個字元抄進 out：表頭在前，資料在後 */
+void wrap(const char *header, const char *data, char *out) {
+    int n = 0;
+    for (int i = 0; header[i] != '\0'; i++) out[n++] = header[i];
+    for (int i = 0; data[i] != '\0'; i++) out[n++] = data[i];
+    out[n] = '\0';
+}
+
+/* 從頭往後找到第一個 ]，回傳它後面那一段的起點：拆掉最外面的一層 */
+const char *unwrap(const char *frame) {
+    int i = 0;
+    while (frame[i] != ']') i++;
+    return frame + i + 1;
+}
+
+int main(void) {
+    char a[128], b[128], c[128];
+    wrap(&quot;[TCP 50000&gt;80]&quot;, &quot;GET /index.html&quot;, a);  /* 傳輸層 */
+    wrap(&quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, a, b);      /* 網路層 */
+    wrap(&quot;[ETH AA&gt;BB]&quot;, b, c);                      /* 鏈結層 */
+    printf(&quot;%s\n&quot;, c);
+
+    printf(&quot;%s\n&quot;, unwrap(unwrap(unwrap(c))));
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;std::string&gt; headers = {&quot;[TCP 50000&gt;80]&quot;, &quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, &quot;[ETH AA&gt;BB]&quot;};
+    std::string data = &quot;GET /index.html&quot;;
+
+    // 封裝：從傳輸層往下，每一層把自己的表頭接在整包資料的前面
+    for (const std::string &amp;header : headers) data = header + data;
+    std::cout &lt;&lt; data &lt;&lt; &quot;\n&quot;;
+
+    // 解封裝：從最外面開始，每一層找到自己表頭的結尾 ]，把後面的往上交
+    for (std::size_t i = 0; i &lt; headers.size(); i++) data = data.substr(data.find(']') + 1);
+    std::cout &lt;&lt; data &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// 表頭在前、資料在後，一個字元一個字元接起來
+std::string wrap(const std::string &amp;header, const std::string &amp;data) {
+    std::string out;
+    for (char ch : header) out += ch;
+    for (char ch : data) out += ch;
+    return out;
+}
+
+// 從頭往後找到第一個 ]，只留它後面那一段：拆掉最外面的一層
+std::string unwrap(const std::string &amp;frame) {
+    std::size_t i = 0;
+    while (frame[i] != ']') i++;
+    std::string out;
+    for (std::size_t k = i + 1; k &lt; frame.size(); k++) out += frame[k];
+    return out;
+}
+
+int main() {
+    std::string segment = wrap(&quot;[TCP 50000&gt;80]&quot;, &quot;GET /index.html&quot;);     // 傳輸層
+    std::string packet = wrap(&quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, segment);   // 網路層
+    std::string frame = wrap(&quot;[ETH AA&gt;BB]&quot;, packet);                     // 鏈結層
+    std::cout &lt;&lt; frame &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; unwrap(unwrap(unwrap(frame))) &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        String[] headers = {&quot;[TCP 50000&gt;80]&quot;, &quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, &quot;[ETH AA&gt;BB]&quot;};
+        String data = &quot;GET /index.html&quot;;
+
+        // 封裝：從傳輸層往下，每一層把自己的表頭接在整包資料的前面
+        for (String header : headers) data = header + data;
+        System.out.println(data);
+
+        // 解封裝：從最外面開始，每一層找到自己表頭的結尾 ]，把後面的往上交
+        for (int i = 0; i &lt; headers.length; i++) data = data.substring(data.indexOf(']') + 1);
+        System.out.println(data);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    // 表頭在前、資料在後，一個字元一個字元接起來
+    static String wrap(String header, String data) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i &lt; header.length(); i++) out.append(header.charAt(i));
+        for (int i = 0; i &lt; data.length(); i++) out.append(data.charAt(i));
+        return out.toString();
+    }
+
+    // 從頭往後找到第一個 ]，只留它後面那一段：拆掉最外面的一層
+    static String unwrap(String frame) {
+        int i = 0;
+        while (frame.charAt(i) != ']') i++;
+        StringBuilder out = new StringBuilder();
+        for (int k = i + 1; k &lt; frame.length(); k++) out.append(frame.charAt(k));
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+        String segment = wrap(&quot;[TCP 50000&gt;80]&quot;, &quot;GET /index.html&quot;);     // 傳輸層
+        String packet = wrap(&quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, segment);   // 網路層
+        String frame = wrap(&quot;[ETH AA&gt;BB]&quot;, packet);                     // 鏈結層
+        System.out.println(frame);
+
+        System.out.println(unwrap(unwrap(unwrap(frame))));
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">headers = [&quot;[TCP 50000&gt;80]&quot;, &quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, &quot;[ETH AA&gt;BB]&quot;]
+data = &quot;GET /index.html&quot;
+
+# 封裝：從傳輸層往下，每一層把自己的表頭接在整包資料的前面
+for header in headers:
+    data = header + data
+print(data)
+
+# 解封裝：從最外面開始，每一層在自己表頭的結尾 ] 切一刀，把後面的往上交
+for _ in headers:
+    data = data.split(&quot;]&quot;, 1)[1]
+print(data)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre">def wrap(header, data):
+    &quot;&quot;&quot;表頭在前、資料在後，一個字元一個字元接起來&quot;&quot;&quot;
+    out = &quot;&quot;
+    for ch in header:
+        out += ch
+    for ch in data:
+        out += ch
+    return out
+
+
+def unwrap(frame):
+    &quot;&quot;&quot;從頭往後找到第一個 ]，只留它後面那一段：拆掉最外面的一層&quot;&quot;&quot;
+    i = 0
+    while frame[i] != &quot;]&quot;:
+        i += 1
+    out = &quot;&quot;
+    for k in range(i + 1, len(frame)):
+        out += frame[k]
+    return out
+
+
+segment = wrap(&quot;[TCP 50000&gt;80]&quot;, &quot;GET /index.html&quot;)     # 傳輸層
+packet = wrap(&quot;[IP 192.0.2.10&gt;203.0.113.5]&quot;, segment)   # 網路層
+frame = wrap(&quot;[ETH AA&gt;BB]&quot;, packet)                     # 鏈結層
+print(frame)
+
+print(unwrap(unwrap(unwrap(frame))))</pre><p class="cr-out mono">輸出：[ETH AA&gt;BB][IP 192.0.2.10&gt;203.0.113.5][TCP 50000&gt;80]GET /index.html
+GET /index.html</p></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">盒子、紙箱、貨車各有各的標籤，每一站只看自己那一層；網路也一樣，資料出門前被包了三層表頭，到了再一層一層拆。下次網頁打不開，你可以照著層問：線有沒有接上、IP 位址通不通、連線建不建得起來、伺服器回了什麼。知道卡在哪一層，就知道該找誰。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/network/congestion.js"></script>
+<script src="../../classroom/network/dns.js"></script>
+<script src="../../classroom/network/http.js"></script>
+<script src="../../classroom/network/ip_address.js"></script>
+<script src="../../classroom/network/layers.js"></script>
+<script src="../../classroom/network/reliable.js"></script>
+<script src="../../classroom/network/tcp_udp.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>
