@@ -116,3 +116,17 @@ test('靜態頁：寫了 lead 的段落，開頭有粗體的小標和冒號，�
       assert.ok(p.html.includes(`<strong class="cr-lead">${escaped(part.lead)}：</strong>${escaped(part.text)}`), `${p.path} 沒有畫出小標「${part.lead}」`);
   }
 });
+
+test('短頁：頁尾有上一頁、下一頁（跳過還沒寫好的頁），外框帶 cr-main-short 讓手機的翻頁列放大', () => {
+  const short = pages.filter((p) => { const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); return m && m[2] !== 'index' && Classroom.PAGES[m[1]][m[2]].layout === 'short'; });
+  assert.ok(short.length >= 2);
+  for (const p of short) {
+    const [, course, id] = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/); const { prev, next } = Classroom.neighbors(course, id);
+    assert.ok(p.html.includes('<div class="cr-main cr-main-short">'), p.path);
+    const links = [...(p.html.match(/<nav class="sp-turn" aria-label="換頁">(.*?)<\/nav>/s) || ['', ''])[1].matchAll(/<a class="sp-btn" href="([^"]+)"><small>([^<]+)<\/small>([^<]+)<\/a>/g)].map(m => m.slice(1));
+    assert.deepStrictEqual(links, [[prev, '上一頁'], [next, '下一頁']].filter(([to]) => to).map(([to, word]) => [`${to.id}.html`, word, to.zh]), p.path);
+  }
+  assert.ok(pages.filter(p => !short.includes(p)).every(p => !p.html.includes('cr-main-short') && !p.html.includes('sp-turn')));
+  const { prev, next, number, total } = Classroom.neighbors('ds', 'stack');
+  assert.deepStrictEqual([prev.id, next.id, number > 1, total >= number], ['linked_list', 'queue', true, true]);
+});

@@ -47,7 +47,7 @@ function noticeBlock(page) {
 }
 
 function lessonBody(course, id, page) {
-  if (page.layout === 'short') return shortBody(page);
+  if (page.layout === 'short') return shortBody(course, id, page);
   const langs = Classroom.LANGS[course];
   const sec = (title, ...inner) => tag('section', 'cr-sec', [text('h4', '', title), ...inner].join(''));
   // 一段文字；{ text, see } 的 see 是翻到別頁的連結，lead 是開頭粗體的小標（同 classroom-view 的 prose）
@@ -141,7 +141,7 @@ function lessonBody(course, id, page) {
 }
 
 // 短頁（layout: 'short'，數位素養）的內文。圖要 JS 才畫得出來，這裡先放替代文字；選項的回覆、每一段取景、練習的每個回覆全部攤開
-function shortBody(page) {
+function shortBody(course, id, page) {
   const rich = (name, cls, s) => tag(name, cls, Classroom.boldParts(s).map(part => (part.bold ? text('strong', '', part.text) : esc(part.text))).join(''));
   const post = (p) => tag('div', 'sp-post', text('div', 'sp-who', p.who) + (p.scene ? text('p', 'sp-pic', `圖：${p.alt || page.alts[p.scene]}`) : '') + text('p', 'sp-say', `「${p.text}」`));
   const answered = (choice, reply) => text('p', 'sp-option', choice) + text('p', 'sp-reply', reply);
@@ -158,6 +158,8 @@ function shortBody(page) {
     head('記住一句話'), text('p', 'sp-keep', page.remember),
     head('接下來，挑一件做就好'), ...page.next.map(it => pair('sp-next', it)),
     `<details class="sp-facts" open>${text('summary', '', '資料從哪裡來')}${page.facts.map(s => rich('p', '', s)).join('')}${tag('ul', '', page.sources.map(({ title, url }) => `<li><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`).join(''))}</details>`,
+    // 頁尾再放一組上一頁、下一頁：讀到最後不用捲回最上面找
+    ...((({ prev, next }) => (prev || next ? [`<nav class="sp-turn" aria-label="換頁">${[[prev, '上一頁'], [next, '下一頁']].filter(([to]) => to).map(([to, word]) => `<a class="sp-btn" href="${Classroom.href(course, course, to.id)}">${text('small', '', word)}${esc(to.zh)}</a>`).join('')}</nav>`] : []))(Classroom.neighbors(course, id))),
   ];
 }
 
@@ -219,15 +221,13 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
 
 // 窄螢幕用的翻頁列（桌機不顯示）：上一頁｜這一頁的名字和第幾頁（按了展開整份目錄）｜下一頁。上一頁、下一頁跳過還沒寫好的頁
 function pager(course, current) {
-  const PAGES = Classroom.PAGES[course] || {};
-  const all = Classroom.TOC[course].flatMap(g => g.items); const ready = all.filter(it => PAGES[it.id]);
-  const at = ready.findIndex(it => it.id === current); const item = ready[at];
+  const { prev, next, number, total } = Classroom.neighbors(course, current); const item = Classroom.item(course, current);
   const step = (to, word, label) => (to
     ? `<a class="cr-pager-step" href="${Classroom.href(course, course, to.id)}" aria-label="${label}：${esc(to.zh)}">${word}</a>`
     : `<span class="cr-pager-step off" aria-hidden="true">${word}</span>`);
-  return tag('div', 'cr-pager', step(ready[at - 1], '‹ 上一頁', '上一頁')
-    + `<button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav">${text('span', 'cr-pager-name', item.zh)}${text('small', '', `第 ${all.indexOf(item) + 1}／${all.length} 頁・目錄`)}</button>`
-    + step(ready[at + 1], '下一頁 ›', '下一頁'));
+  return tag('div', 'cr-pager', step(prev, '‹ 上一頁', '上一頁')
+    + `<button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav">${text('span', 'cr-pager-name', item.zh)}${text('small', '', `第 ${number}／${total} 頁・目錄`)}</button>`
+    + step(next, '下一頁 ›', '下一頁'));
 }
 
 // 講義頁左欄的目錄：寫好的是連結，準備中的不是
@@ -256,7 +256,7 @@ function lessonPage(c, it) {
   const html = [
     `<a class="csie-back" href="index.html">‹ ${esc(c.name)}</a>`,
     text('h2', 'csie-course-title', c.name),
-    tag('div', 'csie-room', tag('div', 'cr-main', pager(c.id, it.id) + nav(c.id, it.id)
+    tag('div', 'csie-room', tag('div', page.layout === 'short' ? 'cr-main cr-main-short' : 'cr-main', pager(c.id, it.id) + nav(c.id, it.id)
       + tag('div', 'cr-body', tag('article', page.layout === 'short' ? 'cr-page cr-short' : 'cr-page', [text('h3', 'cr-title', Classroom.label(it)), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
   ].join('\n');
   return {

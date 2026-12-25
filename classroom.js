@@ -487,6 +487,11 @@
   const href = (from, course, id) => `${course === from ? '' : `../${course}/`}${id}.html`;
   const items = (course) => (TOC[course] || []).flatMap(g => g.items);
   const item = (course, id) => items(course).find(i => i.id === id) || null;
+  // 翻頁用：這一頁的上一頁、下一頁（跳過還沒寫好的頁，沒有就是 undefined），和它在整份目錄的第幾頁
+  const neighbors = (course, id) => {
+    const all = items(course); const ready = all.filter(it => (PAGES[course] || {})[it.id]); const at = ready.findIndex(it => it.id === id);
+    return { prev: ready[at - 1], next: ready[at + 1], number: all.findIndex(it => it.id === id) + 1, total: all.length };
+  };
   // 一頁的名字：英文名加中文名；不放英文的課（數位素養）只有中文名
   const label = (it, gap = '　') => (it.name ? `${it.name}${gap}${it.zh}` : it.zh);
   // 短頁（layout: 'short'）的共用小工具。boldParts 把「前面**粗體**後面」切成 [{ text, bold }]；
@@ -574,7 +579,7 @@
     return parts.join('；');
   }
 
-  const api = { label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

@@ -552,7 +552,7 @@
     };
     step(began);
   }
-  function shortSections(page) {
+  function shortSections(id, page) {
     const { boldParts, zoomButtons } = root.Classroom;
     const rich = (tag, cls, s) => { const el = h(tag, cls); for (const part of boldParts(s)) el.append(part.bold ? h('strong', '', part.text) : part.text); return el; };
     const head = (s) => h('h4', 'sp-head', s);
@@ -581,7 +581,8 @@
       const says = h('div', 'sp-zoom-says'); says.append(say, ...zoom.views.map((view) => { const room = h('p', 'sp-zoom-say room', view.say); room.setAttribute('aria-hidden', 'true'); return room; }));
       // 每一段取景的高度可以不一樣：先照最高的那一段留好位置，圖變高時下面的說明和按鈕不會被推著跑
       const shapes = zoom.views.map((view) => { const [, , w, tall] = view.box.split(' ').map(Number); return w / tall; });
-      const stage = h('div', new Set(shapes).size > 1 ? 'sp-stage grows' : 'sp-stage'); stage.style.aspectRatio = String(Math.min(...shapes)); stage.append(svg);
+      const grows = Math.max(...shapes) / Math.min(...shapes) > 1.05;   // 取景的長寬比差不到 5% 的，當成一樣高
+      const stage = h('div', grows ? 'sp-stage grows' : 'sp-stage'); stage.style.aspectRatio = String(Math.min(...shapes)); stage.append(svg);
       const card = h('div', 'sp-post'); card.append(stage, says);
       const button = h('button', 'sp-btn big', first); button.type = 'button';
       button.addEventListener('click', () => {
@@ -606,6 +607,10 @@
       head('接下來，挑一件做就好'), ...page.next.map(it => pair('sp-next', it)),
       facts,
     );
+    // 頁尾再放一組上一頁、下一頁：讀到最後不用捲回最上面找
+    const { prev, next } = root.Classroom.neighbors(course, id); const turn = h('nav', 'sp-turn'); turn.setAttribute('aria-label', '換頁');
+    for (const [to, word] of [[prev, '上一頁'], [next, '下一頁']].filter(([there]) => there)) { const link = pageLink('sp-btn', '', course, to.id); link.append(h('small', '', word), to.zh); turn.append(link); }
+    if (turn.children.length) rest.append(turn);   // 跟後面的內容一起，選了「你會怎麼做」才出現
     return [
       rich('p', '', page.story[0]), post(page.post, page.post.view !== undefined ? page.zoom.views[page.post.view].box : undefined), rich('p', '', page.story[1]),
       head(page.ask.prompt), ...choices('sp-ask', page.ask.options.map(o => [o.text, o.reply]), () => { rest.hidden = false; }),
@@ -623,7 +628,7 @@
       const stamp = h('span', 'cr-notice-date', '最後更新：'); stamp.append(when);
       note.append(h('span', '', page.notice.text), stamp); art.append(note);
     }
-    if (page.layout === 'short') { art.classList.add('cr-short'); art.append(...shortSections(page)); return art; }
+    if (page.layout === 'short') { art.classList.add('cr-short'); art.append(...shortSections(id, page)); return art; }
     const mathLike = page.layout === 'math' || page.layout === 'story';   // 故事頁共用數學課那一套段落元件
     mathOn = mathLike && !!root.katex;   // 那門課有載 KaTeX，文字裡的 $…$ 才當成式子排
     if (mathLike) { art.append(...mathSections(id, page)); return art; }

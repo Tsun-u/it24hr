@@ -1423,6 +1423,9 @@ a.cr-item, a.cr-link { text-decoration: none; }
 .sp-next { margin: .8rem 0; padding: .8rem 1.1rem; border-left: .5rem solid var(--sp-ok); border-radius: .6rem; background: var(--sp-card); }
 .sp-facts { margin-top: 2.6rem; font-size: 1.05rem; } .sp-facts summary { min-height: 2.6rem; font-weight: 700; cursor: pointer; }
 .sp-facts .cr-link { color: var(--sp-go); text-decoration: underline; overflow-wrap: anywhere; }
+/* 頁尾的上一頁、下一頁：一格一頁，小字寫往哪邊、大字是那一頁的名字 */
+.sp-turn { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .7rem; margin-top: 2.6rem; }
+.sp-turn .sp-btn { margin: 0; text-decoration: none; } .sp-turn small { display: block; font-size: 1rem; font-weight: 400; }
 /* 不放英文的課：目錄每一項只有中文名 */
 .cr-item.plain span { font-weight: 700; line-height: 1.4; }
 /* 複習裡讀者自己想到的那句，就是這頁的核心想法：獨立一行、左邊一條粗線 */
@@ -1557,6 +1560,12 @@ a.cr-item, a.cr-link { text-decoration: none; }
   /* 展開的目錄以中文頁名為主，英文名放在下面當小字 */
   .cr-nav.open .cr-item small { order: 1; font-size: 15px; font-weight: 700; color: inherit; } .cr-nav.open .cr-item span { order: 2; font-size: 12px; font-weight: 400; color: var(--muted); }
   .cr-nav.open .cr-item.plain span { font-size: 15px; font-weight: 700; color: inherit; }
+  /* 短頁（數位素養）的讀者要看得到翻頁列：這一排和展開的目錄至少 1rem，頁名太長就換行 */
+  .cr-main-short .cr-pager { position: static; }   /* 放大之後有兩三行高，不跟著畫面走，免得一直佔掉閱讀的位置；頁尾另有一組上一頁、下一頁 */
+  .cr-main-short .cr-pager-step { min-width: 5.2rem; font-size: 1.05rem; font-weight: 700; }
+  .cr-main-short .cr-pager-name { font-size: 1.15rem; line-height: 1.4; white-space: normal; text-align: center; }
+  .cr-main-short .cr-pager-now small { font-size: 1rem; }
+  .cr-main-short .cr-nav.open .cr-group { font-size: 1rem; } .cr-main-short .cr-nav.open .cr-item.plain span { font-size: 1.15rem; } .cr-main-short .cr-nav.open .cr-item small { order: 2; font-size: 1rem; font-weight: 400; }
   .cr-nav.open .cr-item.on span { color: #e8eefc; } .cr-nav.open .cr-item { padding: 8px 10px; }
   .cr-body { padding: 12px 0 22px; }
   .csie-head { padding: 8px 16px; } .csie-main { padding: 14px 16px 40px; }
