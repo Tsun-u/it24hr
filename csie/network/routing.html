@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing　路由：封包怎麼一站一站走｜計算機網路｜CSIE 課程｜IT24hr</title>
+<meta name="description" content="路由：封包怎麼一站一站走（Routing）：你寄一封信到國外。巷口的郵差不知道它最後會走哪一條街，機場的人也不知道，沒有任何一個人看過完整的路線，信還是到了。網路上的封包要經過十幾台路由器，沒有一台知道全程，它怎麼不會迷路？">
+<link rel="canonical" href="https://tsun-u.github.io/it24hr/csie/network/routing.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="IT24hr">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:url" content="https://tsun-u.github.io/it24hr/csie/network/routing.html">
+<meta property="og:title" content="Routing　路由：封包怎麼一站一站走｜計算機網路｜CSIE 課程｜IT24hr">
+<meta property="og:description" content="路由：封包怎麼一站一站走（Routing）：你寄一封信到國外。巷口的郵差不知道它最後會走哪一條街，機場的人也不知道，沒有任何一個人看過完整的路線，信還是到了。網路上的封包要經過十幾台路由器，沒有一台知道全程，它怎麼不會迷路？">
+<meta property="og:image" content="https://tsun-u.github.io/it24hr/assets/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Routing 路由：封包怎麼一站一站走","description":"路由：封包怎麼一站一站走（Routing）：你寄一封信到國外。巷口的郵差不知道它最後會走哪一條街，機場的人也不知道，沒有任何一個人看過完整的路線，信還是到了。網路上的封包要經過十幾台路由器，沒有一台知道全程，它怎麼不會迷路？","inLanguage":"zh-Hant-TW","author":[{"@type":"Person","name":"Tsun-u"},{"@type":"Person","name":"ATone"}],"image":"https://tsun-u.github.io/it24hr/assets/og-image.jpg","isPartOf":{"@type":"Course","name":"計算機網路","url":"https://tsun-u.github.io/it24hr/csie/network/index.html"},"url":"https://tsun-u.github.io/it24hr/csie/network/routing.html"}</script>
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../styles.css">
+</head>
+<body class="csie-body">
+<header class="csie-head">
+  <a class="csie-logo" href="../../index.html">IT24hr</a>
+  <h1>CSIE 課程</h1>
+  <a class="btn csie-play" href="../../index.html">開始玩</a>
+</header>
+<main id="csie" class="csie-main">
+<a class="csie-back" href="index.html">‹ 計算機網路</a>
+<h2 class="csie-course-title">計算機網路</h2>
+<div class="csie-room"><div class="cr-main"><div class="cr-pager"><a class="cr-pager-step" href="ip_address.html" aria-label="上一頁：IP 位址與子網路">‹ 上一頁</a><button type="button" class="cr-pager-now" aria-expanded="false" aria-controls="cr-nav"><span class="cr-pager-name">路由：封包怎麼一站一站走</span><small>第 8／24 頁・目錄</small></button><span class="cr-pager-step off" aria-hidden="true">下一頁 ›</span></div><nav class="cr-nav" id="cr-nav"><p class="cr-group">基礎篇・全貌與應用層</p><a class="cr-item" href="layers.html"><span class="mono">Layering &amp; Encapsulation</span><small>分層與封裝</small></a><a class="cr-item" href="http.html"><span class="mono">HTTP</span><small>HTTP：請求與回應</small></a><a class="cr-item" href="dns.html"><span class="mono">DNS</span><small>DNS：網域名稱怎麼變成 IP 位址</small></a><p class="cr-group">基礎篇・傳輸層</p><a class="cr-item" href="tcp_udp.html"><span class="mono">TCP, UDP &amp; Ports</span><small>TCP、UDP 與通訊埠</small></a><a class="cr-item" href="reliable.html"><span class="mono">Reliable Transfer</span><small>可靠傳輸：三向交握與重送</small></a><a class="cr-item" href="congestion.html"><span class="mono">Flow &amp; Congestion Control</span><small>流量控制與壅塞控制</small></a><p class="cr-group">基礎篇・網路層</p><a class="cr-item" href="ip_address.html"><span class="mono">IP Address &amp; Subnet</span><small>IP 位址與子網路</small></a><a class="cr-item on" href="routing.html"><span class="mono">Routing</span><small>路由：封包怎麼一站一站走</small></a><p class="cr-group">基礎篇・鏈結層</p><span class="cr-item soon"><span class="mono">MAC Address &amp; LAN</span><small>MAC 位址與區域網路・準備中</small></span><span class="cr-item soon"><span class="mono">Error Detection</span><small>錯誤偵測・準備中</small></span><p class="cr-group">基礎篇・安全</p><span class="cr-item soon"><span class="mono">HTTPS &amp; TLS</span><small>HTTPS 與 TLS・準備中</small></span><p class="cr-group">進階篇・資料通訊</p><span class="cr-item soon"><span class="mono">Signal &amp; Encoding</span><small>訊號與編碼・準備中</small></span><span class="cr-item soon"><span class="mono">Channel Capacity</span><small>頻寬與通道容量・準備中</small></span><span class="cr-item soon"><span class="mono">Multiplexing</span><small>多工・準備中</small></span><p class="cr-group">進階篇・無線與行動網路</p><span class="cr-item soon"><span class="mono">Wi-Fi &amp; CSMA/CA</span><small>Wi-Fi 與碰撞避免・準備中</small></span><span class="cr-item soon"><span class="mono">Cellular Network</span><small>行動網路・準備中</small></span><span class="cr-item soon"><span class="mono">Bluetooth &amp; NFC</span><small>藍牙與 NFC：近距離的無線・準備中</small></span><p class="cr-group">進階篇・網路層再深入</p><span class="cr-item soon"><span class="mono">NAT</span><small>NAT：網路位址轉譯・準備中</small></span><span class="cr-item soon"><span class="mono">IPv6</span><small>IPv6・準備中</small></span><span class="cr-item soon"><span class="mono">Routing Protocols</span><small>路由協定・準備中</small></span><p class="cr-group">進階篇・應用與架構</p><span class="cr-item soon"><span class="mono">Socket Programming</span><small>Socket 程式設計・準備中</small></span><span class="cr-item soon"><span class="mono">CDN &amp; Load Balancing</span><small>CDN 與負載平衡・準備中</small></span><p class="cr-group">進階篇・安全與管理</p><span class="cr-item soon"><span class="mono">Firewall &amp; VPN</span><small>防火牆與 VPN・準備中</small></span><span class="cr-item soon"><span class="mono">Network Management</span><small>網路管理・準備中</small></span></nav><div class="cr-body"><article class="cr-page"><h3 class="cr-title">Routing　路由：封包怎麼一站一站走</h3>
+<section class="cr-sec"><h4>一句話定義</h4><p class="cr-hook">路由（routing）是路由器決定「這個封包下一步交給誰」的過程。<br>每一台路由器有一張路由表（routing table），記著哪一段位址該往哪個方向送；封包就這樣一站一站被轉送（forwarding）到目的地。</p></section>
+<section class="cr-sec"><h4>生活比喻</h4><p class="cr-hook">你寄一封信到國外。<br>巷口的郵差不知道它最後會走哪一條街，機場的人也不知道，沒有任何一個人看過完整的路線，信還是到了。<br>網路上的封包要經過十幾台路由器，沒有一台知道全程，它怎麼不會迷路？</p></section>
+<section class="cr-sec"><h4>複習</h4><p>上一頁說，電腦拿對方的位址跟自己的比：不是鄰居，就交給路由器。<br>可是路由器收到之後呢？<br>它旁邊接著好幾條線，每一條通往不同的地方。</p><p>想想高速公路的路牌。<br>牌子上不會畫出你家到目的地的整條路線，它只寫「往高雄走這邊」「往台中 2 號出口」。<br>每一個交流道只回答一個問題，你照著一塊一塊牌子走，最後就到了。<br>越靠近目的地，牌子寫得越細：先是縣市，再是鄉鎮，最後才是路名。</p><blockquote class="cr-quote">每一站只管一件事：這個封包，下一步該交給誰。</blockquote></section>
+<section class="cr-sec"><h4>什麼時候會用到</h4><ul><li>家裡的路由器只有一條規則最重要：不是家裡的位址，全部往電信業者那邊送。<br>這一條就是預設路由。</li><li>工程師查「連不上」的時候會用 traceroute（Windows 叫 tracert），它把封包經過的每一站列出來，看是卡在第幾站。</li><li>公司有好幾個辦公室時，路由表會寫「這一段位址走專線到分公司，其他的走一般網路」。</li><li>海底電纜斷了，資料還是到得了，只是變慢：路由器之間會互相通報，改走還通的那幾條路。</li></ul></section>
+<section class="cr-sec"><h4>核心觀念</h4><p>路由器（router）接著好幾個網路。<br>封包進來，它只看表頭裡的目的 IP 位址，然後查路由表。<br>表的每一列寫著：一段位址（用前綴表示，例如 10.1.0.0/16），以及符合的話要往哪裡送，叫下一站（next hop）。</p><p>一個位址可能同時符合好幾列。<br>10.1.2.7 符合 10.1.0.0/16，也符合 10.1.2.0/24。<br>這時挑前綴最長的那一列，因為它描述得最精確，這個規則叫最長前綴比對（longest prefix match）。<br>就像路牌同時寫著「往南部」和「往高雄」，你要去高雄，就照寫高雄的那一塊走。</p><p>表的最後通常有一條 0.0.0.0/0，前綴長度是 0，任何位址都符合。<br>它是預設路由（default route）：前面都不符合的，全部往這裡送。<br>因為它的前綴最短，只要有別的列符合，就輪不到它。</p><p>路由器只決定下一站，不管之後怎麼走。<br>下一台路由器再查它自己的表，決定再下一站。<br>這種做法叫逐站轉送（hop-by-hop）。<br>整個網際網路沒有一張完整的地圖，只有幾十萬張各管一小段的表。</p><p>那表是誰填的？<br>小的網路可以由人手動設定。<br>大的網路靠路由協定（routing protocol）：路由器之間互相告訴對方「我這邊到得了哪些位址」，各自算出自己的表。<br>一家公司或一家電信業者內部常用 OSPF，不同業者之間用 BGP。<br>線路斷了，它們會重新通報，表就跟著改。</p><p>萬一表填錯了，兩台路由器互相把封包丟給對方，封包會不會永遠繞下去？<br>不會。<br>IP 表頭裡有一個數字叫存活時間（TTL，time to live），每經過一台路由器就減 1，減到 0 就被丟掉，並回報給寄件人。<br>traceroute 就是故意送出 TTL 是 1、2、3…的封包，看每一次是誰回報的，把沿路的每一站問出來。</p></section>
+<section class="cr-sec"><h4>常見誤解</h4><div class="cr-traps"><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>路由器知道封包要走的完整路線</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它只知道下一站。<br>完整的路線是每一站各自決定下一步，接起來的結果。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>路由表裡排在前面的那一列優先</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>跟排在第幾列沒有關係，看的是前綴的長度。<br>同時符合的時候，前綴最長、最精確的那一列贏。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>預設路由是「找不到路」的錯誤處理</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>它是正常的一列，而且是家用路由器上最常用到的一列：不是自己人，就往外送。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>同一個連線的封包一定走同一條路</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>每個封包都是各自查表轉送的。<br>路上的表中途改了，後面的封包就可能走不一樣的路，甚至比前面的先到。<br>順序由接收端的 TCP 排回來。</span></p></div><div class="cr-trap"><p class="cr-trap-line wrong"><span class="cr-sr">誤解：</span><span>路由器和家裡那台「Wi-Fi 分享器」是兩種東西</span></p><p class="cr-trap-line right"><span class="cr-sr">正解：</span><span>家裡那一台通常同時是路由器、交換器、無線基地台和防火牆，包在一個盒子裡。<br>它做路由的那一部分，就是這一頁講的事。</span></p></div></div></section>
+<section class="cr-sec"><h4>實作</h4><div class="cr-code"><p class="cr-sub">C：用內建的</p><pre class="cr-pre">#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+typedef struct { uint32_t network; int bits; const char *to; } Route;
+
+static uint32_t address(int a, int b, int c, int d) {
+    return ((uint32_t)a &lt;&lt; 24) | ((uint32_t)b &lt;&lt; 16) | ((uint32_t)c &lt;&lt; 8) | (uint32_t)d;
+}
+
+int main(void) {
+    Route routes[] = {
+        { address(10, 1, 0, 0), 16, &quot;A&quot; },
+        { address(10, 1, 2, 0), 24, &quot;B&quot; },
+        { address(0, 0, 0, 0), 0, &quot;ISP&quot; },
+    };
+    uint32_t packets[] = { address(10, 1, 2, 7), address(10, 1, 9, 4), address(8, 8, 8, 8),
+                           address(10, 1, 2, 200), address(10, 2, 0, 1) };
+
+    for (int p = 0; p &lt; 5; p++) {
+        const Route *best = NULL;
+        for (int r = 0; r &lt; 3; r++) {
+            /* 前綴長度是 0 的時候遮罩是 0，什麼都符合 */
+            uint32_t mask = routes[r].bits == 0 ? 0 : 0xFFFFFFFFu &lt;&lt; (32 - routes[r].bits);
+            if ((packets[p] &amp; mask) == routes[r].network &amp;&amp; (best == NULL || routes[r].bits &gt; best-&gt;bits)) best = &amp;routes[r];
+        }
+        printf(p == 0 ? &quot;%s&quot; : &quot; %s&quot;, best-&gt;to);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;stdio.h&gt;
+
+/* 這三條路由的前綴剛好切在整段數字上：/16 比前兩段，/24 比前三段，/0 一段都不用比 */
+int route_parts[3][3] = { {10, 1, 0}, {10, 1, 2}, {0, 0, 0} };
+int route_count[3] = { 2, 3, 0 };      /* 要比前面幾段 */
+const char *route_to[3] = { &quot;A&quot;, &quot;B&quot;, &quot;ISP&quot; };
+
+int main(void) {
+    int packets[5][4] = { {10, 1, 2, 7}, {10, 1, 9, 4}, {8, 8, 8, 8}, {10, 1, 2, 200}, {10, 2, 0, 1} };
+
+    for (int p = 0; p &lt; 5; p++) {
+        int best = -1;
+        for (int r = 0; r &lt; 3; r++) {
+            int same = 1;
+            for (int i = 0; i &lt; route_count[r]; i++) {
+                if (packets[p][i] != route_parts[r][i]) same = 0;
+            }
+            /* 符合，而且比目前挑到的那一條比了更多段，就換成它 */
+            if (same == 1 &amp;&amp; (best == -1 || route_count[r] &gt; route_count[best])) best = r;
+        }
+        if (p &gt; 0) printf(&quot; &quot;);
+        printf(&quot;%s&quot;, route_to[best]);
+    }
+    printf(&quot;\n&quot;);
+    return 0;
+}</pre><p class="cr-sub">C++：用內建的</p><pre class="cr-pre">#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Route { std::uint32_t network; int bits; std::string to; };
+
+std::uint32_t address(int a, int b, int c, int d) {
+    return (std::uint32_t(a) &lt;&lt; 24) | (std::uint32_t(b) &lt;&lt; 16) | (std::uint32_t(c) &lt;&lt; 8) | std::uint32_t(d);
+}
+
+int main() {
+    std::vector&lt;Route&gt; routes = {
+        { address(10, 1, 0, 0), 16, &quot;A&quot; },
+        { address(10, 1, 2, 0), 24, &quot;B&quot; },
+        { address(0, 0, 0, 0), 0, &quot;ISP&quot; },
+    };
+    std::vector&lt;std::uint32_t&gt; packets = { address(10, 1, 2, 7), address(10, 1, 9, 4), address(8, 8, 8, 8),
+                                           address(10, 1, 2, 200), address(10, 2, 0, 1) };
+
+    for (std::size_t p = 0; p &lt; packets.size(); p++) {
+        const Route *best = nullptr;
+        for (const Route &amp;route : routes) {
+            // 前綴長度是 0 的時候遮罩是 0，什麼都符合
+            std::uint32_t mask = route.bits == 0 ? 0 : 0xFFFFFFFFu &lt;&lt; (32 - route.bits);
+            if ((packets[p] &amp; mask) == route.network &amp;&amp; (best == nullptr || route.bits &gt; best-&gt;bits)) best = &amp;route;
+        }
+        std::cout &lt;&lt; (p == 0 ? &quot;&quot; : &quot; &quot;) &lt;&lt; best-&gt;to;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">C++：自己刻（考試要手寫）</p><pre class="cr-pre">#include &lt;iostream&gt;
+
+// 這三條路由的前綴剛好切在整段數字上：/16 比前兩段，/24 比前三段，/0 一段都不用比
+int route_parts[3][3] = { {10, 1, 0}, {10, 1, 2}, {0, 0, 0} };
+int route_count[3] = { 2, 3, 0 };      // 要比前面幾段
+const char *route_to[3] = { &quot;A&quot;, &quot;B&quot;, &quot;ISP&quot; };
+
+int main() {
+    int packets[5][4] = { {10, 1, 2, 7}, {10, 1, 9, 4}, {8, 8, 8, 8}, {10, 1, 2, 200}, {10, 2, 0, 1} };
+
+    for (int p = 0; p &lt; 5; p++) {
+        int best = -1;
+        for (int r = 0; r &lt; 3; r++) {
+            bool same = true;
+            for (int i = 0; i &lt; route_count[r]; i++) {
+                if (packets[p][i] != route_parts[r][i]) same = false;
+            }
+            // 符合，而且比目前挑到的那一條比了更多段，就換成它
+            if (same &amp;&amp; (best == -1 || route_count[r] &gt; route_count[best])) best = r;
+        }
+        if (p &gt; 0) std::cout &lt;&lt; &quot; &quot;;
+        std::cout &lt;&lt; route_to[best];
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</pre><p class="cr-sub">Java：用內建的</p><pre class="cr-pre">import java.util.List;
+
+public class Main {
+    record Route(int network, int bits, String to) {}
+
+    static int address(int a, int b, int c, int d) {
+        return (a &lt;&lt; 24) | (b &lt;&lt; 16) | (c &lt;&lt; 8) | d;
+    }
+
+    public static void main(String[] args) {
+        List&lt;Route&gt; routes = List.of(
+            new Route(address(10, 1, 0, 0), 16, &quot;A&quot;),
+            new Route(address(10, 1, 2, 0), 24, &quot;B&quot;),
+            new Route(address(0, 0, 0, 0), 0, &quot;ISP&quot;));
+        int[] packets = { address(10, 1, 2, 7), address(10, 1, 9, 4), address(8, 8, 8, 8),
+                          address(10, 1, 2, 200), address(10, 2, 0, 1) };
+
+        StringBuilder line = new StringBuilder();
+        for (int packet : packets) {
+            Route best = null;
+            for (Route route : routes) {
+                // 前綴長度是 0 的時候遮罩是 0，什麼都符合
+                int mask = route.bits() == 0 ? 0 : -1 &lt;&lt; (32 - route.bits());
+                if ((packet &amp; mask) == route.network() &amp;&amp; (best == null || route.bits() &gt; best.bits())) best = route;
+            }
+            if (line.length() &gt; 0) line.append(' ');
+            line.append(best.to());
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Java：自己刻（考試要手寫）</p><pre class="cr-pre">public class Main {
+    public static void main(String[] args) {
+        // 這三條路由的前綴剛好切在整段數字上：/16 比前兩段，/24 比前三段，/0 一段都不用比
+        int[][] routeParts = { {10, 1, 0}, {10, 1, 2}, {0, 0, 0} };
+        int[] routeCount = { 2, 3, 0 };      // 要比前面幾段
+        String[] routeTo = { &quot;A&quot;, &quot;B&quot;, &quot;ISP&quot; };
+        int[][] packets = { {10, 1, 2, 7}, {10, 1, 9, 4}, {8, 8, 8, 8}, {10, 1, 2, 200}, {10, 2, 0, 1} };
+
+        String line = &quot;&quot;;
+        for (int p = 0; p &lt; packets.length; p++) {
+            int best = -1;
+            for (int r = 0; r &lt; 3; r++) {
+                boolean same = true;
+                for (int i = 0; i &lt; routeCount[r]; i++) {
+                    if (packets[p][i] != routeParts[r][i]) same = false;
+                }
+                // 符合，而且比目前挑到的那一條比了更多段，就換成它
+                if (same &amp;&amp; (best == -1 || routeCount[r] &gt; routeCount[best])) best = r;
+            }
+            if (p &gt; 0) line = line + &quot; &quot;;
+            line = line + routeTo[best];
+        }
+        System.out.println(line);
+    }
+}</pre><p class="cr-sub">Python：用內建的</p><pre class="cr-pre">import ipaddress
+
+routes = [
+    (ipaddress.ip_network(&quot;10.1.0.0/16&quot;), &quot;A&quot;),
+    (ipaddress.ip_network(&quot;10.1.2.0/24&quot;), &quot;B&quot;),
+    (ipaddress.ip_network(&quot;0.0.0.0/0&quot;), &quot;ISP&quot;),
+]
+packets = [&quot;10.1.2.7&quot;, &quot;10.1.9.4&quot;, &quot;8.8.8.8&quot;, &quot;10.1.2.200&quot;, &quot;10.2.0.1&quot;]
+
+answers = []
+for packet in packets:
+    address = ipaddress.ip_address(packet)
+    matching = [(network, to) for network, to in routes if address in network]
+    # 符合的裡面，挑前綴最長的那一條
+    network, to = max(matching, key=lambda item: item[0].prefixlen)
+    answers.append(to)
+
+print(*answers)</pre><p class="cr-sub">Python：自己刻（考試要手寫）</p><pre class="cr-pre"># 這三條路由的前綴剛好切在整段數字上：/16 比前兩段，/24 比前三段，/0 一段都不用比
+route_parts = [[10, 1], [10, 1, 2], []]
+route_to = [&quot;A&quot;, &quot;B&quot;, &quot;ISP&quot;]
+packets = [[10, 1, 2, 7], [10, 1, 9, 4], [8, 8, 8, 8], [10, 1, 2, 200], [10, 2, 0, 1]]
+
+line = &quot;&quot;
+for p in range(len(packets)):
+    best = -1
+    for r in range(len(route_parts)):
+        same = True
+        for i in range(len(route_parts[r])):
+            if packets[p][i] != route_parts[r][i]:
+                same = False
+        # 符合，而且比目前挑到的那一條比了更多段，就換成它
+        if same and (best == -1 or len(route_parts[r]) &gt; len(route_parts[best])):
+            best = r
+    if p &gt; 0:
+        line += &quot; &quot;
+    line += route_to[best]
+
+print(line)</pre><p class="cr-out mono">輸出：B A ISP B ISP</p></div></section>
+<section class="cr-sec"><h4>試試看</h4><div class="cr-try"><p class="cr-try-q math">1. 照「每一站只管下一步」的做法：路由器的表有三列，10.1.0.0/16 往 A、10.1.2.0/24 往 B、0.0.0.0/0 往 ISP。<br>目的位址是 10.1.2.99 的封包，會往哪裡送？</p><ol class="cr-try-opts"><li>往 A，因為它排在第一列</li><li>往 B，因為它的前綴最長</li><li>往 ISP，因為預設路由什麼都符合</li><li>三邊各送一份</li></ol></div><div class="cr-try"><p class="cr-try-q math">2. 同一張表，目的位址是 172.16.5.5 的封包呢？</p><ol class="cr-try-opts"><li>丟掉，因為表裡沒有 172.16</li><li>往 A</li><li>往 ISP</li><li>退回給寄件人</li></ol></div><div class="cr-try"><p class="cr-try-q math">3. 兩台路由器的表互相寫錯，把同一個封包丟來丟去。<br>這個封包最後會怎樣？</p><ol class="cr-try-opts"><li>永遠繞下去，直到其中一台關機</li><li>每經過一站 TTL 減 1，減到 0 就被丟掉，並回報給寄件人</li><li>繞滿十圈之後自動找到正確的路</li><li>被兩台路由器各複製一份，越來越多</li></ol></div></section>
+<section class="cr-sec"><h4>總結</h4><p class="cr-hook">沒有人知道全程，因為不需要：每一台路由器只查自己的路由表，回答「下一步交給誰」，封包就一站一站接力到了。<br>同時符合好幾條的時候，聽最精確的那一條；都不符合，就往預設的方向送。<br>下次網頁打不開、別的網站卻正常，你就知道問題可能出在半路的某一站，而不是你家的網路。</p></section></article></div></div></div>
+</main>
+<footer class="seo-foot"><nav aria-label="IT24hr 的其他內容"><a href="../../index.html">玩 IT24hr</a><a href="../../se.html">認識軟體工程</a><a href="../../csie/index.html">CSIE 課程</a><a href="../../handbook.html">新人手冊</a><a href="../../atlas.html">IT 圖鑑</a><a href="../../team.html">開發團隊</a></nav></footer>
+<script src="../../vendor/rough.js"></script>
+<script src="../../icons.js"></script>
+<script src="../../verdict.js"></script>
+<script src="../../classroom.js"></script>
+<script src="../../classroom/network/congestion.js"></script>
+<script src="../../classroom/network/dns.js"></script>
+<script src="../../classroom/network/http.js"></script>
+<script src="../../classroom/network/ip_address.js"></script>
+<script src="../../classroom/network/layers.js"></script>
+<script src="../../classroom/network/reliable.js"></script>
+<script src="../../classroom/network/routing.js"></script>
+<script src="../../classroom/network/tcp_udp.js"></script>
+<script src="../../classroom-view.js"></script>
+<script src="../../csie.js"></script>
+</body>
+</html>

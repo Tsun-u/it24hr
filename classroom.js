@@ -500,6 +500,49 @@
         note: '17 支上課錄影，有字幕，免費公開。從函數、導數、微分的應用、積分，講到指數、對數、反三角函數和積分技巧。這門課的十頁先建立直覺；想把大一的微積分完整學一遍，可以接著看它。' },
     ],
   };
+  // ── 中文內文一句結束就換行（童童定的排版規則，全文在 frontend-dev skill「中文段落碰到句號就換行」）──
+  // sentenceLines 把一段文字在句尾（。？！，半形的 ? ! 接在中文後面也算）後面切開，回傳每一行；畫面上行跟行之間放 <br>。
+  // 前後兩句都很短（各 SHORT 個字以內）的留在同一行；連在一起的標點（？！、！！、。……）當成一個句尾，在整串後面才切；
+  // 句尾後面緊接引號、括號的不切，引號和括號裡面的也不切（一段對話不從中間斷開）。
+  // more 是這段文字後面在同一段裡還有別的內容（粗體、式子）：這時結尾的句尾後面也換行，回傳的最後一行是空字串
+  const SHORT = 8; const OPENERS = '「『（(【《〈“‘'; const CLOSERS = '」』）)】》〉”’'; const ENDS = '。？！?!'; const TRAILS = '。？！?!…';
+  const sentenceEnds = (text) => {
+    const stops = []; let depth = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text[i];
+      if (OPENERS.includes(ch)) depth += 1; else if (CLOSERS.includes(ch)) depth = Math.max(0, depth - 1);
+      if (!ENDS.includes(ch)) continue;
+      if ((ch === '?' || ch === '!') && !(i > 0 && text.charCodeAt(i - 1) > 0x2e7f)) continue;   // 半形的只認接在中文字後面的（n!、a != b、網址裡的 ? 不算）
+      let last = i; while (TRAILS.includes(text[last + 1] || '\n')) last += 1;                     // 連在一起的標點算一個句尾
+      i = last;
+      if (depth > 0 || CLOSERS.includes(text[last + 1] || '\n')) continue;
+      stops.push(last);
+    }
+    return stops;
+  };
+  const sentenceLines = (text, more = false) => {
+    const size = (s) => s.replace(/\s/g, '').length; const stops = sentenceEnds(text);
+    const lines = []; let lineStart = 0; let sentenceStart = 0;
+    stops.forEach((at, k) => {
+      const rest = text.slice(at + 1); const before = size(text.slice(sentenceStart, at)); sentenceStart = at + 1;
+      if (!rest.trim()) { if (more) { lines.push(text.slice(lineStart, at + 1)); lineStart = text.length; } return; }
+      const after = size(text.slice(at + 1, k + 1 < stops.length ? stops[k + 1] : text.length));
+      if (before <= SHORT && after <= SHORT) return;
+      lines.push(text.slice(lineStart, at + 1)); lineStart = at + 1;
+    });
+    lines.push(text.slice(lineStart));
+    return lines.map((line, k) => (k ? line.replace(/^\s+/, '') : line));
+  };
+  const hasSentenceEnd = (text) => /[。？！?!]/.test(text);
+  // 哪些文字要照這條規則換行：在 blocks 這幾種段落裡，而且不在 skip 的東西裡（標題、按鈕、程式、式子、表格、自己已經分行的說明）。
+  // tails 是接在一段文字最後面的小東西（引用編號、翻到別頁的連結），不算「後面還有內容」
+  const BREAKS = {
+    blockTags: ['p', 'li', 'blockquote', 'aside'], blockClasses: ['sp-next'],
+    skipTags: ['button', 'pre', 'code', 'svg', 'math', 'h1', 'h2', 'h3', 'h4', 'nav', 'summary', 'table', 'figcaption', 'small', 'time', 'a'],
+    skipClasses: ['katex', 'mono', 'cr-sub', 'cr-note', 'cr-lines', 'cr-out', 'cr-sr', 'cr-drag-hint', 'cr-try-opts', 'cr-sources', 'cr-tracer', 'cr-big-o', 'stamp', 'cr-stamp-line', 'sp-keep', 'sp-say', 'sp-who', 'sp-turn'],
+    tails: ['cr-cites', 'cr-see', 'cr-cite-back', 'cr-notice-date'],
+    inlineTags: ['strong', 'em', 'b', 'span'],   // 句號在這些行內元素的最後面時，要往元素外面看後面還有沒有內容
+  };
   // 一頁的名字：英文名加中文名；不放英文的課（數位素養）只有中文名
   const label = (it, gap = '　') => (it.name ? `${it.name}${gap}${it.zh}` : it.zh);
   // 短頁（layout: 'short'）的共用小工具。boldParts 把「前面**粗體**後面」切成 [{ text, bold }]；
@@ -593,7 +636,7 @@
     return parts.join('；');
   }
 
-  const api = { FURTHER, sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
+  const api = { sentenceLines, hasSentenceEnd, BREAKS, FURTHER, sceneCells, neighbors, label, boldParts, zoomButtons, SCENE, TOC, STAMP_PAGE, LANGS, LESSON_ORDER, lessonOrder, sectionTitle, citations, CITED, dateText, DEVICES, codeTitle, vendorOf, mathParts, linesOf, PAGES, add, replay, complexityTable, pageForStamp, href, items, item, fill, traceLine, isRecord, fieldsOf, showValue, depthOf, frameVars, changedVars, stepNote };
   if (typeof module !== 'undefined') {
     module.exports = api;
     // node（測試、實跑程式）沒有 script 標籤：classroom/<課程>/ 底下每一頁都載進來

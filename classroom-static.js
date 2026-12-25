@@ -219,6 +219,32 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
   return Classroom.lessonOrder(course, page.layout).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
 
+// 內文一句結束就換行（規則在 Classroom.sentenceLines）：把一頁內文的 HTML 走一遍，在該換行的句尾後面插 <br>。
+// 只動段落裡的文字（Classroom.BREAKS），標題、按鈕、程式、式子不動；跟互動版 classroom-view.js 的 breakDom 是同一套判斷
+function breakHtml(html) {
+  const { BREAKS, sentenceLines } = Classroom; const VOID = ['br', 'img', 'hr', 'input', 'meta', 'link'];
+  const tokens = html.match(/<[^>]+>|[^<]+/g) || []; const open = []; const out = [];
+  const read = (tag) => ({ name: (tag.match(/^<\/?([a-zA-Z0-9-]+)/) || [])[1].toLowerCase(), classes: ((tag.match(/\sclass="([^"]*)"/) || [])[1] || '').split(/\s+/) });
+  tokens.forEach((token, k) => {
+    if (token[0] !== '<') {
+      const inBlock = open.some(el => BREAKS.blockTags.includes(el.name) || el.classes.some(c => BREAKS.blockClasses.includes(c)));
+      const skipped = open.some(el => BREAKS.skipTags.includes(el.name) || el.classes.some(c => BREAKS.skipClasses.includes(c)));
+      if (!inBlock || skipped || !Classroom.hasSentenceEnd(token)) { out.push(token); return; }
+      // 後面還有沒有內容：先跳過緊接著的行內結束標籤（句號在粗體的最後面），再看下一個是不是文字，或是一個行內的元素（<br>、引用編號、翻頁連結不算）
+      let j = k + 1; while (tokens[j] && tokens[j].startsWith('</') && BREAKS.inlineTags.includes(read(tokens[j]).name)) j += 1;
+      const next = tokens[j] || ''; const element = next[0] === '<';
+      const more = element ? next[1] !== '/' && read(next).name !== 'br' && !read(next).classes.some(c => BREAKS.tails.includes(c)) : j > k + 1 && next.trim() !== '';
+      out.push(sentenceLines(token, more).join('<br>'));
+      return;
+    }
+    out.push(token);
+    if (token[1] === '!' || token.endsWith('/>')) return;
+    const el = read(token);
+    if (token[1] === '/') { const at = open.map(o => o.name).lastIndexOf(el.name); if (at >= 0) open.length = at; } else if (!VOID.includes(el.name)) open.push(el);
+  });
+  return out.join('');
+}
+
 // 窄螢幕用的翻頁列（桌機不顯示）：上一頁｜這一頁的名字和第幾頁（按了展開整份目錄）｜下一頁。上一頁、下一頁跳過還沒寫好的頁
 function pager(course, current) {
   const { prev, next, number, total } = Classroom.neighbors(course, current); const item = Classroom.item(course, current);
@@ -257,7 +283,7 @@ function lessonPage(c, it) {
     `<a class="csie-back" href="index.html">‹ ${esc(c.name)}</a>`,
     text('h2', 'csie-course-title', c.name),
     tag('div', 'csie-room', tag('div', page.layout === 'short' ? 'cr-main cr-main-short' : 'cr-main', pager(c.id, it.id) + nav(c.id, it.id)
-      + tag('div', 'cr-body', tag('article', page.layout === 'short' ? 'cr-page cr-short' : 'cr-page', [text('h3', 'cr-title', Classroom.label(it)), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
+      + tag('div', 'cr-body', tag('article', page.layout === 'short' ? 'cr-page cr-short' : 'cr-page', [text('h3', 'cr-title', Classroom.label(it)), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].map(breakHtml).join('\n'))))),
   ].join('\n');
   return {
     path: `csie/${c.id}/${it.id}.html`, title: `${Classroom.label(it)}｜${c.name}｜CSIE 課程｜IT24hr`, description, html,
@@ -308,4 +334,4 @@ function staticPages() {
   return [indexPage(), ...readyCourses().flatMap(c => [coursePage(c), ...written(c.id).map(it => lessonPage(c, it))])];
 }
 
-module.exports = { staticPages, lessonScripts, lessonPage };
+module.exports = { staticPages, lessonScripts, lessonPage, breakHtml };

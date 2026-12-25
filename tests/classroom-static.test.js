@@ -5,7 +5,9 @@ const { staticPages } = require('../classroom-static.js');
 const Classroom = require('../classroom.js');
 const Csie = require('../csie.js');
 
-const pages = staticPages();
+// 內文一句結束就換行，靜態頁會多出 <br>；比對原文的測試用 flat（拿掉 <br> 的版本），看換行本身的測試用 broken
+const broken = staticPages();
+const pages = broken.map(p => ({ ...p, html: p.html.replace(/<br>/g, '') }));
 const paths = new Set(pages.map(p => p.path));
 
 test('開了的課，每一頁寫好的講義都有自己的靜態頁；沒開的課沒有', () => {
@@ -92,7 +94,7 @@ test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項�
   const { lessonPage } = require('../classroom-static.js'); const { COURSES } = require('../csie.js');
   if (!Classroom.PAGES.digital) return;   // 這門課還沒上線的版本沒有短頁可以檢查
   const course = COURSES.find(c => c.id === 'digital'); const item = Classroom.item('digital', 'photo'); const p = Classroom.PAGES.digital.photo;
-  const page = lessonPage(course, item);
+  const page = (built => ({ ...built, html: built.html.replace(/<br>/g, '') }))(lessonPage(course, item));   // 比原文：先拿掉句尾換行的 <br>
   assert.strictEqual(page.title, '這張照片是真的嗎？｜數位素養｜CSIE 課程｜IT24hr');
   assert.ok(page.description.length >= 20 && !page.description.includes('undefined'), page.description);
   assert.ok(page.html.includes('<article class="cr-page cr-short"><h3 class="cr-title">這張照片是真的嗎？</h3>'));
@@ -147,4 +149,39 @@ test('課程目錄頁的「想再深入」：有登記的課才有；每一筆�
   assert.ok(calculus.includes('<a class="cr-link" href="https://course.video.nchu.edu.tw/km/1090" target="_blank" rel="noopener">微積分（一）【字幕版】</a><small>國立中興大學 李林滄老師・教師開放式課程</small>'));
   assert.ok(calculus.indexOf('想再深入') > calculus.lastIndexOf('csie-courses'), '放在頁清單的後面');
   for (const course of ['linear', 'ds']) assert.ok(!index(course).includes('想再深入'));
+});
+
+test('句尾換行的規則：句號、問號、驚嘆號後面換行；兩句都短、後面接引號括號、引號括號裡面的不換；連著的標點算一個', () => {
+  const lines = Classroom.sentenceLines;
+  assert.deepStrictEqual(lines('第一句比較長一點點喔。第二句也是比較長的。結尾'), ['第一句比較長一點點喔。', '第二句也是比較長的。', '結尾']);
+  assert.deepStrictEqual(lines('公休。手機行事曆有寫。'), ['公休。手機行事曆有寫。']);                                        // 兩句都短
+  assert.deepStrictEqual(lines('短。很長很長很長很長很長的一句話在這裡。短。'), ['短。', '很長很長很長很長很長的一句話在這裡。', '短。']);
+  assert.deepStrictEqual(lines('這個故事是真的嗎？一半是真的，後面那一半是傳說。'), ['這個故事是真的嗎？', '一半是真的，後面那一半是傳說。']);
+  assert.deepStrictEqual(lines('太好了！我們終於把這件事情做完了。'), ['太好了！', '我們終於把這件事情做完了。']);
+  assert.deepStrictEqual(lines('真的假的？！我完全不相信這種事情會發生。'), ['真的假的？！', '我完全不相信這種事情會發生。']);          // 連著的標點
+  assert.deepStrictEqual(lines('等一下……你剛剛說的那句話是什麼意思呢？請再說一次。'), ['等一下……你剛剛說的那句話是什麼意思呢？', '請再說一次。']);
+  assert.deepStrictEqual(lines('「你確定嗎？」他問了一次又一次。然後就離開了那個地方。'), ['「你確定嗎？」他問了一次又一次。', '然後就離開了那個地方。']);   // 對話不從中間斷
+  assert.deepStrictEqual(lines('他說（真的嗎？我不信。）之後就走了，再也沒有回來過。'), ['他說（真的嗎？我不信。）之後就走了，再也沒有回來過。']);
+  assert.deepStrictEqual(lines('算出 n! 種排法，其中 a != b 的有幾種？答案是一半。'), ['算出 n! 種排法，其中 a != b 的有幾種？', '答案是一半。']);   // 半形的只認接在中文後面的
+  assert.deepStrictEqual(lines('只有一句而且後面沒有字。'), ['只有一句而且後面沒有字。']);                                      // 結尾不多一行
+  assert.deepStrictEqual(lines('後面還有粗體或式子。', true), ['後面還有粗體或式子。', '']);
+  assert.deepStrictEqual(lines('沒有句尾的一段文字'), ['沒有句尾的一段文字']);
+});
+
+test('靜態頁的句尾換行：只動段落裡的文字；標題、按鈕、程式、式子、引用編號不動；做兩次結果一樣', () => {
+  const { breakHtml } = require('../classroom-static.js');
+  assert.strictEqual(breakHtml('<p>第一句比較長一點點喔。第二句也是比較長的。</p>'), '<p>第一句比較長一點點喔。<br>第二句也是比較長的。</p>');
+  assert.strictEqual(breakHtml('<h4>標題比較長一點點喔。標題的第二句也很長。</h4><pre class="cr-pre">程式比較長一點點喔。程式的第二句也很長。</pre>'), '<h4>標題比較長一點點喔。標題的第二句也很長。</h4><pre class="cr-pre">程式比較長一點點喔。程式的第二句也很長。</pre>');
+  assert.strictEqual(breakHtml('<p>要自己先<strong>想辦法。</strong>接著還有一句比較長的話。</p>'), '<p>要自己先<strong>想辦法。<br></strong>接著還有一句比較長的話。</p>');   // 句尾在粗體的最後面
+  assert.strictEqual(breakHtml('<p>這一句後面是引用編號，不用換行。<span class="cr-cites">[1]</span></p>'), '<p>這一句後面是引用編號，不用換行。<span class="cr-cites">[1]</span></p>');
+  assert.strictEqual(breakHtml('<p>這一句的後面接著一個式子。<span class="katex">x。y。zzzzzzzzzzz。w</span>式子後面的字。</p>'), '<p>這一句的後面接著一個式子。<br><span class="katex">x。y。zzzzzzzzzzz。w</span>式子後面的字。</p>');
+  assert.strictEqual(breakHtml('<button>按鈕上的字比較長一點。第二句也是比較長的。</button><p class="cr-sub">例題 1：題目比較長一點點。第二句也是比較長的。</p>'), '<button>按鈕上的字比較長一點。第二句也是比較長的。</button><p class="cr-sub">例題 1：題目比較長一點點。第二句也是比較長的。</p>');
+  for (const p of broken.filter(x => /^csie\/\w+\/(?!index)\w+\.html$/.test(x.path))) {
+    const body = p.html.slice(p.html.indexOf('<article'), p.html.indexOf('</article>'));
+    assert.strictEqual(breakHtml(body), body, `${p.path} 再做一次會多出換行`);
+    assert.ok(!/<br><\/(p|li|blockquote)>/.test(body), `${p.path} 段落的最後多了一個空行`);
+    for (const inside of body.match(/<pre[^>]*>[\s\S]*?<\/pre>|<h[34][^>]*>[\s\S]*?<\/h[34]>|<button[^>]*>[\s\S]*?<\/button>/g) || []) assert.ok(!inside.includes('<br>'), `${p.path} 的標題、按鈕或程式裡被插了換行`);
+  }
+  const sample = broken.find(p => p.path === 'csie/data_mining/overview.html').html;
+  assert.ok(sample.includes('一半是真的。<br>1992 年確實有顧問分析了一百多萬筆購物紀錄'));
 });

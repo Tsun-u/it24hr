@@ -76,7 +76,7 @@
       { id: 'cna', title: '中央社〈衛生紙喊漲搶購 經濟部：3大廠供貨無虞〉，2018 年 2 月 26 日', url: 'https://www.cna.com.tw/news/afe/201802260252.aspx' },
       { id: 'tfc', title: '台灣事實查核中心的查核報告，2026 年 12 月 24 日', url: 'https://tfc-taiwan.org.tw/fact-check-reports/santa-arrest-walmart-protest-hoax/' },
       { id: 'nccu', title: '政治大學論文：事實查核課程的效果，2022 年', url: 'https://nccur.lib.nccu.edu.tw/handle/140.119/141675' },
-      { id: 'hoes', title: 'Hoes 等人的研究，《Nature Human Behaviour》，2024 年（英文）', url: 'https://doi.org/10.1038/s41562-024-01884-x' },
+      { id: 'hoes', title: 'Hoes 等人的研究，《Nature Human Behaviour》，2024 年（英文）', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11343704/' },
     ],
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('digital', 'photo', page);

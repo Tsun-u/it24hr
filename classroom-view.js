@@ -691,10 +691,40 @@
     document.addEventListener('click', (event) => { if (!event.target.closest('.cr-pager-now, #cr-nav')) set(false); });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') { set(false); button.focus(); } });
   }
+  // 內文一句結束就換行（規則在 Classroom.sentenceLines）：把 root 底下段落裡的文字節點，在該換行的句尾後面插 <br>。
+  // 跟靜態頁 classroom-static.js 的 breakHtml 是同一套判斷；做過的再做一次不會多出 <br>
+  function breakDom(root) {
+    const { BREAKS, sentenceLines } = window.Classroom;
+    const blocks = [...BREAKS.blockTags, ...BREAKS.blockClasses.map(c => `.${c}`)].join(', '); const skips = [...BREAKS.skipTags, ...BREAKS.skipClasses.map(c => `.${c}`)].join(', '); const tails = BREAKS.tails.map(c => `.${c}`).join(', ');
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const found = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) if (window.Classroom.hasSentenceEnd(node.data)) found.push(node);
+    for (const node of found) {
+      const parent = node.parentElement; if (!parent || !parent.closest(blocks) || parent.closest(skips)) continue;
+      // 後面還有沒有內容：句號在粗體這類行內元素的最後面時，往元素外面看；<br>、引用編號、翻頁連結不算
+      let last = node; while (!last.nextSibling && last.parentElement && BREAKS.inlineTags.includes(last.parentElement.tagName.toLowerCase()) && !last.parentElement.matches(blocks)) last = last.parentElement;
+      const next = last.nextSibling;
+      const more = !!next && (next.nodeType === 1 ? next.tagName !== 'BR' && !next.matches(tails) : last !== node && next.data.trim() !== '');
+      const lines = sentenceLines(node.data, more); if (lines.length < 2) continue;
+      const pieces = document.createDocumentFragment(); lines.forEach((line, k) => { if (k) pieces.append(document.createElement('br')); if (line) pieces.append(line); });
+      node.replaceWith(pieces);
+    }
+  }
+  // 之後才出現的文字（選了答案才出現的說明、短頁的回覆）也要照同一條規則換行
+  let breakWatcher = null;
+  function watchBreaks(body) {
+    if (breakWatcher) breakWatcher.disconnect();
+    breakWatcher = new MutationObserver((records) => {
+      const roots = new Set(records.flatMap(r => [...r.addedNodes]).map(n => (n.nodeType === 1 ? n : n.parentElement)).filter(n => n && n.isConnected));
+      for (const el of roots) breakDom(el);
+      breakWatcher.takeRecords();   // 自己剛插的 <br> 不用再看一次
+    });
+    breakWatcher.observe(body, { childList: true, subtree: true });
+  }
   function render(body, { course: c, page: id }) {
     wirePager();
     course = c;
     body.replaceChildren(pageNode(id));
+    breakDom(body); watchBreaks(body);
   }
 
   root.ClassroomView = { render };
