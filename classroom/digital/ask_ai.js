@@ -31,6 +31,7 @@
     explain: [
       'AI 可以幫忙想點子、改文章，把難的話講得簡單一點。可是它**說得很肯定，不代表它說對了**。',
       '身體、錢、法律的事，可以請它幫你想要問什麼。答案還是問真的人：醫生、藥師、銀行、律師。',
+      '這一頁也是 AI 幫忙寫的，人類有乖乖審稿。可是**審稿的人也可能漏看**，所以還是鼓勵你自己查一查。發現哪裡寫錯了，歡迎跟我們說。',
     ],
     looks: { title: '用 AI 的三個小動作', items: [['打開來源', '它說的書或網頁，也可能是編的。自己打開，看看是不是真的有、是不是真的這樣寫。'], ['查一次', '地方、電話、日期、人名，都自己查一次。'], ['留祕密', '密碼和身分證號碼，不要打給它看。']] },
     practice: { intro: 'AI 說了三件事。哪一件可以直接用，哪一件先查一次？慢慢看，沒有時間限制。', choices: ['可以用', '先查一次'], items: [
@@ -43,6 +44,7 @@
       ['第一次用 AI', '問它一件你最懂的事，像你的家鄉、你的拿手菜，找找看它哪裡說得怪怪的。你懂的事，你抓得到；你不懂的事，它說錯了，你看不出來。所以更要查。'],
       ['家裡的小朋友想用', '大人陪著一起用。教育部也提醒，不在學校用的時候，請家長陪伴。'],
       ['AI 說錯了', '跟它說哪裡不一樣，再去別的地方查。能抓到它說錯，代表你很懂。'],
+      ['發現我們寫錯了', '謝謝你看得這麼仔細！打開下面的「資料從哪裡來」，最後一個連結可以告訴我們。'],
       ['正在找作業資料', '打開下面的「資料從哪裡來」，每一筆都有原文連結。直接引用原文，比引用我們更有力。'],
     ],
     facts: [
@@ -58,6 +60,7 @@
       { id: 'ebu', title: '歐洲廣播聯盟、BBC《News Integrity in AI Assistants》，2025 年 10 月（英文）', url: 'https://www.ebu.ch/files/live/sites/ebu/files/Publications/Intelligence/open/EBU-Intelligence-BBC_News_Integrity_in_AI_Assistants_Report_2025.pdf' },
       { id: 'natmed', title: '〈Reliability of LLMs as medical assistants for the general public〉，《Nature Medicine》，2026 年（英文）', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12920132/' },
       { id: 'moe', title: '教育部《中小學使用「生成式人工智慧」注意事項 2.1》教師、行政人員及家長版，2026 年 2 月', url: 'https://eliteracy.edu.tw/Upload/pdfs/%E9%99%84%E4%BB%B61-%E4%B8%AD%E5%B0%8F%E5%AD%B8%E4%BD%BF%E7%94%A8%E7%94%9F%E6%88%90%E5%BC%8F%E4%BA%BA%E5%B7%A5%E6%99%BA%E6%85%A7%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A0%852.1_%E6%95%99%E5%B8%AB_%E8%A1%8C%E6%94%BF%E4%BA%BA%E5%93%A1%E5%8F%8A%E5%AE%B6%E9%95%B7%E7%89%88_F1150211-.pdf' },
+      { id: 'report', title: '告訴我們哪裡寫錯了：IT24hr 的回報區（GitHub，要先有帳號）', url: 'https://github.com/Tsun-u/it24hr/issues' },
     ],
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('digital', 'ask_ai', page);
