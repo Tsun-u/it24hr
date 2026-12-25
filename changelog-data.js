@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "17cdba0",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程：人工智慧概論新增「為什麼要發展AI？」；按按看改成讀者親手做那一頁教的事"
+  },
+  {
     "hash": "02b31d6",
     "date": "2026-12-25",
     "subject": "CSIE 課程：資訊安全二十二頁上線"
