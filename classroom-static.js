@@ -114,7 +114,7 @@ function lessonBody(course, id, page) {
   const { cited, sources: sourceList } = citer(page, Classroom.lessonOrder(course));
   const citedTraps = () => tag('div', 'cr-traps', page.traps.map(({ wrong, right, see, cite }) => tag('div', 'cr-trap',
     tag('p', 'cr-trap-line wrong', `${text('span', 'cr-sr', '誤解：')}${text('span', '', wrong)}`)
-    + cited(tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`), cite))).join(''));
+    + tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${cited(prose('span', see ? { text: right, see } : right), cite)}`))).join(''));
   // 段落順序跟互動版同一份（Classroom.lessonOrder）；圖解和沙盒要 JS 才畫得出來，靜態頁沒有
   const build = {
     sources: () => page.sources && sec('資料來源', sourceList()),
@@ -200,7 +200,7 @@ function mathBody(course, page, { sec, langs, pre, stdin, output }) {
       + (answer ? rich('p', 'cr-example-answer', answer) : '')))),
     traps: () => sec('常見誤解', tag('div', 'cr-traps', page.traps.map(({ wrong, right, see, cite }) => tag('div', 'cr-trap',
       tag('p', 'cr-trap-line wrong', `${text('span', 'cr-sr', '誤解：')}${rich('span', '', wrong)}`)
-      + cited(tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${prose('span', see ? { text: right, see } : right)}`), cite))).join(''))),
+      + tag('p', 'cr-trap-line right', `${text('span', 'cr-sr', '正解：')}${cited(prose('span', see ? { text: right, see } : right), cite)}`))).join(''))),
     code: () => page.code && sec(Classroom.codeTitle(course), tag('div', 'cr-code', langs.map(([v, label]) => text('p', 'cr-sub', label) + pre(page.code[v])).join('') + stdin(page.code.stdin) + output(page.code.output))),
     // 試試看只放題目和選項：答案和說明留給互動版
     tryit: () => sec('試試看', ...page.tryit.map((q, k) => {

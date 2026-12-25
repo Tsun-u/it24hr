@@ -185,3 +185,14 @@ test('靜態頁的句尾換行：只動段落裡的文字；標題、按鈕、�
   const sample = broken.find(p => p.path === 'csie/data_mining/overview.html').html;
   assert.ok(sample.includes('一半是真的。<br>1992 年確實有顧問分析了一百多萬筆購物紀錄'));
 });
+
+test('常見誤解的引用編號接在正解那句話的後面（同一個 span 裡），不是另外一格', () => {
+  let seen = 0;
+  for (const p of pages) {
+    for (const line of p.html.match(/<p class="cr-trap-line right">[\s\S]*?<\/p>/g) || []) {
+      if (!line.includes('cr-cites')) continue; seen += 1;
+      assert.match(line, /<span class="cr-cites">[\s\S]*<\/span><\/span><\/p>$/, `${p.path} 的引用編號沒有包在正解的文字裡`);
+    }
+  }
+  assert.ok(seen > 10);
+});

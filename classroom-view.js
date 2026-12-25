@@ -511,7 +511,7 @@
       concept: () => section('核心觀念', ...page.concept.map(t => cited(mathProse('p', t), t))),
       examples: () => page.examples && section('例題', ...page.examples.map(exampleNode)),
       sandbox: () => section('自己按按看', sandboxNode(page)),
-      traps: () => { const node = trapsNode(page.traps, mathProse); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
+      traps: () => { const node = trapsNode(page.traps, mathProse); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right > span:last-child'), page.traps[k])); return section('常見誤解', node); },
       code: () => page.code && ui && section(root.Classroom.codeTitle(course), ui.tabs(), programCodeNode(page.code, ui)),
       tryit: () => section('試試看', h('p', 'cr-hint', '選一個，就會看到答案和每個選項的說明。'), ...page.tryit.map((q, k) => mathTryNode(q, k + 1, recall))),
       summary: () => section('總結', hook(page.summary)),
@@ -656,7 +656,7 @@
       concept: () => section('核心觀念', ...page.concept.map(t => cited(prose('p', t), t))),
       game: () => gameSec,
       sandbox: () => section('自己按按看', sandboxNode(page), ...(page.classic ? [page.classic.node(kit)] : [])),
-      traps: () => { const node = trapsNode(page.traps); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right'), page.traps[k])); return section('常見誤解', node); },
+      traps: () => { const node = trapsNode(page.traps); [...node.children].forEach((item, k) => cited(item.querySelector('.cr-trap-line.right > span:last-child'), page.traps[k])); return section('常見誤解', node); },
       code: () => page.code && section('實作', codeNode(page.code)),   // 沒有適合的程式的頁（例如講全貌的那一頁）可以不放
       complexity: () => page.complexity && section('時間複雜度', table, h('p', 'cr-hint', 'O(1)、O(n) 是什麼意思、怎麼算，見附錄「時間複雜度」。')),
       summary: () => section('總結', h('p', 'cr-hook', page.summary)),
