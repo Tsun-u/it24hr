@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "1222d07",
+    "date": "2026-12-25",
+    "subject": "小教室：三頁太長的算式拆成兩步，手機上不再橫向捲動"
+  },
+  {
     "hash": "e6e8b4c",
     "date": "2026-12-25",
     "subject": "CSIE 課程：機率統計十三頁上線；離散數學的按按看補上開場提示"
