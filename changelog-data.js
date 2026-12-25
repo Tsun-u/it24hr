@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "e0d36cf",
+    "date": "2026-12-25",
+    "subject": "小教室：內文在句尾換行；計算機網路新增「路由」"
+  },
+  {
     "hash": "1ff2b6c",
     "date": "2026-12-25",
     "subject": "CSIE 課程：數位素養十五頁上線"
