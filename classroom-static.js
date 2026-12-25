@@ -47,6 +47,7 @@ function noticeBlock(page) {
 }
 
 function lessonBody(course, id, page) {
+  if (page.layout === 'short') return shortBody(page);
   const langs = Classroom.LANGS[course];
   const sec = (title, ...inner) => tag('section', 'cr-sec', [text('h4', '', title), ...inner].join(''));
   // 一段文字；{ text, see } 的 see 是翻到別頁的連結（同 classroom-view 的 prose）
@@ -139,6 +140,27 @@ function lessonBody(course, id, page) {
   return Classroom.lessonOrder(course).filter(key => build[key]).map(key => build[key]()).filter(Boolean);
 }
 
+// 短頁（layout: 'short'，數位素養）的內文。圖要 JS 才畫得出來，這裡先放替代文字；選項的回覆、每一段取景、練習的每個回覆全部攤開
+function shortBody(page) {
+  const rich = (name, cls, s) => tag(name, cls, Classroom.boldParts(s).map(part => (part.bold ? text('strong', '', part.text) : esc(part.text))).join(''));
+  const post = (p) => tag('div', 'sp-post', text('div', 'sp-who', p.who) + text('p', 'sp-pic', `圖：${p.alt || page.alts[p.scene]}`) + text('p', 'sp-say', `「${p.text}」`));
+  const answered = (choice, reply) => text('p', 'sp-option', choice) + text('p', 'sp-reply', reply);
+  const head = (s) => text('h4', 'sp-head', s);
+  const pair = (cls, [title, body]) => tag('div', cls, `${text('strong', '', title)}<br>${esc(body)}`);
+  return [
+    rich('p', '', page.story[0]), post(page.post), rich('p', '', page.story[1]),
+    head(page.ask.prompt), tag('div', 'sp-ask', page.ask.options.map(o => answered(o.text, o.reply)).join('')),
+    ...(page.zoom ? [head(page.zoom.title), tag('ol', 'sp-views', page.zoom.views.map(v => text('li', '', v.say)).join(''))] : []),
+    ...page.explain.map(s => rich('p', '', s)),
+    head(page.looks.title), tag('ol', 'sp-looks', page.looks.items.map((it, k) => tag('li', '', text('span', 'sp-num', k + 1) + pair('', it))).join('')),
+    head('換你試試'), rich('p', '', page.practice.intro),
+    ...page.practice.items.map(it => tag('div', 'sp-item', post(it) + page.practice.choices.map((choice, k) => answered(choice, it.replies[k])).join(''))),
+    head('記住一句話'), text('p', 'sp-keep', page.remember),
+    head('接下來，挑一件做就好'), ...page.next.map(it => pair('sp-next', it)),
+    `<details class="sp-facts" open>${text('summary', '', '資料從哪裡來')}${page.facts.map(s => rich('p', '', s)).join('')}${tag('ul', '', page.sources.map(({ title, url }) => `<li><a class="cr-link" href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a></li>`).join(''))}</details>`,
+  ];
+}
+
 // 數學課（layout: 'math'）的內文：$…$ 的式子在建置時用 KaTeX 排好（vendor 裡有才排，沒有就照原樣）；圖解和沙盒只有互動版
 const katex = fs.existsSync(path.join(__dirname, 'vendor', 'katex', 'katex.min.js')) ? require('./vendor/katex/katex.min.js') : null;
 function mathBody(course, page, { sec, langs, pre, stdin, output }) {
@@ -212,14 +234,18 @@ function pager(course, current) {
 function nav(course, current) {
   const PAGES = Classroom.PAGES[course] || {};
   return `<nav class="cr-nav" id="cr-nav">${Classroom.TOC[course].map(g => text('p', 'cr-group', g.group) + g.items.map((it) => {
-    const inner = text('span', 'mono', it.name) + text('small', '', PAGES[it.id] ? it.zh : `${it.zh}・準備中`);
-    if (!PAGES[it.id]) return tag('span', 'cr-item soon', inner);
-    return `<a class="cr-item${it.id === current ? ' on' : ''}" href="${Classroom.href(course, course, it.id)}">${inner}</a>`;
+    // 不放英文的課（數位素養）只有中文名：中文名當主要的那一行，準備中另外一行小字
+    const inner = it.name ? text('span', 'mono', it.name) + text('small', '', PAGES[it.id] ? it.zh : `${it.zh}・準備中`)
+      : text('span', '', it.zh) + (PAGES[it.id] ? '' : text('small', '', '準備中'));
+    const kind = it.name ? 'cr-item' : 'cr-item plain';
+    if (!PAGES[it.id]) return tag('span', `${kind} soon`, inner);
+    return `<a class="${kind}${it.id === current ? ' on' : ''}" href="${Classroom.href(course, course, it.id)}">${inner}</a>`;
   }).join('')).join('')}</nav>`;
 }
 
-// description 至少 20 字：「中文名（英文名）：」加上那頁的比喻；比喻太長就只取第一句
+// description 至少 20 字：「中文名（英文名）：」加上那頁的比喻；比喻太長就只取第一句。短頁沒有比喻，用開場的那則消息
 function lessonDescription(item, page) {
+  if (page.layout === 'short') return `${item.zh}　${page.story[0]}「${page.post.text}」${page.story[1]}`;
   const first = page.analogy.length > 90 ? page.analogy.slice(0, page.analogy.search(/[。？！]/) + 1) || page.analogy : page.analogy;
   return `${item.zh}（${item.name}）：${first}`;
 }
@@ -231,12 +257,12 @@ function lessonPage(c, it) {
     `<a class="csie-back" href="index.html">‹ ${esc(c.name)}</a>`,
     text('h2', 'csie-course-title', c.name),
     tag('div', 'csie-room', tag('div', 'cr-main', pager(c.id, it.id) + nav(c.id, it.id)
-      + tag('div', 'cr-body', tag('article', 'cr-page', [text('h3', 'cr-title', `${it.name}　${it.zh}`), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
+      + tag('div', 'cr-body', tag('article', page.layout === 'short' ? 'cr-page cr-short' : 'cr-page', [text('h3', 'cr-title', Classroom.label(it)), ...noticeBlock(page), ...lessonBody(c.id, it.id, page)].join('\n'))))),
   ].join('\n');
   return {
-    path: `csie/${c.id}/${it.id}.html`, title: `${it.name}　${it.zh}｜${c.name}｜CSIE 課程｜IT24hr`, description, html,
+    path: `csie/${c.id}/${it.id}.html`, title: `${Classroom.label(it)}｜${c.name}｜CSIE 課程｜IT24hr`, description, html,
     scripts: lessonScripts(c.id), styles: Classroom.vendorOf(c.id).styles,
-    jsonld: { '@type': 'Article', headline: `${it.name} ${it.zh}`, description, inLanguage: 'zh-Hant-TW', author: AUTHORS, image: `${SITE}assets/og-image.jpg`,
+    jsonld: { '@type': 'Article', headline: Classroom.label(it, ' '), description, inLanguage: 'zh-Hant-TW', author: AUTHORS, image: `${SITE}assets/og-image.jpg`,
       isPartOf: { '@type': 'Course', name: c.name, url: `${SITE}csie/${c.id}/index.html` } },
   };
 }
@@ -249,7 +275,7 @@ function coursePage(c) {
     text('h2', 'csie-course-title', c.name),
     text('p', 'csie-intro', c.note),
     ...Classroom.TOC[c.id].map(g => text('h3', 'csie-group', g.group) + tag('div', 'csie-courses', g.items.map((it) => {
-      const inner = text('strong', '', `${it.name}　${it.zh}`) + text('small', '', PAGES[it.id] ? '開始讀' : '準備中');
+      const inner = text('strong', '', Classroom.label(it)) + text('small', '', PAGES[it.id] ? '開始讀' : '準備中');
       return PAGES[it.id] ? `<a class="csie-course" href="${it.id}.html">${inner}</a>` : tag('div', 'csie-course soon', inner);
     }).join(''))),
   ].join('\n');
@@ -279,4 +305,4 @@ function staticPages() {
   return [indexPage(), ...readyCourses().flatMap(c => [coursePage(c), ...written(c.id).map(it => lessonPage(c, it))])];
 }
 
-module.exports = { staticPages, lessonScripts };
+module.exports = { staticPages, lessonScripts, lessonPage };

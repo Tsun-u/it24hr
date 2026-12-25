@@ -41,7 +41,9 @@ test('講義頁的內文是預先寫好的：有標題、比喻和總結，沒�
     const m = p.path.match(/^csie\/(\w+)\/(\w+)\.html$/);
     if (!m || m[2] === 'index') continue;
     const page = Classroom.PAGES[m[1]][m[2]];
-    for (const s of [page.analogy, page.summary]) assert.ok(p.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), `${p.path}`);
+    // 短頁沒有比喻和總結，改看開場的兩句和「記住一句話」的每一行
+    const mustShow = page.layout === 'short' ? [...page.story, ...page.remember.split('\n')] : [page.analogy, page.summary];
+    for (const s of mustShow) assert.ok(p.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')), `${p.path}`);
     assert.ok(p.scripts.includes(`classroom/${m[1]}/${m[2]}.js`), `${p.path} 要載自己那頁的 JS`);
   }
 });
@@ -84,4 +86,23 @@ test('窄螢幕的翻頁列：每一頁都有上一頁、這一頁的名字和�
     assert.deepStrictEqual(links, [ready[at - 1], ready[at + 1]].filter(Boolean).map(it => `${it.id}.html`), `${p.path} 的上一頁、下一頁`);
     assert.strictEqual((pager[1].match(/cr-pager-step off/g) || []).length, 2 - links.length, p.path);
   }
+});
+
+test('短頁的靜態頁：沒有 JavaScript 也全部看得到（每個選項的回覆、每一段取景、練習的每個回覆、資料來源），而且不出現英文名', () => {
+  const { lessonPage } = require('../classroom-static.js'); const { COURSES } = require('../csie.js');
+  const course = COURSES.find(c => c.id === 'digital'); const item = Classroom.item('digital', 'photo'); const p = Classroom.PAGES.digital.photo;
+  const page = lessonPage(course, item);
+  assert.strictEqual(page.title, '這張照片是真的嗎？｜數位素養｜CSIE 課程｜IT24hr');
+  assert.ok(page.description.length >= 20 && !page.description.includes('undefined'), page.description);
+  assert.ok(page.html.includes('<article class="cr-page cr-short"><h3 class="cr-title">這張照片是真的嗎？</h3>'));
+  assert.ok(!page.html.includes('undefined'));
+  const said = (s) => page.html.includes(s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'));
+  for (const s of [...p.ask.options.flatMap(o => [o.text, o.reply]), ...p.zoom.views.map(v => v.say), ...p.practice.items.flatMap(it => [it.text, ...it.replies, p.alts[it.scene]]),
+    p.post.alt, ...p.practice.choices, ...p.looks.items.flat(), ...p.next.flat(), ...p.sources.flatMap(s => [s.title, s.url])]) assert.ok(said(s), `靜態頁少了：${s}`);
+  assert.ok(page.html.includes('<strong>下面那句話</strong>') && !page.html.includes('**'));
+  assert.ok(page.html.includes('<details class="sp-facts" open>'));
+  // 目錄：只有中文名；還沒寫的頁標準備中
+  assert.ok(page.html.includes('<a class="cr-item plain on" href="photo.html"><span>這張照片是真的嗎？</span></a>'));
+  assert.ok(page.html.includes('<span class="cr-item plain soon"><span>這是廣告嗎？</span><small>準備中</small></span>'));
+  assert.ok(page.html.includes('<span class="cr-pager-name">這張照片是真的嗎？</span><small>第 4／15 頁・目錄</small>'));
 });
