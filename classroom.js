@@ -300,6 +300,9 @@
     { group: '故事', items: [
       { id: 'incidents', name: 'Incidents That Taught Us', zh: '那些讓大家學會防備的事件' },
     ] },
+    { group: '接下來', items: [
+      { id: 'stay_updated', name: 'Updating Yourself', zh: '人類也要更新' },
+    ] },
   ] };
   // 結算卡印章（verdict.js 的 kind）→ 資料結構小教室哪一頁
   const STAMP_PAGE = { stack: 'stack', queue: 'queue', deque: 'deque', tree: 'tree', mixed: 'linked_list', null: 'null' };

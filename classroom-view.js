@@ -428,7 +428,7 @@
     const right = memo.guess === guess.answer;
     const box = h('div', 'cr-guess-recall');
     box.append(rich('p', 'cr-sub', `回到一開始那題：${guess.prompt}`),
-      rich('p', '', right ? `你選了 ${option(memo.guess)}，猜對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
+      rich('p', '', right ? `你選了 ${option(memo.guess)}，答對了！` : `你選了 ${option(memo.guess)}，答案是 ${option(guess.answer)}。`),
       rich('p', '', guess.why[memo.guess]), ...(right ? [] : [rich('p', '', guess.why[guess.answer])]));
     return box;
   };
