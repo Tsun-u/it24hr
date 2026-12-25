@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "20c3dc9",
+    "date": "2026-12-25",
+    "subject": "可以拖的圖下面固定留一行提示"
+  },
+  {
     "hash": "bec2f4a",
     "date": "2026-12-25",
     "subject": "CSIE 課程：微積分十頁、人工智慧概論十五頁上線"
