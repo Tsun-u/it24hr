@@ -56,7 +56,7 @@
       { id: 'iwin1', title: 'iWIN〈看見網路霸凌，記住這 4 個行動〉，2026 年 12 月 20 日', url: 'https://i.win.org.tw/news-1751.html' },
       { id: 'iwin2', title: 'iWIN：遇到網路霸凌該怎麼辦，2025 年 7 月 2 日', url: 'https://i.win.org.tw/education-1048.html' },
       { id: 'moe', title: '教育部防制校園霸凌專區，2026 年 12 月 25 日查詢', url: 'https://bully.moe.edu.tw/' },
-      { id: 'a1925', title: '衛生福利部：安心專線 1925，2026 年 12 月 25 日查詢', url: 'https://www.mohw.gov.tw/cp-16-50587-1.html' },
+      { id: 'a1925', title: '衛生福利部〈「馬」上心安！「1925安心專線」春節服務不中斷〉，2026 年 2 月 6 日', url: 'https://dep.mohw.gov.tw/Domhaoh/cp-502-85357-107.html' },
       { id: 't1980', title: '「張老師」服務時間，2026 年 12 月 25 日查詢', url: 'https://www.1980.org.tw/service_item_show.php?service_item_id=1' },
     ],
   };
