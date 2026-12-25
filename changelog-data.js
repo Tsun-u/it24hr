@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "d55a205",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程：資料探勘十三頁上線；課程目錄頁可以放「想再深入」"
+  },
+  {
     "hash": "1222d07",
     "date": "2026-12-25",
     "subject": "小教室：三頁太長的算式拆成兩步，手機上不再橫向捲動"
