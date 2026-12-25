@@ -8,23 +8,23 @@ const label = (ops) => box.label(ops.at(-1), run(ops));
 const ASK = ['who', 'when', 'mine', 'todo'];
 
 test('看消息沙盒：四個問題問完才能決定，沒問完會提醒', () => {
-  assert.strictEqual(run(['who', 'decide']).error, 'early');
-  assert.strictEqual(run([...ASK, 'decide']).decided, true);
+  assert.strictEqual(run(['who', 'now']).error, 'early');
+  assert.strictEqual(run([...ASK, 'skip']).decided, 'skip');
   assert.strictEqual(run(['who', 'who']).error, 'asked');
   for (const error of ['early', 'asked']) assert.ok(box.errors[error]);
 });
 
-test('看消息沙盒：四則消息各有四個答案和自己的決定，看完繞回第一則', () => {
-  const ends = [0, 1, 2, 3].map(k => label([...Array(k).fill('next'), ...ASK, 'decide']));
-  assert.strictEqual(new Set(ends).size, 4);
-  assert.match(ends[0], /^不要點/);
+test('看消息沙盒：讀者自己決定，合適的說對，不合適的請他再想想；看完繞回第一則', () => {
+  const fit = [0, 1, 2, 3].map(k => ['now', 'check', 'skip'].filter(op => label([...Array(k).fill('next'), ...ASK, op]).startsWith('對，')));
+  assert.deepStrictEqual(fit, [['check', 'skip'], ['now'], ['check'], ['skip']]);
+  assert.match(label([...ASK, 'now']), /^再想想：不要點/);
   assert.strictEqual(run(Array(4).fill('next')).at, 0);
 });
 
 test('看消息沙盒：換一則就從頭問起；分格圖把第一則從頭問到決定', () => {
-  assert.deepStrictEqual(run([...ASK, 'decide', 'next']).asked, []);
-  assert.deepStrictEqual(page.frames, [...ASK, 'decide']);
+  assert.deepStrictEqual(run([...ASK, 'skip', 'next']).asked, []);
   assert.ok(CR.replay('security', 'stay_updated', page.frames).every(f => f.state.error === null));
+  assert.match(label(page.frames), /^對，/);
 });
 
 test('先猜猜看：答案是查一查現在的說法；試試看有一題是它的延伸', () => {

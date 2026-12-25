@@ -1,4 +1,4 @@
-// classroom/security/captcha.js — 資訊安全小教室「我不是機器人」這一頁：講義內容、四代圖形驗證加兩道搭檔的沙盒、每一代長什麼樣子的圖（寫法見 classroom-handout skill）
+// classroom/security/captcha.js — 資訊安全小教室「我不是機器人」這一頁：講義內容、替登入頁加防護、再派兩種人來試的沙盒，每一代長什麼樣子的圖（寫法見 classroom-handout skill）
 (function (root) {
   // 每一代：靠什麼分辨（by）、現在怎麼樣（now）
   const GENS = {
@@ -7,7 +7,37 @@
     check: { name: '我不是機器人', by: '看你打勾前後的動作和瀏覽紀錄', now: '覺得可疑，才再拿圖片出來考你' },
     score: { name: '什麼都不用按', by: '在背後看瀏覽器和操作，打一個分數', now: '你沒感覺，網站自己決定要不要多問一步' },
   };
-  const HELP = { limit: '限制試幾次', two: '兩步驟驗證' };
+  // 三層防護，和兩種來試的人。tryDoor 回傳結果（stop 擋下、slow 擋一部分、in 進去）和原因
+  const LAYERS = { captcha: '圖形驗證', limit: '限制次數', two: '兩步驟驗證' };
+  const VISITORS = { bot: '亂試密碼的機器人', human: '拿到你密碼的人' };
+  const RESULT = { stop: '擋下來了', slow: '只擋住一部分', in: '進去了' };
+  function tryDoor(layers, who) {
+    if (layers.includes('two')) return ['stop', '就算密碼是對的，沒有你的手機也進不來'];
+    if (who === 'human') {
+      if (layers.includes('captcha')) return ['in', '他是真人，自己打個勾就過去了'];
+      return ['in', layers.includes('limit') ? '他知道密碼，一次就對，不用試很多次' : '他知道密碼，直接登入'];
+    }
+    if (layers.includes('limit')) return ['stop', '錯幾次就要等，不能一秒試好幾組了'];
+    return layers.includes('captcha') ? ['slow', '便宜的機器人停下來了，會解題的還是過得去'] : ['in', '沒有人攔，它一秒試好幾組，早晚試中'];
+  }
+
+  // 上面三格是防護，加上的變綠；下面兩列是來試的人和結果
+  function drawDoor({ rough, svgEl, svgText, INK, NEW }, s) {
+    const W = 320, H = 172; const svg = svgEl(W, H); const rc = rough.svg(svg);
+    const opt = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' };
+    const COLOR = { stop: '#d9ead3', slow: NEW, in: '#f6b8a8' };
+    svgText(svg, W / 2, 12, '你的登入頁', 13);
+    Object.entries(LAYERS).forEach(([id, name], i) => {
+      const x = 8 + i * 103, on = s.layers.includes(id);
+      svg.append(rc.rectangle(x, 26, 96, 36, { ...opt, fill: on ? COLOR.stop : '#ffffff', seed: 70 + i })); svgText(svg, x + 48, 44, on ? name : `沒有${name}`, 12);
+    });
+    Object.entries(VISITORS).forEach(([id, name], i) => {
+      const y = 80 + i * 46, result = s.tried.includes(id) ? tryDoor(s.layers, id)[0] : null;
+      svgText(svg, 72, y + 18, name, 13);
+      svg.append(rc.rectangle(144, y, 168, 36, { ...opt, fill: result ? COLOR[result] : '#ffffff', seed: 80 + i })); svgText(svg, 228, y + 18, result ? RESULT[result] : '還沒試', 14);
+    });
+    return svg;
+  }
 
   const page = {
     layout: 'math',
@@ -25,7 +55,7 @@
       ],
     },
     summary: '認字這件事，機器人早就贏了，打錯不是你的問題。所以圖形驗證一直換樣子：從考你認字、認圖，變成在背後看你的動作像不像人。它擋的是大量、便宜的自動嘗試，擋不住專門盯上你的人。下次看到「我不是機器人」，就知道它是一道減速丘，後面還要有限制次數和兩步驟驗證。',
-    frames: ['text', 'image', 'check', 'score', 'limit', 'two'],
+    frames: ['text', 'image', 'check', 'score'],
     concept: [
       { text: '網站為什麼要擋機器人？因為機器人不會累。它可以一秒試好幾組帳號密碼、搶光所有的票、在留言板貼滿廣告。CAPTCHA（圖形驗證，也有人叫它圖形驗證碼）就是出一題人會、機器不會的題目。它跟手機收到的那六位數驗證碼是兩回事：這個問「你是不是人」，那個問「你是不是本人」。這個名字來自 2003 年卡內基美隆大學等人的論文，他們說的條件是：多數人能通過，當時的電腦程式過不了。', cite: ['cmu'] },
       { text: '第一代考認字。問題是機器愈學愈會。Google 在 2014 年公布，他們的 AI 解最難的那種扭曲文字，正確率有 99.8%，所以不能再只靠它。同一篇文章推出了「我不是機器人」的打勾框，覺得可疑時，再請你選圖片。', cite: ['g2014'] },
@@ -33,22 +63,25 @@
       { text: '到了第三版，連框框都不見了。它在背後打一個分數，告訴網站這次操作有多可疑，讓網站決定要放行，還是多問一步。Cloudflare（替很多網站擋攻擊的網路公司）的 Turnstile 則是讓你的瀏覽器在背後解幾道小題目，多半不會打擾你。', cite: ['v3', 'turnstile'] },
       { text: '那到底哪一種擋得住？沒有一種能單獨擋住。OWASP（研究網站安全的國際非營利組織）的說法是，把它當成多層防護的其中一層，讓攻擊更花時間、更花錢，不要當成根本的預防。真正盯上某個人的攻擊，要靠兩步驟驗證。', cite: ['owasp'] },
     ],
-    // 四代圖形驗證各看一次，再加上兩個搭檔
+    // 圖解看四代圖形驗證；沙盒換讀者替登入頁加防護
     sandbox: {
-      hint: '照順序按前四顆，看看它靠什麼分辨人和機器。再把後面兩個搭檔加上去。',
-      errors: { on: '這個搭檔已經加上去了' },
-      ops: [...Object.entries(GENS).map(([op, { name }]) => ({ op, label: name })), ...Object.entries(HELP).map(([op, name]) => ({ op, label: `加上${name}` }))],
-      init() { return { gen: 'text', help: [], last: null, error: null }; },
+      hint: '目標：讓兩種人都進不來。先只加「圖形驗證」，派兩種人來試，看它擋得住誰、擋不住誰，再決定還要加什麼。',
+      ops: [
+        ...Object.entries(LAYERS).map(([op, name]) => ({ op, label: name })),
+        { op: 'bot', label: '派機器人來試' }, { op: 'human', label: '派拿到密碼的人來試' },
+      ],
+      init() { return { gen: 'text', layers: [], tried: [], last: null, error: null }; },
       apply(s, op) {
-        if (GENS[op]) return { ...s, gen: op, last: { op }, error: null };
-        if (s.help.includes(op)) return { ...s, last: { op }, error: 'on' };
-        return { ...s, help: [...s.help, op], last: { op }, error: null };
+        const done = (next) => ({ ...s, ...next, last: { op }, error: null });
+        if (GENS[op]) return done({ gen: op });
+        if (VISITORS[op]) return done({ tried: s.tried.includes(op) ? s.tried : [...s.tried, op] });
+        return done({ tried: [], layers: s.layers.includes(op) ? s.layers.filter(id => id !== op) : [...s.layers, op] });
       },
       label(op, s) {
-        if (s.error) return this.errors[s.error];
-        if (op === 'limit') return '錯幾次就要等一下\n機器人不能一秒試好幾組，成本變高了';
-        if (op === 'two') return '就算密碼被試中，還要你的手機\n盯上你的人也過不了這一關';
-        return `靠什麼分辨：${GENS[op].by}\n${GENS[op].now}`;
+        if (GENS[op]) return `靠什麼分辨：${GENS[op].by}\n${GENS[op].now}`;
+        if (LAYERS[op]) return `${s.layers.includes(op) ? '加上' : '拿掉'}${LAYERS[op]}\n派人來試試看`;
+        const [result, why] = tryDoor(s.layers, op);
+        return `${VISITORS[op]}：${RESULT[result]}\n${why}`;
       },
     },
     traps: [
@@ -104,9 +137,11 @@
       { id: 'owasp', title: 'OWASP〈Authentication Cheat Sheet〉（英文）', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html' },
       { id: 'uci', title: 'Searles 等人〈An Empirical Study & Evaluation of Modern CAPTCHAs〉，USENIX Security 2023（英文論文）', url: 'https://www.usenix.org/system/files/usenixsecurity23-searles.pdf' },
     ],
-    // 上面畫這一代長什麼樣子，下面三格是一層一層的防護：圖形驗證、限制次數、兩步驟驗證
-    draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
-      const W = 320, H = 196; const svg = svgEl(W, H); const rc = rough.svg(svg);
+    // 圖解畫這一代長什麼樣子，沙盒畫登入頁的防護
+    draw(kit, s, { sandbox } = {}) {
+      if (sandbox) return drawDoor(kit, s);
+      const { rough, svgEl, svgText, INK, FILL, NEW } = kit;
+      const W = 320, H = 142; const svg = svgEl(W, H); const rc = rough.svg(svg);
       const opt = { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid' };
       svg.append(rc.rectangle(40, 6, 240, 128, { ...opt, fill: '#ffffff', seed: 3 }));
       if (s.gen === 'text') {
@@ -135,12 +170,9 @@
         svg.append(rc.rectangle(92, 68, 130, 20, { ...opt, fill: '#ffffff', seed: 62 })); svg.append(rc.rectangle(92, 68, 104, 20, { ...opt, fill: '#d9ead3', seed: 63 }));
         svgText(svg, 160, 112, '背後打了一個分數', 13);
       }
-      [['圖形驗證', true], ['限制次數', s.help.includes('limit')], ['兩步驟', s.help.includes('two')]].forEach(([name, on], i) => {
-        const x = 8 + i * 103;
-        svg.append(rc.rectangle(x, 150, 96, 36, { ...opt, fill: on ? '#d9ead3' : '#ffffff', seed: 70 + i })); svgText(svg, x + 48, 168, on ? name : `沒有${name}`, 13);
-      });
       return svg;
     },
+    tryDoor,
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('security', 'captcha', page);
 })(typeof window !== 'undefined' ? window : globalThis);

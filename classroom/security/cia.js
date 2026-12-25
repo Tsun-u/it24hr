@@ -1,4 +1,4 @@
-// classroom/security/cia.js — 資訊安全小教室「資安在保護哪三件事」這一頁：講義內容、六件事各傷到哪裡的沙盒、三要素的圖（寫法見 classroom-handout skill）
+// classroom/security/cia.js — 資訊安全小教室「資安在保護哪三件事」這一頁：講義內容、看六件事、選出各傷到哪裡的沙盒，三要素的圖（寫法見 classroom-handout skill）
 (function (root) {
   const PARTS = [
     { id: 'c', name: '機密性', ask: '有沒有被不該看的人看到' },
@@ -14,6 +14,9 @@
     ransom: { label: '檔案被勒索軟體鎖住', hurt: ['i', 'a'], guard: '留一份離線備份，還原得回來' },
     leak: { label: '先偷走一份再勒索', hurt: ['c', 'i', 'a'], guard: '備份救得回檔案，收不回外流的內容' },
   };
+  const LIST = Object.values(EVENTS);
+  const ERRORS = { empty: '先選一件，再對答案', done: '這一件對過答案了，按「換一件事」' };
+  const namesOf = (ids) => (ids.length === PARTS.length ? '全部三件' : PARTS.filter(p => ids.includes(p.id)).map(p => p.name).join('、'));
 
   const page = {
     layout: 'math',
@@ -31,7 +34,7 @@
       ],
     },
     summary: '算。資安在保護三件事：不該看的人看不到、內容沒有被偷偷改掉、要用的時候用得到。筆記打不開，傷的就是第三件。下次看到「某某系統遭攻擊」的新聞，不用先看懂技術，先問這三句：資料外流了嗎？被改了嗎？還能用嗎？',
-    frames: ['peek', 'tamper', 'down', 'usb', 'ransom', 'leak'],
+    frames: ['c', 'check', 'next', 'i', 'check', 'next', 'a', 'check'],
     concept: [
       { text: '第一件是機密性（confidentiality）：只有該看的人看得到。成績單、病歷、聊天紀錄被別人看走，傷的就是它。', cite: ['law', 'nist'], see: 'security/encryption' },
       { text: '第二件是完整性（integrity）：內容正確，沒有被人偷偷改過。這一件最容易被忽略，因為表面上什麼都還在。公司收到一封信說匯款帳號換了，照著匯出去才發現帳號被改過，錢就到了別人手上。', cite: ['law', 'nist'] },
@@ -39,16 +42,27 @@
       { text: '台灣的《資通安全管理法》解釋「資通安全」的時候，寫的就是這三件：防止各種狀況「影響其機密性、完整性或可用性」。三個英文字的字首合起來是 CIA，剛好跟美國中央情報局的縮寫一樣，很好記。', cite: ['law'] },
       '三件事有時會互相拉扯。鎖上十道鎖，機密性很好，自己要用的時候也很慢；為了方便大家用同一個帳號，好用了，卻查不出是誰改的。所以資安做的是取捨：這份資料，最怕發生哪一件事？',
     ],
-    // 六件事輪流按，看三要素裡哪幾個受傷、平常怎麼防
+    // 六件事一件一件看，選出三要素裡哪幾個受傷，再對答案
     sandbox: {
-      hint: '按之前先猜：這件事傷到哪一個？有些會同時傷到兩、三個。',
-      ops: Object.entries(EVENTS).map(([op, { label }]) => ({ op, label })),
-      init() { return { event: null, last: null, error: null }; },
-      apply(s, op) { return { event: op, last: { op }, error: null }; },
-      label(op) {
-        const { label, hurt, guard } = EVENTS[op];
-        const parts = hurt.length === PARTS.length ? '三件都有' : hurt.map(id => PARTS.find(p => p.id === id).name).join('、');
-        return `${label}：傷到${parts}\n${guard}`;
+      hint: '目標：說出每件事傷到哪一件。看圖最上面那件事，選你覺得受傷的，可以不只選一個，再按「對答案」。一共六件。',
+      errors: ERRORS,
+      ops: [...PARTS.map(({ id, name }) => ({ op: id, label: name })), { op: 'check', label: '對答案' }, { op: 'next', label: '換一件事' }],
+      init() { return { at: 0, picked: [], checked: false, last: null, error: null }; },
+      apply(s, op) {
+        const done = (next) => ({ ...s, ...next, last: { op }, error: null });
+        const fail = (error) => ({ ...s, last: { op }, error });
+        if (op === 'next') return done({ at: (s.at + 1) % LIST.length, picked: [], checked: false });
+        if (op === 'check') return s.picked.length ? done({ checked: true }) : fail('empty');
+        if (s.checked) return fail('done');
+        return done({ picked: s.picked.includes(op) ? s.picked.filter(id => id !== op) : [...s.picked, op] });
+      },
+      label(op, s) {
+        if (s.error) return ERRORS[s.error];
+        const { label, hurt, guard } = LIST[s.at];
+        if (op === 'next') return `第 ${s.at + 1} 件：${label}\n傷到哪一件？可能不只一個`;
+        if (op !== 'check') return `${label}\n${s.picked.length ? `你選了${namesOf(s.picked)}` : '還沒選'}`;
+        const missed = hurt.some(id => !s.picked.includes(id)), extra = s.picked.some(id => !hurt.includes(id));
+        return `${missed ? '還有一件也受傷了，' : extra ? '有一件其實沒事，' : '答對了，'}傷到${namesOf(hurt)}\n${guard}`;
       },
     },
     traps: [
@@ -97,18 +111,20 @@
       { id: 'nist', title: '美國國家標準與技術研究院（NIST）名詞解釋〈information security〉（英文）', url: 'https://csrc.nist.gov/glossary/term/information_security' },
       { id: 'cisa', title: '美國網路安全暨基礎設施安全局（CISA）《#StopRansomware Guide》（英文）', url: 'https://www.cisa.gov/stopransomware/ransomware-guide' },
     ],
-    // 三個方塊是三要素，受傷的變紅；還沒按之前都是藍的
-    draw({ rough, svgEl, svgText, INK, FILL }, s) {
-      const W = 320, ROW = 56, H = PARTS.length * ROW + 6; const svg = svgEl(W, H); const rc = rough.svg(svg);
-      const hurt = s.event ? EVENTS[s.event].hurt : [];
+    // 最上面是正在看的事，三個方塊是三要素：選起來的變黃，對過答案後受傷的變紅
+    draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
+      const W = 320, TOP = 30, ROW = 56, H = TOP + PARTS.length * ROW; const svg = svgEl(W, H); const rc = rough.svg(svg);
+      const { label, hurt } = LIST[s.at];
+      svgText(svg, W / 2, 15, `第 ${s.at + 1} 件：${label}`, 15);
       PARTS.forEach(({ id, name, ask }, i) => {
-        const y = 6 + i * ROW, hit = hurt.includes(id);
-        svg.append(rc.rectangle(8, y, 304, 46, { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid', fill: hit ? '#f6b8a8' : FILL, seed: 3 + i }));
+        const y = TOP + i * ROW, hit = s.checked && hurt.includes(id), picked = s.picked.includes(id);
+        svg.append(rc.rectangle(8, y, 304, 46, { stroke: INK, strokeWidth: 1.4, roughness: 0.9, fillStyle: 'solid', fill: hit ? '#f6b8a8' : picked && !s.checked ? NEW : FILL, seed: 3 + i }));
         svgText(svg, 50, y + 23, name, 15); svgText(svg, 178, y + 23, ask, 13);
         if (hit) svgText(svg, 292, y + 23, '✕', 16);
       });
       return svg;
     },
+    LIST,
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('security', 'cia', page);
 })(typeof window !== 'undefined' ? window : globalThis);

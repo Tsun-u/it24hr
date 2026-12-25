@@ -1,20 +1,23 @@
-// classroom/security/scams.js — 資訊安全小教室「詐騙為什麼有效」這一頁：講義內容、一通假檢警電話的岔路沙盒、每一步都能停下來的圖（寫法見 classroom-handout skill）
+// classroom/security/scams.js — 資訊安全小教室「詐騙為什麼有效」這一頁：講義內容、聽一通假檢警電話、認出每一句用了哪一招的沙盒，每一步都能停下來的圖（寫法見 classroom-handout skill）
 (function (root) {
   // 一通電話的六步。said 是對方想做什麼（只寫到認得出來），signal 是這一步出現的訊號，kept 是這時候停下來還守得住什麼
   const STEPS = [
     { name: '來電', kept: '你什麼都還沒給出去' },
     { name: '轉接', said: '他說證件被冒用，要幫你把電話轉給警察', note: '戶政事務所不會替你轉接警察', kept: '你什麼都還沒給出去' },
-    { name: '保密', said: '他說案件不能講，連家人都要瞞著', signal: 'secret', note: '訊號：要保密', kept: '錢和帳戶都還在你手上' },
-    { name: '催促', said: '他說今天不處理，後果更嚴重', signal: 'urgent', note: '訊號：很急', kept: '錢和帳戶都還在你手上' },
-    { name: '要帳戶', said: '他要你交出金融卡和密碼，讓他們保管', signal: 'money', note: '訊號：要錢或要帳戶', kept: '卡片還在你手上，沒有損失' },
+    { name: '保密', said: '他說案件不能講，連家人都要瞞著', signal: 'secret', kept: '錢和帳戶都還在你手上' },
+    { name: '催促', said: '他說今天不處理，後果更嚴重', signal: 'urgent', kept: '錢和帳戶都還在你手上' },
+    { name: '要帳戶', said: '他要你交出金融卡和密碼，讓他們保管', signal: 'money', kept: '卡片還在你手上，沒有損失' },
     { name: '交出去', said: '卡片交出去了，他叫你等消息', note: '現在停還是有用，按「掛掉，自己打 165」看看', kept: '也馬上打給銀行，越早越有機會攔下來' },
   ];
   const SIGNALS = [['urgent', '很急'], ['secret', '要保密'], ['money', '要錢或帳戶']];
   const LAST = STEPS.length - 1;
-  const seen = (s) => STEPS.slice(0, s.step + 1).map(step => step.signal).filter(Boolean);
+  const nameOf = (signal) => SIGNALS.find(([id]) => id === signal)[1];
   const ERRORS = {
     transfer: '電話沒掛，轉過去接的可能是他的同夥\n要先掛斷，再自己打 165',
-    stopped: '這通電話已經停下來了\n想換一條路走，按「重新接一次」',
+    stopped: '這通電話已經停下來了\n想再聽一次，按「重來」',
+    name: '先說說看，這一句用的是哪一招？',
+    other: '再聽一次這一句\n他是在趕你、叫你瞞著，還是跟你要東西？',
+    none: '這一句還沒有用到這三招\n按「繼續聽」',
     last: '再等下去，攔得住的機會越小\n現在就掛掉，自己打 165',
   };
 
@@ -34,7 +37,7 @@
       ],
     },
     summary: '會慌，是因為這通電話照著讓人慌的方式設計：先搬出警察，再叫你別說出去，又催你快一點。慌不代表你做了什麼，也不代表你笨。下次聽到「很急、要保密、要錢或要帳戶」，不用當場分出真假，先掛掉，自己打 165。電話一掛，時間就回到你手上了。',
-    frames: ['go', 'go', 'transfer', 'go', 'go', 'hang'],
+    frames: ['go', 'go', 'secret', 'go', 'urgent', 'go', 'money', 'hang'],
     concept: [
       { text: '沒做過還是會慌，不是只有你這樣。英國有個電視節目請人重現各種騙術，事後再告訴受騙的人真相。有一次，一位來買二手車的人遇到假警察，對方說他可能也有罪，叫他坐著不准動。假警察早就開車走了，他還在椅子上坐了二十多分鐘。', cite: ['stajano'] },
       { text: '劍橋大學的資安學者 Frank Stajano 和在節目裡重現騙術的 Paul Wilson，2009 年把這些騙術整理成幾條原則。其中一條是：社會教我們不要質疑權威，騙人的人就利用這一點。所以一聽到警察、檢察官，我們會先想「我該怎麼配合」，還來不及想「他真的是警察嗎」。', cite: ['stajano'] },
@@ -44,34 +47,33 @@
       { text: '換一個故事，推你的還是這幾樣。165 打詐儀錶板（警政署公布詐騙案例和統計的網站）上有一則案例，開頭是一筆從來沒買過的訂單。假客服說帳戶有異常，再換一位「銀行客服」教他操作網路銀行，錢就這樣轉出去了。那裡沒有警察，但一樣讓人著急，一樣動到帳戶。', cite: ['dashboard'], see: 'security/personal_data' },
       { text: '所以不用學會分辨每一種故事，聽到這些訊號，先停下來就好。順序是先掛斷，再自己打 165 反詐騙諮詢專線，這條專線 24 小時都有人接。錢或卡片已經交出去了，也一樣馬上打，並且聯絡銀行。內政部 2023 年說明過，165 會請銀行把款項圈存，也就是先把錢凍住、不讓人領走，最快 5 分鐘可以完成。', cite: ['hangup', 'line165'] },
     ],
-    // 一通電話的沙盒：照著做就往前一步，掛掉或告訴家人就停下來；請對方轉接 165 哪裡也去不了
+    // 一通電話的沙盒：聽到用了招數的句子，要先認出來才往下聽；掛掉或告訴家人就停下來；請對方轉接 165 哪裡也去不了
     sandbox: {
-      hint: '先一路按「照著做」，看訊號一個一個出現。再按「重新接一次」，換一個地方停下來。',
+      hint: '目標：聽出他用了哪幾招，隨時都可以掛掉。先按「繼續聽」，他說了一句話，你就選那是「很急」「要保密」還是「要錢或帳戶」。',
       errors: ERRORS,
       ops: [
-        { op: 'go', label: '照著做' }, { op: 'transfer', label: '請他轉接 165' },
-        { op: 'tell', label: '先告訴家人' }, { op: 'hang', label: '掛掉，自己打 165' },
-        { op: 'again', label: '重新接一次' },
+        { op: 'go', label: '繼續聽' }, ...SIGNALS.map(([op, label]) => ({ op, label })),
+        { op: 'transfer', label: '請他轉接 165' }, { op: 'tell', label: '先告訴家人' }, { op: 'hang', label: '掛掉，自己打 165' },
       ],
-      init: () => ({ step: 0, stopped: false, last: null, error: null }),
+      init: () => ({ step: 0, named: [], stopped: false, last: null, error: null }),
       apply(s, op) {
         const done = (next) => ({ ...s, ...next, last: { op }, error: null });
         const fail = (error) => ({ ...s, last: { op }, error });
-        if (op === 'again') return done({ step: 0, stopped: false });
+        const { signal } = STEPS[s.step], waiting = signal && !s.named.includes(signal);
         if (s.stopped) return fail('stopped');
         if (op === 'transfer') return fail('transfer');
-        if (op === 'go') return s.step === LAST ? fail('last') : done({ step: s.step + 1 });
-        return done({ stopped: true });
+        if (op === 'tell' || op === 'hang') return done({ stopped: true });
+        if (op === 'go') return s.step === LAST ? fail('last') : waiting ? fail('name') : done({ step: s.step + 1 });
+        if (!signal) return fail('none');
+        return op === signal ? done({ named: waiting ? [...s.named, op] : s.named }) : fail('other');
       },
       label(op, s) {
         if (s.error) return ERRORS[s.error];
-        const { said, note, kept } = STEPS[s.step];
-        return {
-          again: () => '電話響了，對方自稱戶政事務所\n這次想在哪裡停下來？',
-          go: () => `${said}\n${note}`,
-          tell: () => `家人說：先掛掉，我們一起打 165\n${kept}`,
-          hang: () => `停下來了，換你打給真的 165\n${kept}`,
-        }[op]();
+        const { said, note, kept } = STEPS[s.step], heard = s.named.length ? `你聽出 ${s.named.length} 招，` : '';
+        if (op === 'go') return `${said}\n${note || '這一句用的是哪一招？'}`;
+        if (op === 'tell') return `家人說：先掛掉，我們一起打 165\n${heard}${kept}`;
+        if (op === 'hang') return `停下來了，換你打給真的 165\n${heard}${kept}`;
+        return `聽出來了，他用「${nameOf(op)}」推著你走\n現在就可以掛掉，想多練習就繼續聽`;
       },
     },
     handson: [
@@ -139,7 +141,7 @@
       { id: 'apple', title: 'Apple〈辨識及防範社交工程詐騙，包括網路釣魚訊息、假的支援電話和其他詐騙〉，2026 年 6 月 22 日', url: 'https://support.apple.com/zh-tw/102568' },
       { id: 'fbiai', title: '美國聯邦調查局網路犯罪申訴中心〈有人用生成式 AI 詐財〉，2024 年 12 月 3 日（英文）', url: 'https://www.ic3.gov/PSA/2024/PSA241203' },
     ],
-    // 上面六格是電話的六步，每一步都有一條線通到下面的「停下來」；走過的上藍色、現在這步上黃色。最下面三格訊號，出現過的上紅色
+    // 上面六格是電話的六步，每一步都有一條線通到下面的「停下來」；走過的上藍色、現在這步上黃色；要讀者認的那幾步先寫問號，認出來才寫名字。最下面三格是三招，認出來的上紅色
     draw({ rough, svgEl, svgText, INK, FILL, NEW }, s) {
       const W = 320, H = 196; const svg = svgEl(W, H); const rc = rough.svg(svg);
       const line = { stroke: INK, strokeWidth: 1.4, roughness: 0.9 }, solid = { ...line, fillStyle: 'solid' };
@@ -149,18 +151,18 @@
         svgText(svg, x + w / 2, y + ROW / 2, text, 12);
       };
       svgText(svg, W / 2, 12, `這通電話走到第 ${s.step + 1} 步`, 13);
-      STEPS.forEach(({ name }, i) => {
+      STEPS.forEach(({ name, signal }, i) => {
         const x = LEFT + i * STEP, mid = x + BOX / 2, here = i === s.step;
         const used = here && s.stopped;
         svg.append(rc.line(mid, TOP + ROW, mid, STOP_Y, { ...line, strokeWidth: used ? 3 : 1.4, strokeLineDash: used ? undefined : [4, 4], seed: 40 + i }));
-        box(x, TOP, BOX, here ? NEW : i < s.step ? FILL : '#ffffff', 3 + i, name);
+        box(x, TOP, BOX, here ? NEW : i < s.step ? FILL : '#ffffff', 3 + i, i > s.step ? '' : signal && !s.named.includes(signal) ? '？' : name);
       });
       box(LEFT, STOP_Y, STEP * LAST + BOX, s.stopped ? NEW : '#ffffff', 20, '停下來');
-      svgText(svg, W / 2, 144, '出現過的訊號', 12);
-      SIGNALS.forEach(([id, name], i) => box(LEFT + i * 104, 160, 99, seen(s).includes(id) ? SIGNAL : '#ffffff', 30 + i, name));
+      svgText(svg, W / 2, 144, '你聽出來的', 12);
+      SIGNALS.forEach(([id, name], i) => box(LEFT + i * 104, 160, 99, s.named.includes(id) ? SIGNAL : '#ffffff', 30 + i, name));
       return svg;
     },
-    STEPS, seen,
+    STEPS,
   };
   if (typeof module !== 'undefined') module.exports = page; else root.Classroom.add('security', 'scams', page);
 })(typeof window !== 'undefined' ? window : globalThis);
