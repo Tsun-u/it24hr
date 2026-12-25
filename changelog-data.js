@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "02b31d6",
+    "date": "2026-12-25",
+    "subject": "CSIE 課程：資訊安全二十二頁上線"
+  },
+  {
     "hash": "303ce3f",
     "date": "2026-12-25",
     "subject": "小教室：手機上的章節選單改成上一頁、目錄、下一頁"
