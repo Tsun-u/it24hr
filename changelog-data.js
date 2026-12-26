@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "d4493e1",
+    "date": "2026-12-26",
+    "subject": "計算機概論「按下網址之後」連到 DNS 和 HTTP（#23）"
+  },
+  {
     "hash": "b456cc8",
     "date": "2026-12-26",
     "subject": "計算機網路：分層與封裝、HTTP 兩頁補上複習段與試試看"
