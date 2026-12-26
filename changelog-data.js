@@ -2,6 +2,11 @@
 (function (root) {
   const CHANGELOG = [
   {
+    "hash": "b456cc8",
+    "date": "2026-12-26",
+    "subject": "計算機網路：分層與封裝、HTTP 兩頁補上複習段與試試看"
+  },
+  {
     "hash": "0fa5e72",
     "date": "2026-12-26",
     "subject": "CSIE 課程：計算機網路基礎篇補上 MAC 位址與區域網路、錯誤偵測、HTTPS 與 TLS"
