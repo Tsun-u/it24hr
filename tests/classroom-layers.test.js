@@ -44,3 +44,10 @@ test('分層頁範例程式的輸出：最外面是鏈結層的表頭，拆三�
   assert.strictEqual(data, 'GET /index.html');
   assert.ok(wrapped.endsWith(data));
 });
+
+test('分層頁：複習標出一句這頁要學的事，試試看第一題接回那張照片', () => {
+  assert.strictEqual(page.review.filter(part => part.quote).length, 1);
+  assert.strictEqual(page.tryit[0].extends, 'review');
+  assert.match(page.tryit[0].prompt, /那張照片/);
+  assert.deepStrictEqual(page.tryit.map(q => q.options[q.answer]), ['傳輸層，靠通訊埠', '乙太網路表頭', '拆到網路層，讀 IP 表頭']);
+});

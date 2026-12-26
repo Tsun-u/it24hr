@@ -31,3 +31,10 @@ test('HTTP 分格圖：四格是 200、404、502、301', () => {
 test('HTTP 頁範例程式的輸出：拆出方法、路徑、Host，四個狀態碼各一類', () => {
   assert.strictEqual(page.code.output, 'method=GET path=/menu host=shop.example\n200 success, 301 redirect, 404 client error, 502 server error');
 });
+
+test('HTTP 頁：複習標出一句這頁要學的事，試試看第一題接回那間店', () => {
+  assert.strictEqual(page.review.filter(part => part.quote).length, 1);
+  assert.strictEqual(page.tryit[0].extends, 'review');
+  assert.match(page.tryit[0].prompt, /那間店/);
+  assert.deepStrictEqual(page.tryit.map(q => q.options[q.answer]), ['502', '403', '瀏覽器每次都把 cookie 放在表頭帶回去']);
+});
